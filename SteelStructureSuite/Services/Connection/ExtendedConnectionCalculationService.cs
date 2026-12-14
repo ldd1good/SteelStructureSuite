@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using SteelStructureSuite.Domain.Connection;
+using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
 
@@ -52,6 +53,20 @@ namespace SteelStructureSuite.Services.Connection
                 case ConnectionType.PipeFlangeBolted:
                 case ConnectionType.WebStiffenerRibDetail:
                 case ConnectionType.EmbeddedAnchorPlate:
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                case ConnectionType.BeamColumnHaunchedMoment:
+                case ConnectionType.BeamWebOpeningReinforced:
+                case ConnectionType.CfstColumnRingPlate:
+                case ConnectionType.ColumnSectionTransitionSplice:
+                case ConnectionType.RhsDirectWeldedJoint:
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                case ConnectionType.SpaceGridBoltedSphere:
+                case ConnectionType.BeamToBeamCopeSupport:
+                case ConnectionType.EccentricBraceLinkStiffener:
+                case ConnectionType.SteelBearingPlateSupport:
+                case ConnectionType.PurlinGirtBracketPlate:
                     return true;
                 default:
                     return false;
@@ -157,6 +172,48 @@ namespace SteelStructureSuite.Services.Connection
                     break;
                 case ConnectionType.EmbeddedAnchorPlate:
                     CalculateEmbeddedAnchorPlate(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                    CalculateBoxColumnThroughDiaphragm(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                    CalculateBoxColumnInternalDiaphragmESW(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                    CalculateBeamColumnWeakAxisMoment(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.BeamColumnHaunchedMoment:
+                    CalculateBeamColumnHaunchedMoment(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.BeamWebOpeningReinforced:
+                    CalculateBeamWebOpeningReinforced(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.CfstColumnRingPlate:
+                    CalculateCfstColumnRingPlate(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.ColumnSectionTransitionSplice:
+                    CalculateColumnSectionTransitionSplice(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.RhsDirectWeldedJoint:
+                    CalculateRhsDirectWeldedJoint(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                    CalculateSpaceGridWeldedHollowSphere(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.SpaceGridBoltedSphere:
+                    CalculateSpaceGridBoltedSphere(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.BeamToBeamCopeSupport:
+                    CalculateBeamToBeamCopeSupport(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.EccentricBraceLinkStiffener:
+                    CalculateEccentricBraceLinkStiffener(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.SteelBearingPlateSupport:
+                    CalculateSteelBearingPlateSupport(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.PurlinGirtBracketPlate:
+                    CalculatePurlinGirtBracketPlate(input, result, gamma0, gammaRE);
                     break;
             }
 
@@ -3321,6 +3378,474 @@ namespace SteelStructureSuite.Services.Connection
             result.BoltBillItems.Add(CreateAnchorBillItem(anchor, input.AnchorBoltGrade, hef, embHoles.Count));
         }
 
+        // 32: 箱形柱隔板贯通式梁柱刚接节点 (BoxColumnThroughDiaphragm)
+        private static void CalculateBoxColumnThroughDiaphragm(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double colB = Math.Max(200.0, input.MainSection?.B ?? 400.0);
+            double colH = Math.Max(200.0, input.MainSection?.H ?? 400.0);
+            double bmH = Math.Max(200.0, input.SecondarySection?.H ?? 450.0);
+            double bmB = Math.Max(120.0, input.SecondarySection?.B ?? 200.0);
+            double bmTf = Math.Max(8.0, input.SecondarySection?.Tf ?? 14.0);
+            double td = Math.Max(bmTf + 2.0, input.DiaphragmThicknessMm > 0 ? input.DiaphragmThicknessMm : 20.0);
+            double ext = Math.Max(25.0, input.DiaphragmExtensionMm);
+            double tp = Math.Max(10.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 12.0);
+            int rows = Math.Max(2, input.BoltRows);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues plateSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, td);
+
+            double mDemand = gamma0 * Math.Abs(input.MomentKnM);
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double fFlange = (mDemand * 1e3) / Math.Max(120.0, bmH - bmTf);
+            double diaCap = (bmB * td * plateSteel.F) / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("BTD-01", "贯通隔板", "贯通水平隔板与梁翼缘全熔透对接验算", "16G519 / GB 50017 11.2.1",
+                "Nf = M/(h-tf) ≤ bf·td·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "Nf={0:F1}kN ≤ {1:F1}kN (td={2:F0}mm, 外伸={3:F0}mm)", fFlange, diaCap, td, ext),
+                fFlange, diaCap, "kN", "隔板外伸柱壁不小于25mm并与柱壁/梁翼缘全熔透焊"));
+
+            double nvCap = rows * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("BTD-02", "腹板剪力", "腹板高强螺栓剪力板受剪验算", "GB 50017 11.4.2",
+                "V ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN ({2}-M{3})", vDemand, nvCap, rows, bolt.DiameterMm),
+                vDemand, nvCap, "kN", "单侧高强螺栓剪力板"));
+
+            double diaW = colB + 2.0 * ext;
+            double diaL = colH + 2.0 * ext;
+            result.PlateParts.Add(CreateRectPlatePart("PL-DIA", "贯通水平隔板", input.PlateSteelGrade, td, diaW, diaL, 2, new List<BoltHole2D>()));
+            var webHoles = BuildGridHoles(120.0, bmH * 0.72, rows, 1, input.BoltPitchMm, 0.0, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-WEB", "腹板剪力连接板", input.PlateSteelGrade, tp, 120.0, bmH * 0.72, 1, webHoles));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 12.0, rows));
+        }
+
+        // 33: 箱形柱内隔板(电渣焊)梁柱刚接节点 (BoxColumnInternalDiaphragmESW)
+        private static void CalculateBoxColumnInternalDiaphragmESW(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double colB = Math.Max(200.0, input.MainSection?.B ?? 400.0);
+            double colH = Math.Max(200.0, input.MainSection?.H ?? 400.0);
+            double colTw = Math.Max(8.0, input.MainSection?.Tw ?? 16.0);
+            double bmH = Math.Max(200.0, input.SecondarySection?.H ?? 450.0);
+            double bmB = Math.Max(120.0, input.SecondarySection?.B ?? 200.0);
+            double bmTf = Math.Max(8.0, input.SecondarySection?.Tf ?? 14.0);
+            double td = Math.Max(bmTf + 2.0, input.DiaphragmThicknessMm > 0 ? input.DiaphragmThicknessMm : 20.0);
+            double holeD = Math.Max(25.0, input.EswHoleDiameterMm);
+            double tp = Math.Max(10.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 12.0);
+            int rows = Math.Max(2, input.BoltRows);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues plateSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, td);
+
+            double fFlange = (gamma0 * Math.Abs(input.MomentKnM) * 1e3) / Math.Max(120.0, bmH - bmTf);
+            double diaEffW = Math.Max(60.0, bmB - holeD);
+            double diaCap = diaEffW * td * plateSteel.F / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("BID-01", "内隔板承载", "箱柱内隔板电渣焊净截面承载力验算", "JGJ 99 / 16G519",
+                "Nf ≤ (bf - d_esw)·td·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "Nf={0:F1}kN ≤ {1:F1}kN (电渣焊孔Φ{2:F0})", fFlange, diaCap, holeD),
+                fFlange, diaCap, "kN", "内隔板设电渣焊孔与衬垫板"));
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double nvCap = rows * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("BID-02", "腹板受剪", "腹板剪力板高强螺栓受剪验算", "GB 50017 11.4.2",
+                "V ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, nvCap),
+                vDemand, nvCap, "kN", "腹板螺栓抗剪"));
+
+            double inW = Math.Max(100.0, colB - 2.0 * colTw);
+            double inL = Math.Max(100.0, colH - 2.0 * colTw);
+            var diaHoles = new List<BoltHole2D> { new BoltHole2D(0, 0, holeD, "ESW") };
+            result.PlateParts.Add(CreateRectPlatePart("PL-IDIA", "箱柱内隔板(带电渣焊孔)", input.PlateSteelGrade, td, inW, inL, 2, diaHoles));
+            var webHoles = BuildGridHoles(120.0, bmH * 0.72, rows, 1, input.BoltPitchMm, 0.0, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-WEB", "腹板剪力板", input.PlateSteelGrade, tp, 120.0, bmH * 0.72, 1, webHoles));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 12.0, rows));
+        }
+
+        // 34: H形柱弱轴梁柱刚接节点 (BeamColumnWeakAxisMoment)
+        private static void CalculateBeamColumnWeakAxisMoment(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double colH = Math.Max(200.0, input.MainSection?.H ?? 350.0);
+            double colB = Math.Max(150.0, input.MainSection?.B ?? 350.0);
+            double colTf = Math.Max(10.0, input.MainSection?.Tf ?? 19.0);
+            double bmH = Math.Max(200.0, input.SecondarySection?.H ?? 400.0);
+            double bmB = Math.Max(120.0, input.SecondarySection?.B ?? 200.0);
+            double bmTf = Math.Max(8.0, input.SecondarySection?.Tf ?? 13.0);
+            double outreach = Math.Max(40.0, input.WeakAxisStiffenerOutreachMm);
+            double tp = Math.Max(10.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 12.0);
+            int rows = Math.Max(2, input.BoltRows);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues stfSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, bmTf + 2.0);
+
+            double fFlange = (gamma0 * Math.Abs(input.MomentKnM) * 1e3) / Math.Max(120.0, bmH - bmTf);
+            double stfCap = bmB * Math.Max(bmTf, tp) * stfSteel.F / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("HWA-01", "伸出加劲肋", "柱弱轴横向伸出加劲肋抗拉/压验算", "16G519 / GB 50017 12.3",
+                "Nf ≤ bf·ts·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "Nf={0:F1}kN ≤ {1:F1}kN (伸出={2:F0}mm)", fFlange, stfCap, outreach),
+                fFlange, stfCap, "kN", "加劲肋伸出柱翼缘外侧与梁翼缘全熔透对接"));
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double nvCap = rows * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("HWA-02", "腹板剪力板", "弱轴腹板剪力板高强螺栓受剪验算", "GB 50017 11.4.2",
+                "V ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, nvCap),
+                vDemand, nvCap, "kN", "弱轴竖向剪力连接板"));
+
+            double stfL = (colH - 2.0 * colTf) * 0.5 + colB * 0.5 + outreach;
+            result.PlateParts.Add(CreateRectPlatePart("PL-STF-W", "柱弱轴伸出加劲肋", input.PlateSteelGrade, Math.Max(bmTf, 14.0), bmB, stfL, 2, new List<BoltHole2D>()));
+            var webHoles = BuildGridHoles(130.0, bmH * 0.72, rows, 1, input.BoltPitchMm, 0.0, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-WEB", "弱轴腹板剪力板", input.PlateSteelGrade, tp, 130.0, bmH * 0.72, 1, webHoles));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 12.0, rows));
+        }
+
+        // 35: 梁端加腋加强型刚接节点 (BeamColumnHaunchedMoment)
+        private static void CalculateBeamColumnHaunchedMoment(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double bmH = Math.Max(200.0, input.SecondarySection?.H ?? 450.0);
+            double bmB = Math.Max(120.0, input.SecondarySection?.B ?? 200.0);
+            double hLen = Math.Max(200.0, input.HaunchLengthMm);
+            double hDep = Math.Max(100.0, input.HaunchDepthMm);
+            double hThk = Math.Max(10.0, input.HaunchPlateThicknessMm);
+            double tp = Math.Max(16.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 24.0);
+            int rows = Math.Max(4, input.BoltRows);
+            int cols = Math.Max(2, input.BoltColumns);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues plateSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, tp);
+
+            double effDepth = bmH + (input.HaunchMode == HaunchMode.Both ? 2.0 * hDep : hDep);
+            double mDemand = gamma0 * Math.Abs(input.MomentKnM);
+            double nMaxBolt = (mDemand * 1e3) / Math.Max(150.0, effDepth - 60.0) / cols;
+            double ntCap = ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).TensionCapacityKn;
+            result.Steps.Add(CreateStep("BHN-01", "加腋端板螺栓", "加腋后增大力臂高强螺栓抗拉验算", "16G519 / GB 50017 11.4.2",
+                "Nt,max ≤ Nt,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "有效高度={0:F0}mm, Nt={1:F1}kN ≤ {2:F1}kN", effDepth, nMaxBolt, ntCap),
+                nMaxBolt, ntCap, "kN", "塑性铰外移至加腋末端"));
+
+            double hComp = (mDemand * 1e3) / Math.Max(150.0, effDepth);
+            double hCap = bmB * hThk * plateSteel.F / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("BHN-02", "腋板承载", "楔形腋板斜翼缘受压/受拉验算", "GB 50011 第8章",
+                "Fh ≤ bh·th·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "Fh={0:F1}kN ≤ {1:F1}kN", hComp, hCap),
+                hComp, hCap, "kN", "上下加腋腋板全熔透焊"));
+
+            int haunchQty = input.HaunchMode == HaunchMode.Both ? 2 : 1;
+            var epHoles = BuildGridHoles(Math.Max(bmB + 40.0, input.PlateWidthMm), effDepth + 120.0, rows, cols, input.BoltPitchMm, input.BoltGaugeMm, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-EP", "加腋端板", input.PlateSteelGrade, tp, Math.Max(bmB + 40.0, input.PlateWidthMm), effDepth + 120.0, 1, epHoles));
+            var haunchPoly = new List<Point2D> { new Point2D(0, 0), new Point2D(hLen, 0), new Point2D(0, hDep) };
+            var hp = CreatePolygonPlatePart("PL-HNC", "梁端加腋腹板", input.PlateSteelGrade, hThk, hLen, hDep, haunchQty, haunchPoly, new List<BoltHole2D>());
+            hp.ShapeKind = "Polygon";
+            result.PlateParts.Add(hp);
+            result.PlateParts.Add(CreateRectPlatePart("PL-HFL", "梁端加腋斜翼缘", input.PlateSteelGrade, hThk, bmB, Math.Sqrt(hLen * hLen + hDep * hDep), haunchQty, new List<BoltHole2D>()));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 20.0, epHoles.Count));
+        }
+
+        // 36: 梁腹板开洞补强节点 (BeamWebOpeningReinforced)
+        private static void CalculateBeamWebOpeningReinforced(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double bmH = Math.Max(250.0, input.MainSection?.H ?? 550.0);
+            double bmTw = Math.Max(6.0, input.MainSection?.Tw ?? 10.0);
+            double openH = input.OpeningShape == WebOpeningShape.Circular
+                ? Math.Max(50.0, input.OpeningWidthMm)
+                : Math.Max(50.0, input.OpeningHeightMm);
+            double openW = Math.Max(50.0, input.OpeningWidthMm);
+            double distEnd = Math.Max(100.0, input.OpeningDistFromEndMm);
+            double tr = Math.Max(6.0, input.OpeningReinforceThicknessMm);
+            SteelStrengthValues steel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, tr);
+
+            // GB 50017 第 6.5 节：洞高 <= 0.5h，距梁端 >= h
+            double maxAllowedH = 0.5 * bmH;
+            result.Steps.Add(CreateStep("WOP-01", "洞径限值", "腹板开洞高度限值校验（h0 ≤ 0.5h）", "GB 50017 6.5.1",
+                "h0 ≤ 0.5·h",
+                string.Format(CultureInfo.InvariantCulture, "h0={0:F0}mm ≤ 0.5×{1:F0}={2:F0}mm", openH, bmH, maxAllowedH),
+                openH, maxAllowedH, "mm", "超出 0.5h 须按空腹桁架专门验算或红灯告警"));
+
+            result.Steps.Add(CreateStep("WOP-02", "洞端距限值", "洞口中心距梁端净距校验（d_end ≥ h）", "GB 50017 6.5.1",
+                "d_end ≥ h",
+                string.Format(CultureInfo.InvariantCulture, "要求 ≥ {0:F0}mm，实取 {1:F0}mm", bmH, distEnd),
+                bmH, distEnd, "mm", "避免洞口落入梁端高剪区或塑性铰区"));
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double netWebArea = Math.Max(40.0, bmH - openH - 40.0) * bmTw + 2.0 * 40.0 * tr;
+            double vCap = netWebArea * steel.Fv / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("WOP-03", "补强抗剪", "开洞截面补强后净截面抗剪承载力验算", "GB 50017 6.5.2",
+                "V ≤ (Aw,net + 2·Ar)·fv / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, vCap),
+                vDemand, vCap, "kN", "双侧补强板与纵向加劲肋参与抗剪"));
+
+            double pOut = Math.Max(openW, openH) + 100.0;
+            var ring = CreateRectPlatePart("PL-WOP", "腹板开洞补强板", input.PlateSteelGrade, tr, pOut, pOut, 2, new List<BoltHole2D>());
+            if (input.OpeningShape == WebOpeningShape.Circular)
+            {
+                ring.ShapeKind = "CircularFlange";
+                ring.OuterDiameterMm = pOut;
+                ring.InnerDiameterMm = openW;
+            }
+            result.PlateParts.Add(ring);
+        }
+
+        // 37: 钢管混凝土柱加强环板与穿心牛腿节点 (CfstColumnRingPlate)
+        private static void CalculateCfstColumnRingPlate(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double colD = Math.Max(250.0, input.MainSection?.H ?? 450.0);
+            double bmH = Math.Max(200.0, input.SecondarySection?.H ?? 450.0);
+            double bmB = Math.Max(120.0, input.SecondarySection?.B ?? 200.0);
+            double bmTf = Math.Max(8.0, input.SecondarySection?.Tf ?? 14.0);
+            double outreach = Math.Max(60.0, input.RingPlateOutreachMm);
+            double tr = Math.Max(bmTf + 2.0, input.DiaphragmThicknessMm > 0 ? input.DiaphragmThicknessMm : 20.0);
+            double tp = Math.Max(10.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 12.0);
+            int rows = Math.Max(2, input.BoltRows);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues steel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, tr);
+
+            double fFlange = (gamma0 * Math.Abs(input.MomentKnM) * 1e3) / Math.Max(120.0, bmH - bmTf);
+            double ringCap = outreach * tr * steel.F * 2.0 / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("CFR-01", "环板受拉", "钢管混凝土柱加强环板传力承载力验算", "GB 50017 第14章 / 16G519",
+                "Nf ≤ 2·b_ring·tr·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "Nf={0:F1}kN ≤ {1:F1}kN (外伸={2:F0}mm)", fFlange, ringCap, outreach),
+                fFlange, ringCap, "kN", "环板双侧绕柱传递梁翼缘弯矩"));
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double nvCap = rows * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("CFR-02", "腹板栓接", "梁腹板剪力板高强螺栓受剪验算", "GB 50017 11.4.2",
+                "V ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, nvCap),
+                vDemand, nvCap, "kN", "竖向剪力连接板"));
+
+            double ringOD = colD + 2.0 * outreach;
+            var ringPart = CreateRectPlatePart("PL-RING", "钢管混凝土柱加强环板", input.PlateSteelGrade, tr, ringOD, ringOD, 2, new List<BoltHole2D>());
+            if (input.MainSection?.Shape != SectionShapeType.WeldedBox && input.MainSection?.Shape != SectionShapeType.SquareTube && input.MainSection?.Shape != SectionShapeType.RectTube)
+            {
+                ringPart.ShapeKind = "CircularFlange";
+                ringPart.OuterDiameterMm = ringOD;
+                ringPart.InnerDiameterMm = colD;
+            }
+            result.PlateParts.Add(ringPart);
+            var webHoles = BuildGridHoles(120.0, bmH * 0.72, rows, 1, input.BoltPitchMm, 0.0, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-WEB", "腹板剪力板", input.PlateSteelGrade, tp, 120.0, bmH * 0.72, 1, webHoles));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 12.0, rows));
+        }
+
+        // 38: 柱截面转换拼接节点 (ColumnSectionTransitionSplice)
+        private static void CalculateColumnSectionTransitionSplice(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double botH = Math.Max(250.0, input.MainSection?.H ?? 400.0);
+            double topH = Math.Max(200.0, input.SecondarySection?.H ?? 350.0);
+            double topB = Math.Max(150.0, input.SecondarySection?.B ?? 350.0);
+            double transL = Math.Max(300.0, input.TransitionZoneLengthMm);
+            double tp = Math.Max(14.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 16.0);
+            int rows = Math.Max(2, input.BoltRows);
+            int cols = Math.Max(2, input.BoltColumns);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+
+            double nDemand = gamma0 * Math.Abs(input.AxialKn);
+            double nBoltTotal = 2 * rows * cols * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("CTR-01", "拼接螺栓", "截面转换拼接高强螺栓群受剪验算", "16G519 / GB 50017 12.2",
+                "N_splice ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "分配轴力={0:F1}kN ≤ {1:F1}kN", nDemand * 0.5, nBoltTotal),
+                nDemand * 0.5, nBoltTotal, "kN", "转换过渡段上下端设水平封口隔板，柱壁与翼缘按 1:6 坡度过渡"));
+
+            result.PlateParts.Add(CreateRectPlatePart("PL-TDIA", "转换段水平封口隔板", input.PlateSteelGrade, Math.Max(20.0, tp), botH, botH, 2, new List<BoltHole2D>()));
+            var spHoles = BuildGridHoles(topB * 0.85, transL * 0.75, rows, cols, input.BoltPitchMm, input.BoltGaugeMm, bolt.HoleDiameterMm, "C");
+            result.PlateParts.Add(CreateRectPlatePart("PL-SPL", "转换段翼缘拼接板", input.PlateSteelGrade, tp, topB * 0.85, transL * 0.75, 2, spHoles));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 18.0, spHoles.Count * 2));
+        }
+
+        // 39: 矩形/方钢管直接相贯焊接节点 (RhsDirectWeldedJoint)
+        private static void CalculateRhsDirectWeldedJoint(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double b0 = Math.Max(100.0, input.MainSection?.B ?? 250.0);
+            double t0 = Math.Max(4.0, input.MainSection?.Tw ?? 10.0);
+            double bi = Math.Max(50.0, input.SecondarySection?.B ?? 150.0);
+            double ti = Math.Max(3.0, input.SecondarySection?.Tw ?? 8.0);
+            double theta = Math.Max(30.0, Math.Min(90.0, input.IntersectionAngleDeg)) * Math.PI / 180.0;
+            double beta = bi / b0;
+            double gamma = b0 / (2.0 * t0);
+
+            result.Steps.Add(CreateStep("RHS-01", "几何适用范围", "方/矩形管相贯节点 β=bi/b0 与宽厚比校验", "GB 50017 13.3.1",
+                "0.25 ≤ β ≤ 0.85 且 b0/t0 ≤ 35",
+                string.Format(CultureInfo.InvariantCulture, "β={0:F2}, b0/t0={1:F1}", beta, b0 / t0),
+                Math.Max(beta / 0.85, (b0 / t0) / 35.0), 1.0, "-", "方管相贯几何参数校验"));
+
+            SteelStrengthValues chordSteel = SteelMaterialTable.GetSteelStrength(input.MainSteelGrade, t0);
+            double nDemand = gamma0 * Math.Abs(input.AxialKn);
+            double capKn = (2.0 * chordSteel.F * t0 * t0 / Math.Max(0.25, 1.0 - beta)) * (bi / b0 + 2.0 * Math.Sqrt(1.0 - beta)) / 1000.0 / Math.Sin(theta) / gammaRE;
+            result.Steps.Add(CreateStep("RHS-02", "主管壁塑性承载", "方管相贯节点主管受压/拉塑性承载力验算", "GB 50017 表13.3.2",
+                "Ni ≤ N_rhs / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (角度={2:F0}°)", nDemand, capKn, input.IntersectionAngleDeg),
+                nDemand, capKn, "kN", input.RhsLayout == RhsJointLayout.Overlap ? "搭接型相贯" : "间隙型相贯"));
+
+            result.PlateParts.Add(CreateRectPlatePart("PL-RHS-STF", "支管相贯加劲贴板", input.PlateSteelGrade, Math.Max(8.0, t0), bi + 30.0, bi + 60.0, 1, new List<BoltHole2D>()));
+        }
+
+        // 40: 焊接空心球网架节点 (SpaceGridWeldedHollowSphere)
+        private static void CalculateSpaceGridWeldedHollowSphere(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double D = Math.Max(160.0, input.SphereDiameterMm > 0 ? input.SphereDiameterMm : 320.0);
+            double t = Math.Max(6.0, input.SphereWallThicknessMm > 0 ? input.SphereWallThicknessMm : 12.0);
+            double dTube = Math.Max(48.0, input.SecondarySection?.H ?? 140.0);
+            SteelStrengthValues steel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, t);
+
+            // JGJ 7-2010 5.3.2：受压承载力 Nc = (0.29 + 0.54*d/D) * eta_c * pi * t * d * f (近似，带肋提高 1.4)
+            double ribFactor = input.SphereWithRib ? 1.40 : 1.0;
+            double nDemand = gamma0 * Math.Abs(input.AxialKn);
+            double nCap = ribFactor * (0.29 + 0.54 * (dTube / D)) * Math.PI * t * dTube * steel.F / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("WSP-01", "空心球承载", "焊接空心球受压/受拉承载力验算", "JGJ 7-2010 5.3.2",
+                "N ≤ η·(0.29+0.54d/D)·π·t·d·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "WS{0:F0}×{1:F0}({2}), N={3:F1}kN ≤ {4:F1}kN", D, t, input.SphereWithRib ? "带肋" : "无肋", nDemand, nCap),
+                nDemand, nCap, "kN", "杆件钢管坡口全熔透焊于空心球表面"));
+
+            var sp = CreateRectPlatePart("WS-SPHERE", input.SphereWithRib ? "带肋焊接空心球" : "无肋焊接空心球", input.PlateSteelGrade, t, D, D, 1, new List<BoltHole2D>());
+            sp.ShapeKind = "SphereNode";
+            sp.OuterDiameterMm = D;
+            sp.InnerDiameterMm = Math.Max(20.0, D - 2.0 * t);
+            result.PlateParts.Add(sp);
+            if (input.SphereWithRib)
+                result.PlateParts.Add(CreateRectPlatePart("PL-RIB", "空心球内部加劲肋", input.PlateSteelGrade, Math.Max(8.0, t * 0.8), D - 2.0 * t, D - 2.0 * t, 1, new List<BoltHole2D>()));
+        }
+
+        // 41: 螺栓球网架节点 (SpaceGridBoltedSphere)
+        private static void CalculateSpaceGridBoltedSphere(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double D = Math.Max(100.0, input.SphereDiameterMm > 0 ? input.SphereDiameterMm : 200.0);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Max(16, input.BoltDiameterMm), true);
+            double nDemand = gamma0 * Math.Abs(input.AxialKn);
+            double ntCap = bolt.EffectiveAreaMm2 * 400.0 / 1000.0 / gammaRE; // 40Cr/20MnTiB 10.9S 网架高强螺栓
+            result.Steps.Add(CreateStep("BSP-01", "网架螺栓抗拉", "螺栓球高强螺栓受拉承载力验算", "JGJ 7-2010 5.2.3",
+                "N ≤ Ae·ftb / γRE",
+                string.Format(CultureInfo.InvariantCulture, "M{0}, N={1:F1}kN ≤ {2:F1}kN", bolt.DiameterMm, nDemand, ntCap),
+                nDemand, ntCap, "kN", "高强螺栓拧入球体深度 ≥ 1.1d"));
+
+            double minD = Math.Max(80.0, bolt.DiameterMm * 4.5);
+            result.Steps.Add(CreateStep("BSP-02", "球径与套筒", "螺栓球最小球径与套筒抗压复核", "JGJ 7-2010 5.2.5",
+                "D_ball ≥ 4.5·d",
+                string.Format(CultureInfo.InvariantCulture, "D={0:F0}mm ≥ {1:F0}mm", D, minD),
+                minD, D, "mm", "含六角套筒、锥头与销钉防松装配"));
+
+            var bsp = CreateRectPlatePart("BS-SPHERE", "实心螺栓球", input.PlateSteelGrade, D, D, D, 1, new List<BoltHole2D>());
+            bsp.ShapeKind = "SphereNode";
+            bsp.OuterDiameterMm = D;
+            result.PlateParts.Add(bsp);
+            result.PlateParts.Add(CreateRectPlatePart("PL-CONE", "杆端锥头/封板与套筒", input.PlateSteelGrade, 16.0, bolt.DiameterMm * 2.2, bolt.DiameterMm * 3.0, 4, new List<BoltHole2D>()));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, BoltGrade.Grade10_9S, bolt.DiameterMm * 3.5, 4));
+        }
+
+        // 42: 主次梁切角与高差支托节点 (BeamToBeamCopeSupport)
+        private static void CalculateBeamToBeamCopeSupport(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double secH = Math.Max(200.0, input.SecondarySection?.H ?? 350.0);
+            double secTw = Math.Max(5.0, input.SecondarySection?.Tw ?? 7.0);
+            double copeL = Math.Max(60.0, input.TopCopeLengthMm > 0 ? input.TopCopeLengthMm : 130.0);
+            double copeD = Math.Max(15.0, input.TopCopeDepthMm > 0 ? input.TopCopeDepthMm : 25.0);
+            double tp = Math.Max(8.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 10.0);
+            int rows = Math.Max(2, input.BoltRows);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues secSteel = SteelMaterialTable.GetSteelStrength(input.SecondarySteelGrade, secTw);
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double netH = Math.Max(80.0, secH - copeD - (input.HasBottomCope ? input.BottomCopeDepthMm : 0.0));
+            double vWebCap = netH * secTw * secSteel.Fv / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("BCP-01", "切角净截面", "次梁切角后腹板净截面抗剪验算", "16G519 / GB 50017",
+                "V ≤ (h - dc)·tw·fv / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN (切角{2:F0}×{3:F0}, R={4:F0})", vDemand, vWebCap, copeL, copeD, input.CopeFilletRadiusMm),
+                vDemand, vWebCap, "kN", "切角转角处须做成 R≥15mm 圆弧过渡"));
+
+            double nvCap = rows * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("BCP-02", "支托螺栓", "剪力板及支托高强螺栓受剪验算", "GB 50017 11.4.2",
+                "V ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, nvCap),
+                vDemand, nvCap, "kN", "高差支托板加劲肋协同传力"));
+
+            var spHoles = BuildGridHoles(120.0, netH * 0.85, rows, 1, input.BoltPitchMm, 0.0, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-COPE-SP", "切角端剪力板", input.PlateSteelGrade, tp, 120.0, netH * 0.85, 1, spHoles));
+            result.PlateParts.Add(CreateRectPlatePart("PL-SEAT", "高差支托托板与加劲肋", input.PlateSteelGrade, tp + 2.0, 140.0, Math.Max(100.0, input.BeamCopeDropMm + 60.0), 1, new List<BoltHole2D>()));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + secTw, rows));
+        }
+
+        // 43: 偏心支撑耗能梁段加劲肋与斜撑节点 (EccentricBraceLinkStiffener)
+        private static void CalculateEccentricBraceLinkStiffener(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double bmH = Math.Max(250.0, input.MainSection?.H ?? 450.0);
+            double bmB = Math.Max(150.0, input.MainSection?.B ?? 200.0);
+            double bmTw = Math.Max(6.0, input.MainSection?.Tw ?? 9.0);
+            double bmTf = Math.Max(10.0, input.MainSection?.Tf ?? 14.0);
+            double linkE = Math.Max(300.0, input.EccentricLinkLengthMm);
+            double stfSpacing = Math.Max(120.0, input.LinkStiffenerSpacingMm);
+            double tp = Math.Max(12.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 16.0);
+            int rows = Math.Max(3, input.BoltRows);
+            int cols = Math.Max(2, input.BoltColumns);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(input.BoltDiameterMm, true);
+            SteelStrengthValues steel = SteelMaterialTable.GetSteelStrength(input.MainSteelGrade, bmTf);
+
+            double vp = 0.58 * bmH * bmTw * steel.Fy / 1000.0;
+            double mp = bmB * bmTf * (bmH - bmTf) * steel.Fy / 1e6;
+            double eLimit = 1.6 * mp * 1000.0 / Math.Max(1.0, vp);
+            result.Steps.Add(CreateStep("ECL-01", "耗能梁段判别", "偏心支撑耗能梁段屈服模式判别（e ≤ 1.6Mp/Vp 为剪切型）", "GB 50011 8.2.8",
+                "e ≤ 1.6·Mp/Vp (剪切屈服型耗能最优)",
+                string.Format(CultureInfo.InvariantCulture, "e={0:F0}mm, 1.6Mp/Vp={1:F0}mm", linkE, eLimit),
+                linkE, eLimit, "mm", linkE <= eLimit ? "剪切型耗能梁段" : "弯剪混合/弯曲型耗能梁段"));
+
+            double nDemand = gamma0 * Math.Abs(input.AxialKn);
+            double nBoltCap = rows * cols * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 2, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("ECL-02", "斜撑节点板", "斜撑双面高强螺栓连接承载力验算", "GB 50017 11.4.2",
+                "N ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN", nDemand, nBoltCap),
+                nDemand, nBoltCap, "kN", "双面连接节点板"));
+
+            int stfCount = Math.Max(2, (int)Math.Ceiling(linkE / stfSpacing)) * 2;
+            result.PlateParts.Add(CreateRectPlatePart("PL-LSTF", "耗能梁段双侧加劲肋", input.PlateSteelGrade, 10.0, (bmB - bmTw) * 0.5, bmH - 2.0 * bmTf, stfCount, new List<BoltHole2D>()));
+            var gpHoles = BuildGridHoles(360.0, 420.0, rows, cols, input.BoltPitchMm, input.BoltGaugeMm, bolt.HoleDiameterMm, "G");
+            result.PlateParts.Add(CreateRectPlatePart("PL-GUS", "偏心支撑斜撑节点板", input.PlateSteelGrade, tp, 360.0, 420.0, 1, gpHoles));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, tp + 16.0, gpHoles.Count));
+        }
+
+        // 44: 钢支座节点 (SteelBearingPlateSupport)
+        private static void CalculateSteelBearingPlateSupport(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double tp = Math.Max(20.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 35.0);
+            double bp = Math.Max(300.0, input.PlateWidthMm > 0 ? input.PlateWidthMm : 520.0);
+            double lp = Math.Max(300.0, input.PlateHeightMm > 0 ? input.PlateHeightMm : 520.0);
+            double fc = SteelMaterialTable.GetConcreteFcMpa(input.ConcreteGrade);
+            BoltCatalogItem anchor = BoltCatalogService.GetByDiameter(Math.Max(20, input.AnchorBoltDiameterMm), true);
+            int ancCount = Math.Max(4, input.AnchorBoltCount);
+
+            double nDemand = gamma0 * Math.Abs(input.AxialKn);
+            double sigmaC = (nDemand * 1000.0) / (bp * lp);
+            double fcCap = 1.25 * fc / gammaRE;
+            result.Steps.Add(CreateStep("BRG-01", "支座承压", "支座底板下混凝土垫石局部承压验算", "GB 50017 12.6 / JTG D64",
+                "σc = N/(B·L) ≤ 1.25·fc / γRE",
+                string.Format(CultureInfo.InvariantCulture, "σc={0:F2}MPa ≤ {1:F2}MPa ({2})", sigmaC, fcCap, input.BearingKind),
+                sigmaC, fcCap, "MPa", "上下支座板与球冠/盆式承压芯体均匀传力"));
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double vCap = ancCount * anchor.EffectiveAreaMm2 * 140.0 / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("BRG-02", "抗剪限位", "支座锚栓抗剪与限位承载力验算", "GB 50017 12.6",
+                "V ≤ n·Av·fv,a / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN", vDemand, vCap),
+                vDemand, vCap, "kN", "支座锚栓防滑移限位"));
+
+            var holes = BuildGridHoles(bp, lp, 2, Math.Max(2, ancCount / 2), lp - 110.0, bp - 110.0, anchor.HoleDiameterMm + 4.0, "A");
+            result.PlateParts.Add(CreateRectPlatePart("PL-BRG-TOP", "钢支座上支座板", input.PlateSteelGrade, tp, bp * 0.9, lp * 0.9, 1, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("PL-BRG-BOT", "钢支座下支座底板", input.PlateSteelGrade, tp, bp, lp, 1, holes));
+            result.BoltBillItems.Add(CreateAnchorBillItem(anchor, input.AnchorBoltGrade, Math.Max(450.0, input.AnchorEmbedDepthMm), holes.Count));
+        }
+
+        // 45: 檩托板与墙梁托板节点 (PurlinGirtBracketPlate)
+        private static void CalculatePurlinGirtBracketPlate(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double tp = Math.Max(6.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 8.0);
+            double pw = Math.Max(90.0, input.PlateWidthMm > 0 ? input.PlateWidthMm : 140.0);
+            double ph = Math.Max(120.0, input.PlateHeightMm > 0 ? input.PlateHeightMm : 180.0);
+            int rows = Math.Max(2, input.BoltRows);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Max(12, Math.Min(16, input.BoltDiameterMm)), false);
+
+            double vDemand = gamma0 * Math.Abs(input.ShearKn);
+            double nvCap = rows * ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 1, gammaRE).ShearCapacityKn;
+            result.Steps.Add(CreateStep("PBR-01", "檩托螺栓", "檩托板普通螺栓抗剪验算", "23G518-1 / GB 51022",
+                "V ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN ({2}-M{3})", vDemand, nvCap, rows, bolt.DiameterMm),
+                vDemand, nvCap, "kN", input.PurlinBracketWithStiffener ? "带竖向加劲肋檩托板" : "平板型檩托板"));
+
+            var holes = BuildGridHoles(pw, ph, rows, 1, input.BoltPitchMm, 0.0, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-PBR", "檩托板/墙梁托板", input.PlateSteelGrade, tp, pw, ph, 1, holes));
+            if (input.PurlinBracketWithStiffener)
+                result.PlateParts.Add(CreateRectPlatePart("PL-PBR-STF", "檩托加劲肋", input.PlateSteelGrade, tp, pw * 0.6, ph, 1, new List<BoltHole2D>()));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, BoltGrade.Grade4_8, tp + 4.0, rows));
+        }
+
         private static string GetConnectionTypeDisplayName(ConnectionType type)
         {
             switch (type)
@@ -3351,6 +3876,20 @@ namespace SteelStructureSuite.Services.Connection
                 case ConnectionType.PipeFlangeBolted: return "圆管法兰螺栓节点";
                 case ConnectionType.WebStiffenerRibDetail: return "腹板加劲肋深化节点";
                 case ConnectionType.EmbeddedAnchorPlate: return "预埋件/化学及后扩底锚栓节点";
+                case ConnectionType.BoxColumnThroughDiaphragm: return "箱形柱隔板贯通式梁柱刚接节点";
+                case ConnectionType.BoxColumnInternalDiaphragmESW: return "箱形柱内隔板(电渣焊)梁柱刚接节点";
+                case ConnectionType.BeamColumnWeakAxisMoment: return "H形柱弱轴梁柱刚接节点";
+                case ConnectionType.BeamColumnHaunchedMoment: return "梁端加腋加强型刚接节点";
+                case ConnectionType.BeamWebOpeningReinforced: return "梁腹板开洞补强节点";
+                case ConnectionType.CfstColumnRingPlate: return "钢管混凝土柱加强环板与穿心牛腿节点";
+                case ConnectionType.ColumnSectionTransitionSplice: return "柱截面转换拼接节点";
+                case ConnectionType.RhsDirectWeldedJoint: return "矩形/方钢管直接相贯焊接节点";
+                case ConnectionType.SpaceGridWeldedHollowSphere: return "焊接空心球网架节点";
+                case ConnectionType.SpaceGridBoltedSphere: return "螺栓球网架节点";
+                case ConnectionType.BeamToBeamCopeSupport: return "主次梁切角与高差支托节点";
+                case ConnectionType.EccentricBraceLinkStiffener: return "偏心支撑耗能梁段加劲肋与斜撑节点";
+                case ConnectionType.SteelBearingPlateSupport: return "钢支座节点";
+                case ConnectionType.PurlinGirtBracketPlate: return "檩托板与墙梁托板节点";
                 default: return type.ToString();
             }
         }

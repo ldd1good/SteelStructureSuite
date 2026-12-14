@@ -241,6 +241,61 @@ namespace SteelStructureSuite.Domain.Connection
                     scene.SummaryText = FormatSummary("钢柱悬臂牛腿", plateT, boltDia, boltRows * 2, "变截面牛腿+竖直端板");
                     break;
 
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                    BuildBeamColumnWeldedBolted(scene, mainH, mainB, secH, secB, Math.Max(plateT, cfg.DiaphragmThicknessMm), boltRows, true);
+                    scene.SummaryText = FormatSummary("箱柱隔板贯通刚接", Math.Max(plateT, cfg.DiaphragmThicknessMm), boltDia, boltRows, "贯通水平隔板+翼缘全熔透+腹板剪力板");
+                    break;
+
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                    BuildBeamColumnWeldedBolted(scene, mainH, mainB, secH, secB, Math.Max(plateT, cfg.DiaphragmThicknessMm), boltRows, true);
+                    scene.SummaryText = FormatSummary("箱柱内隔板电渣焊", Math.Max(plateT, cfg.DiaphragmThicknessMm), boltDia, boltRows, "内隔板电渣焊+衬板+腹板剪力板");
+                    break;
+
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                    BuildBeamColumnWeldedBolted(scene, mainH, mainB, secH, secB, plateT, boltRows, true);
+                    scene.SummaryText = FormatSummary("H柱弱轴刚接", plateT, boltDia, boltRows, "伸出加劲肋+腹板剪力板高强螺栓");
+                    break;
+
+                case ConnectionType.BeamColumnHaunchedMoment:
+                    BuildBeamColumnEndPlate(scene, mainH, mainB, secH + Clamp(cfg.HaunchDepthMm, 120.0, 450.0), secB, plateT, boltRows + 1, boltCols, extended: true, true);
+                    scene.SummaryText = FormatSummary("梁端加腋刚接", plateT, boltDia, (boltRows + 1) * boltCols, "楔形腋板+加厚端板+横向加劲肋");
+                    break;
+
+                case ConnectionType.CfstColumnRingPlate:
+                    BuildBeamColumnWeldedBolted(scene, mainH, mainB, secH, secB, Math.Max(plateT, cfg.DiaphragmThicknessMm), boltRows, true);
+                    scene.SummaryText = FormatSummary("钢管混凝土环板", Math.Max(plateT, cfg.DiaphragmThicknessMm), boltDia, boltRows, "外/内加强环板或穿心牛腿+腹板栓接");
+                    break;
+
+                case ConnectionType.BeamWebOpeningReinforced:
+                    BuildWebStiffenerRibDetail(scene, mainH, mainB, Math.Max(plateT, cfg.OpeningReinforceThicknessMm));
+                    scene.SummaryText = FormatSummary("梁腹板开洞补强", Math.Max(plateT, cfg.OpeningReinforceThicknessMm), 0, 0, "开洞环形/纵横向加劲补强");
+                    break;
+
+                case ConnectionType.BeamToBeamCopeSupport:
+                    BuildBeamToBeamShearPlate(scene, mainH, mainB, secH, secB, plateT, boltRows, true);
+                    scene.SummaryText = FormatSummary("主次梁切角支托", plateT, boltDia, boltRows, "翼缘切角圆角+高差支托+剪力板");
+                    break;
+
+                case ConnectionType.PurlinGirtBracketPlate:
+                    BuildPurlinCzLapConnection(scene, mainH, mainB, plateT);
+                    scene.SummaryText = FormatSummary("檩托板/墙梁托板", plateT, boltDia, 4, "竖向托板+加劲肋+双排螺栓孔");
+                    break;
+
+                case ConnectionType.ColumnSectionTransitionSplice:
+                    BuildColumnSpliceBolted(scene, mainH, mainB, plateT, boltRows);
+                    scene.SummaryText = FormatSummary("柱截面转换拼接", plateT, boltDia, boltRows * 4, "过渡斜板/隔板+双面拼接板");
+                    break;
+
+                case ConnectionType.EccentricBraceLinkStiffener:
+                    BuildBraceGussetPlate(scene, mainH, mainB, secH, secB, plateT, angleDeg, boltRows, isBrb: false);
+                    scene.SummaryText = FormatSummary("偏心支撑耗能段", plateT, boltDia, boltRows * 2, "耗能梁段加劲肋+斜撑节点板");
+                    break;
+
+                case ConnectionType.SteelBearingPlateSupport:
+                    BuildColumnBaseRigidExposed(scene, mainH, mainB, plateW, plateH, plateT * 1.4, anchorCount, withShearKey: true);
+                    scene.SummaryText = FormatSummary("钢支座节点", plateT * 1.4, Math.Max(24, boltDia), anchorCount, "上下支座板+球冠/盆式芯体+锚栓");
+                    break;
+
                 // ==================== 三、梁梁/拼接/屋脊/檩条/吊车/加劲肋（10 类） ====================
                 case ConnectionType.BeamToBeamShearPlate:
                     BuildBeamToBeamShearPlate(scene, mainH, mainB, secH, secB, plateT, boltRows, cfg.HasTopCope || true);
@@ -333,6 +388,21 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.PipeFlangeBolted:
                     BuildPipeFlangeBolted(scene, Math.Max(160.0, mainH * 0.72), plateT, Math.Max(6, boltRows * 2));
                     scene.SummaryText = FormatSummary("圆管法兰螺栓", plateT, boltDia, Math.Max(6, boltRows * 2), "同轴圆管+双圆法兰+环向螺栓");
+                    break;
+
+                case ConnectionType.RhsDirectWeldedJoint:
+                    BuildTubularKTJoint(scene, mainH, secH * 0.55, angleDeg, Clamp(cfg.TubularGapMm, 25.0, 120.0));
+                    scene.SummaryText = FormatSummary("方管直接相贯焊", plateT, 0, 0, "方矩形主管+相贯支管全周坡口焊");
+                    break;
+
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                    BuildSpaceGridSphereNode(scene, Clamp(cfg.SphereDiameterMm, 200.0, 600.0));
+                    scene.SummaryText = FormatSummary("焊接空心球节点", cfg.SphereWallThicknessMm, 0, 0, "空心球体+加劲肋+汇交圆管");
+                    break;
+
+                case ConnectionType.SpaceGridBoltedSphere:
+                    BuildSpaceGridSphereNode(scene, Clamp(cfg.SphereDiameterMm, 160.0, 450.0));
+                    scene.SummaryText = FormatSummary("螺栓球网架节点", cfg.SphereWallThicknessMm, Math.Max(20, boltDia), 6, "实心螺栓球+六角套筒+锥头+高强螺栓");
                     break;
 
                 default:
@@ -578,6 +648,90 @@ namespace SteelStructureSuite.Domain.Connection
                         "两段圆管共轴对接，双块竖直圆形法兰盘（法向沿管轴）贴合，环向均布高强螺栓平行管轴穿设",
                         "GB 50017-2017 第 12.2 节 / JGJ 82-2011",
                         "严禁用于开口 H 型钢截面拼接，严禁未设法兰径向加劲肋时用于大弯矩受拉薄壁法兰");
+
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                    return Guidance(type, "主构件：箱形截面钢柱；次构件：水平 H 型钢梁",
+                        "柱在梁翼缘标高断开，贯通隔板水平外伸 ≥25mm 与梁翼缘全熔透对接，腹板设竖直剪力板高强螺栓",
+                        "16G519 / JGJ 99-2015 / GB 50017-2017",
+                        "严禁用于开口 H 型钢柱，严禁隔板厚度小于梁翼缘厚度或外伸不足");
+
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                    return Guidance(type, "主构件：连续箱形钢柱；次构件：水平 H 型钢梁",
+                        "箱柱连续贯通，内部对应梁上下翼缘设水平内隔板（留电渣焊孔），梁翼缘与柱壁全熔透对接焊",
+                        "16G519 / JGJ 99-2015",
+                        "严禁漏留电渣焊孔及引弧衬板，严禁用于壁厚过薄无法满足焊透的冷弯薄壁管");
+
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                    return Guidance(type, "主构件：H 型钢柱（弱轴侧）；次构件：水平 H 型钢梁",
+                        "柱翼缘间水平加劲肋伸出柱翼缘 ≥50mm 与梁翼缘对接全熔透焊，腹板双/单剪力板高强螺栓连接",
+                        "16G519 / GB 50017-2017 第 12 章",
+                        "严禁直接将梁翼缘焊于未加劲的 H 柱薄腹板上造成局部屈曲");
+
+                case ConnectionType.BeamColumnHaunchedMoment:
+                    return Guidance(type, "主构件：竖向 H/箱形钢柱；次构件：水平/斜向框架梁",
+                        "梁端上/下/双侧设置楔形腋板增大塑性铰外移承载力，端板竖直与柱翼缘高强螺栓连接",
+                        "16G519 / GB 50011-2010 第 8 章",
+                        "严禁在腋板根部省略柱腹板水平加劲肋，严禁加腋坡度过陡导致应力集中");
+
+                case ConnectionType.BeamWebOpeningReinforced:
+                    return Guidance(type, "主构件：开洞 H 型钢梁；次构件：环形/纵横向补强板及套管",
+                        "洞口中心距梁端不小于梁高，洞高不大于 0.5h，洞周焊补强环板或上下水平加劲肋",
+                        "GB 50017-2017 第 6.5 节 / 16G519",
+                        "严禁在梁端塑性铰区或集中荷载处无补强直接大面积开洞");
+
+                case ConnectionType.CfstColumnRingPlate:
+                    return Guidance(type, "主构件：圆/方钢管混凝土柱；次构件：水平 H 型钢梁",
+                        "柱外设水平外加强环板（或内环板/穿心牛腿），环板与梁翼缘全熔透焊，腹板螺栓连接",
+                        "GB 50017-2017 第 14 章 / 16G519",
+                        "严禁将大跨框架梁翼缘直接点焊于无环板加强的薄壁钢管壁");
+
+                case ConnectionType.ColumnSectionTransitionSplice:
+                    return Guidance(type, "主构件：下节箱形/大截面柱；次构件：上节 H/十字/变截面柱",
+                        "上下柱同轴对接，设过渡隔板与斜坡过渡板及双面高强螺栓拼接板，避免截面突变",
+                        "16G519 / GB 50017-2017 第 12.2 节",
+                        "严禁截面突变处不设过渡板或隔板直接错台对接");
+
+                case ConnectionType.RhsDirectWeldedJoint:
+                    return Guidance(type, "主构件：方/矩形钢管弦杆；次构件：方/矩形钢管腹杆",
+                        "支管按 T/Y/K/X 角度相贯切割并留规定间隙或搭接率，全周坡口焊接于主管壁",
+                        "GB 50017-2017 第 13.3 节",
+                        "严禁支管与主管宽度比或主管宽厚比超限而未加贴板直接相贯");
+
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                    return Guidance(type, "主构件：焊接空心球；次构件：多向汇交圆管杆件",
+                        "所有汇交钢管轴线交于球心，管端坡口全熔透焊于空心球表面，大直径球内设加劲肋",
+                        "JGJ 7-2010 第 5.3 节",
+                        "严禁管壁与球壁厚度比过大或未设内肋承受大集中压力");
+
+                case ConnectionType.SpaceGridBoltedSphere:
+                    return Guidance(type, "主构件：螺栓球；次构件：圆管+锥头/封板+六角套筒+高强螺栓",
+                        "高强螺栓穿过锥头并经六角套筒拧入螺栓球螺孔，销钉锁紧防松",
+                        "JGJ 7-2010 第 5.2 节",
+                        "严禁螺栓拧入深度不足 1.1d 或相邻套筒相互碰撞");
+
+                case ConnectionType.BeamToBeamCopeSupport:
+                    return Guidance(type, "主构件：水平主梁；次构件：平顶切角次梁或高差支托梁",
+                        "次梁上/下翼缘切角处做圆弧过渡减小应力集中，高差处设支托板+加劲肋+螺栓",
+                        "16G519 / GB 50017-2017",
+                        "严禁切角直角尖角切割，严禁长切角未做腹板局部稳定验算");
+
+                case ConnectionType.EccentricBraceLinkStiffener:
+                    return Guidance(type, "主构件：偏心支撑耗能梁段；次构件：斜向支撑与节点板",
+                        "耗能梁段腹板按间距设双侧竖向加劲肋，斜撑通过加劲节点板与梁段连接",
+                        "GB 50011-2010 / 16G519 / 23G518-1",
+                        "严禁省略耗能梁段腹板加劲肋导致提前剪切屈曲");
+
+                case ConnectionType.SteelBearingPlateSupport:
+                    return Guidance(type, "主构件：桥梁/大跨桁架支座墩柱；次构件：支座垫石与锚栓",
+                        "上下支座板水平对中，中间设置弧形/球冠/橡胶盆承压芯体与限位锚栓",
+                        "GB 50017-2017 第 12.6 节 / JTG D64",
+                        "严禁支座承压面未刨平或无抗剪限位构造");
+
+                case ConnectionType.PurlinGirtBracketPlate:
+                    return Guidance(type, "主构件：刚架斜梁/边柱；次构件：C/Z 型冷弯檩条或墙梁",
+                        "竖直檩托板（带或不带加劲肋）焊于主梁顶面/柱外侧，双排螺栓固定檩条腹板",
+                        "23G518-1 / GB 51022-2015",
+                        "严禁单螺栓固定大跨连续檩条，严禁漏设斜拉条安装孔");
 
                 default:
                     return Guidance(type,

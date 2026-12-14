@@ -43,6 +43,21 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                 case ParametricStructureType.SteelTiedArchBridge:
                 case ParametricStructureType.SteelTrussGirderBridge:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
 
                 // 筒仓/储罐/烟囱/塔架/火炬塔/单管塔
                 case ParametricStructureType.SteelSiloHopper:
@@ -205,6 +220,10 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.TrackingPvMountingRack:
                 case ParametricStructureType.WindTurbineTower:
                 case ParametricStructureType.EnergyStoragePlatform:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
                     return CalculationFamily.PowerMetallurgy;
 
                 // 6. Zone（区域组合，共 10 类）
@@ -270,7 +289,24 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
                 case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
                 case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
                     return CalculationFamily.SteelBridge;
+
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                    return CalculationFamily.PlatformStair;
+
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                    return CalculationFamily.Frame;
+
+                case ParametricStructureType.SphericalTankLegSupport:
+                    return CalculationFamily.Chemical;
 
                 default:
                     throw new ArgumentOutOfRangeException(
@@ -539,6 +575,36 @@ namespace SteelStructureSuite.Services.Engineering
                     return new FamilyComponentSpec { Name = "系杆拱桥（钢管拱）", Code = "JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50923-2013", Prefix = "XGG", SpanMm = 80000, WidthMm = 12000, HeightMm = 16000, DiaMm = 800, WallMm = 20, SecH = 1200, SecB = 600, Tw = 16, Tf = 24, UniformLoad = 110.0, Wind = 0.65, GridX = 17, GridY = 5, PrimarySection = "Φ800×20 双片抛物线钢管拱肋 + □1200×600 系杆", SecondarySection = "2×17 根高强钢丝吊杆 + 拱顶风撑 + 桥面纵横梁", ControlCase = "拱肋压弯稳定/吊杆安全系数/系杆受拉/挠度 L/500" };
                 case ParametricStructureType.SteelTrussGirderBridge:
                     return new FamilyComponentSpec { Name = "钢桁梁桥", Code = "JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017", Prefix = "GHL", SpanMm = 60000, WidthMm = 10000, HeightMm = 8000, SecH = 600, SecB = 450, Tw = 16, Tf = 24, UniformLoad = 105.0, Wind = 0.65, GridX = 8, GridY = 2, PrimarySection = "H600×450×16×24 主桁弦杆 (8 节间)", SecondarySection = "竖杆 + 斜腹杆 + 上平联 + 桥面纵横梁", ControlCase = "上弦压稳/端斜杆受力/节点高强螺栓/挠度 L/500" };
+                case ParametricStructureType.SlabSpiralStair:
+                    return new FamilyComponentSpec { Name = "无中柱板式钢螺旋梯", Code = "15J401 / GB 4053.2-2009", Prefix = "BLT", SpanMm = 3600, WidthMm = 1100, HeightMm = 4500, SecH = 250, SecB = 12, Tw = 12, Tf = 12, AreaLoad = 3.5, Wind = 0.35, GridX = 6, GridY = 1, PrimarySection = "δ12×250 双曲螺旋板梯梁", SecondarySection = "δ5 花纹踏步板 + Φ42 栏杆", ControlCase = "螺旋板梁扭弯承载与挠度" };
+                case ParametricStructureType.GratingPlateLayout:
+                    return new FamilyComponentSpec { Name = "平台钢格栅板排板", Code = "15J401 / YB/T 4001.1-2019", Prefix = "GSB", SpanMm = 6000, WidthMm = 3000, HeightMm = 3500, SecH = 250, SecB = 125, Tw = 6, Tf = 9, AreaLoad = 4.0, Wind = 0.35, GridX = 6, GridY = 3, PrimarySection = "G323/30/100 压焊钢格栅板", SecondarySection = "扁钢包边 + 平台承托梁", ControlCase = "格栅板跨中挠度与均布活载" };
+                case ParametricStructureType.RoofAccessLadder:
+                    return new FamilyComponentSpec { Name = "屋面/上吊车钢直梯与斜梯", Code = "15J401 / GB 4053.1-2009", Prefix = "SDT", SpanMm = 1200, WidthMm = 600, HeightMm = 6500, SecH = 63, SecB = 63, Tw = 6, Tf = 6, ConcLoad = 2.0, Wind = 0.45, GridX = 4, GridY = 1, PrimarySection = "L63×6 梯梁 + Φ20 踏棍", SecondarySection = "安全护笼 + 翻越女儿墙挑檐支架", ControlCase = "踏棍集中荷载与梯梁压弯" };
+                case ParametricStructureType.AngleSteelRoofTruss:
+                    return new FamilyComponentSpec { Name = "双角钢钢屋架", Code = "05G511 / GB 50017-2017", Prefix = "JGWJ", SpanMm = 24000, WidthMm = 1500, HeightMm = 2800, SecH = 100, SecB = 200, Tw = 8, Tf = 8, UniformLoad = 16.0, Wind = 0.55, GridX = 8, GridY = 1, PrimarySection = "2L100×8 上下弦双角钢", SecondarySection = "2L75×6 腹杆 + 节点板", ControlCase = "屋架上弦压稳与跨中挠度 L/400" };
+                case ParametricStructureType.SteelTransferGirderTruss:
+                    return new FamilyComponentSpec { Name = "抽柱大跨钢托架", Code = "05G513 / GB 50017-2017", Prefix = "GTJ", SpanMm = 18000, WidthMm = 1200, HeightMm = 2400, SecH = 350, SecB = 350, Tw = 12, Tf = 19, ConcLoad = 450.0, Wind = 0.50, GridX = 6, GridY = 1, PrimarySection = "HW350×350×12×19 上下弦杆", SecondarySection = "HW250×250 斜腹杆 + 屋架支座加劲", ControlCase = "集中力下托架抗剪与弦杆稳定" };
+                case ParametricStructureType.RoofSkylightFrame:
+                    return new FamilyComponentSpec { Name = "纵向/横向钢天窗架", Code = "05G512 / GB 50017-2017", Prefix = "TCJ", SpanMm = 12000, WidthMm = 3000, HeightMm = 2200, SecH = 250, SecB = 125, Tw = 6, Tf = 9, UniformLoad = 8.0, Wind = 0.65, GridX = 4, GridY = 1, PrimarySection = "HN250×125 天窗立柱与斜梁", SecondarySection = "L63×6 挡风板支架 + 纵向脊梁", ControlCase = "风荷载下天窗架侧移与立柱稳定" };
+                case ParametricStructureType.SteppedLatticeColumn:
+                    return new FamilyComponentSpec { Name = "冶金格构式阶形柱", Code = "05G514-4 / GB 50017-2017", Prefix = "GGJ", SpanMm = 3000, WidthMm = 1400, HeightMm = 14500, SecH = 400, SecB = 400, Tw = 13, Tf = 21, ConcLoad = 850.0, Wind = 0.60, GridX = 6, GridY = 1, PrimarySection = "HW400×400 上柱 + 双肢格构下柱", SecondarySection = "L90×7 缀条 + 肩梁 + 吊车牛腿", ControlCase = "吊车偏心压弯与分肢换算长细比" };
+                case ParametricStructureType.CraneTrussGirderBrake:
+                    return new FamilyComponentSpec { Name = "桁架式钢吊车梁与制动桁架", Code = "05G514 / GB 50017-2017", Prefix = "DCLH", SpanMm = 18000, WidthMm = 1800, HeightMm = 2200, SecH = 450, SecB = 200, Tw = 9, Tf = 14, ConcLoad = 520.0, Wind = 0.45, GridX = 6, GridY = 1, PrimarySection = "HN450×200 主桁架弦杆 + QU80 轨道", SecondarySection = "L100×8 制动桁架水平斜杆", ControlCase = "重级轮压疲劳与横向刹车刚度" };
+                case ParametricStructureType.SphericalTankLegSupport:
+                    return new FamilyComponentSpec { Name = "球形储罐支柱与拉杆体系", Code = "SH/T 3077-2012 / GB/T 12337-2014", Prefix = "QGZZ", SpanMm = 12000, WidthMm = 12000, HeightMm = 7500, DiaMm = 450, WallMm = 14, SecH = 450, SecB = 450, Tw = 14, Tf = 14, ConcLoad = 1200.0, Wind = 0.65, GridX = 5, GridY = 1, PrimarySection = "Φ450×14 赤道正切钢管支柱", SecondarySection = "柱间交叉花篮拉杆 + 柱底锚栓板", ControlCase = "地震/充水试验工况支柱压弯稳定" };
+                case ParametricStructureType.TransmissionLineTower:
+                    return new FamilyComponentSpec { Name = "架空输电线路铁塔", Code = "DL/T 5154-2012 / DL/T 5486-2020", Prefix = "SDTT", SpanMm = 6000, WidthMm = 6000, HeightMm = 28000, SecH = 160, SecB = 160, Tw = 14, Tf = 14, ConcLoad = 180.0, Wind = 0.85, GridX = 6, GridY = 2, PrimarySection = "L160×14 四肢主材角钢", SecondarySection = "L75×6 塔身斜材 + 输电横担", ControlCase = "断线/覆冰大风组合塔腿压稳" };
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                    return new FamilyComponentSpec { Name = "钢混叠合梁桥", Code = "JTG D64-2015 / JTG/T D64-01-2015", Prefix = "ZHLQ", SpanMm = 40000, WidthMm = 12000, HeightMm = 2200, SecH = 2200, SecB = 300, Tw = 16, Tf = 28, UniformLoad = 120.0, Wind = 0.65, GridX = 10, GridY = 2, PrimarySection = "双工字钢主梁 H2200×B300 + C50 桥面板", SecondarySection = "横向联结横梁 + Φ22 抗剪栓钉", ControlCase = "叠合截面抗弯与栓钉界面抗剪" };
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                    return new FamilyComponentSpec { Name = "独柱/门式钢桥墩与钢盖梁", Code = "JTG D64-2015 / GB 50017-2017", Prefix = "GQD", SpanMm = 4000, WidthMm = 11000, HeightMm = 9500, SecH = 1200, SecB = 1200, Tw = 24, Tf = 24, ConcLoad = 4500.0, Wind = 0.70, GridX = 2, GridY = 1, PrimarySection = "□1200×1200×24 钢桥墩柱", SecondarySection = "□1400×1000×24 悬臂钢盖梁 + 支座垫石", ControlCase = "盖梁悬臂根部弯剪与墩柱压弯" };
+                case ParametricStructureType.BulkTransferStationFrame:
+                    return new FamilyComponentSpec { Name = "散料输送转运站钢结构框架", Code = "GB 50017-2017 / 冶金重型结构设计手册", Prefix = "ZYZ", SpanMm = 9000, WidthMm = 8000, HeightMm = 16000, SecH = 350, SecB = 350, Tw = 12, Tf = 19, AreaLoad = 6.0, Wind = 0.60, GridX = 4, GridY = 2, PrimarySection = "HW350×350 框架柱 + HN450×200 平台梁", SecondarySection = "□180×180×8 竖向支撑 + 落料斗梁", ControlCase = "设备动载与多层框架侧移控制" };
+                case ParametricStructureType.BoilerSteelFrame:
+                    return new FamilyComponentSpec { Name = "火电大型锅炉钢架", Code = "DL/T 5047 / DL/T 5094", Prefix = "GLGJ", SpanMm = 16000, WidthMm = 14000, HeightMm = 36000, SecH = 600, SecB = 600, Tw = 24, Tf = 24, ConcLoad = 3200.0, Wind = 0.75, GridX = 5, GridY = 3, PrimarySection = "□600×600×24 锅炉主柱", SecondarySection = "HN700×300 横梁 + 顶板悬吊大梁", ControlCase = "锅炉悬吊满水重量下压弯与地震" };
+                case ParametricStructureType.OffshoreJacketFoundation:
+                    return new FamilyComponentSpec { Name = "海上风电导管架基础与过渡段", Code = "NB/T 10105-2018 / API RP 2A", Prefix = "DGJ", SpanMm = 14000, WidthMm = 14000, HeightMm = 26000, DiaMm = 900, WallMm = 25, SecH = 900, SecB = 900, Tw = 25, Tf = 25, ConcLoad = 2800.0, Wind = 1.20, GridX = 4, GridY = 2, PrimarySection = "Φ900×25 四桩倾斜导管腿柱", SecondarySection = "Φ508×16 X 型管撑 + 过渡段法兰", ControlCase = "风浪流联合作用与管节点疲劳" };
 
                 default:
                     return new FamilyComponentSpec { Name = type.ToString(), Code = "GB 50017-2017《钢结构设计标准》", Prefix = "GJ", SpanMm = 6000, WidthMm = 3000, HeightMm = 3600, SecH = 300, SecB = 150, Tw = 8, Tf = 12, UniformLoad = 14.0, AreaLoad = 2.0, ConcLoad = 80, Wind = 0.50, GridX = 2, GridY = 1, PrimarySection = "HN300×150×8×12", SecondarySection = "配套连接件", ControlCase = "基本荷载组合" };

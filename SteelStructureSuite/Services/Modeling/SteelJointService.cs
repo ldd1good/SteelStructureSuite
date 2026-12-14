@@ -449,8 +449,8 @@ namespace SteelStructureSuite.Services.Modeling
         {
             if (part?.Solid == null) return false;
 
+            if (keepNormal.Length < 1e-9) return false;
             Vector3d normal = keepNormal.GetNormal();
-            if (normal.Length < 1e-9) return false;
 
             Extents3d before;
             try { before = part.Solid.GeometricExtents; }
@@ -513,8 +513,8 @@ namespace SteelStructureSuite.Services.Modeling
         /// <summary>构造半空间切割体：覆盖 <paramref name="keepNormal"/> 反方向那一侧的大盒子。</summary>
         private static Solid3d BuildHalfSpaceCutter(Point3d planePoint, Vector3d keepNormal, double size)
         {
+            if (keepNormal.Length < 1e-9) return null;
             Vector3d nx = keepNormal.GetNormal();
-            if (nx.Length < 1e-9) return null;
 
             Vector3d reference = Math.Abs(nx.Z) < 0.9 ? Vector3d.ZAxis : Vector3d.XAxis;
             Vector3d ny = nx.CrossProduct(reference);

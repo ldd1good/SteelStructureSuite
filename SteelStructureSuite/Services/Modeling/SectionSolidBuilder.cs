@@ -215,9 +215,14 @@ namespace SteelStructureSuite.Services.Modeling
         /// </summary>
         public static void GetMemberAxes(Vector3d axis, Vector3d? preferredXDir, out Vector3d xDir, out Vector3d yDir, out Vector3d zDir)
         {
+            // 法向兜底：零长/非有限轴线退化为 +X，避免 GetNormal 抛 eZeroVector 导致闪退
+            double axisLen = axis.Length;
+            if (double.IsNaN(axisLen) || double.IsInfinity(axisLen) || axisLen < 1e-9)
+                axis = Vector3d.XAxis;
             zDir = axis.GetNormal();
 
-            if (preferredXDir.HasValue && preferredXDir.Value.Length > 1e-6)
+            if (preferredXDir.HasValue && preferredXDir.Value.Length > 1e-6 &&
+                !double.IsNaN(preferredXDir.Value.Length) && !double.IsInfinity(preferredXDir.Value.Length))
             {
                 Vector3d proj = preferredXDir.Value - zDir * preferredXDir.Value.DotProduct(zDir);
                 if (proj.Length > 1e-6)
@@ -473,6 +478,8 @@ namespace SteelStructureSuite.Services.Modeling
                 case SectionShapeType.HBeam:
                 case SectionShapeType.IBeam:
                 case SectionShapeType.WeldedHBeam:
+                case SectionShapeType.CastellatedHBeam:
+                case SectionShapeType.CorrugatedWebHBeam:
                 {
                     double halfWeb = tw * 0.5;
                     return SinglePoly(new List<Point2d>
@@ -721,6 +728,28 @@ namespace SteelStructureSuite.Services.Modeling
                     });
                 }
 
+                case SectionShapeType.CraneRail:
+                {
+                    double headW = Math.Max(tw * 2.2, b * 0.58);
+                    double headH = Math.Max(tf * 1.4, h * 0.28);
+                    double baseH = Math.Max(tf, h * 0.18);
+                    return SinglePoly(new List<Point2d>
+                    {
+                        new Point2d(-hx, -by),
+                        new Point2d(-hx + baseH, -by),
+                        new Point2d(-hx + baseH + 4.0, -tw * 0.5),
+                        new Point2d(hx - headH, -tw * 0.5),
+                        new Point2d(hx - headH + 4.0, -headW * 0.5),
+                        new Point2d(hx, -headW * 0.5),
+                        new Point2d(hx, headW * 0.5),
+                        new Point2d(hx - headH + 4.0, headW * 0.5),
+                        new Point2d(hx - headH, tw * 0.5),
+                        new Point2d(-hx + baseH + 4.0, tw * 0.5),
+                        new Point2d(-hx + baseH, by),
+                        new Point2d(-hx, by)
+                    });
+                }
+
                 case SectionShapeType.HatSection:
                 {
                     // 帽型钢：顶宽 B (+hx)，两腹板向下高 H (-hx)，底部两侧外翻边 Lip
@@ -837,6 +866,9 @@ namespace SteelStructureSuite.Services.Modeling
                 case SectionShapeType.HBeam:
                 case SectionShapeType.IBeam:
                 case SectionShapeType.WeldedHBeam:
+                case SectionShapeType.CastellatedHBeam:
+                case SectionShapeType.CorrugatedWebHBeam:
+                case SectionShapeType.CraneRail:
                 {
                     double webH = Math.Max(6.0, h - 2.0 * tf);
                     double flangeOffsetX = (h - tf) * 0.5;

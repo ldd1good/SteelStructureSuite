@@ -176,6 +176,38 @@ namespace SteelStructureSuite.Services.Connection
                 case ConnectionType.EmbeddedAnchorPlate:
                     ReviewEmbeddedAnchorPlateDetailing(input, findings);
                     break;
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                case ConnectionType.BeamColumnHaunchedMoment:
+                case ConnectionType.CfstColumnRingPlate:
+                    ReviewFlangePlateOrCantileverDetailing(input, main, sec, bolt, findings);
+                    break;
+                case ConnectionType.ColumnSectionTransitionSplice:
+                    ReviewColumnSpliceDetailing(input, main, sec, bolt, findings);
+                    break;
+                case ConnectionType.BeamWebOpeningReinforced:
+                    ReviewWebStiffenerDetailing(input, main, findings);
+                    break;
+                case ConnectionType.BeamToBeamCopeSupport:
+                    ReviewFlushOrSpliceEndPlateDetailing(input, sec, bolt, findings);
+                    break;
+                case ConnectionType.EccentricBraceLinkStiffener:
+                    ReviewBracePinOrBrbDetailing(input, findings);
+                    break;
+                case ConnectionType.RhsDirectWeldedJoint:
+                    ReviewTubularKTJointDetailing(input, main, sec, findings);
+                    break;
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                case ConnectionType.SpaceGridBoltedSphere:
+                    ReviewSpaceGridSphereDetailing(input, sec, findings);
+                    break;
+                case ConnectionType.SteelBearingPlateSupport:
+                    ReviewExposedPinnedOrShearKeyBaseDetailing(input, main, findings);
+                    break;
+                case ConnectionType.PurlinGirtBracketPlate:
+                    ReviewPurlinSystemDetailing(input, sec, findings);
+                    break;
             }
         }
 

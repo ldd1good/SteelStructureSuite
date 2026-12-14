@@ -157,6 +157,7 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.ColumnBaseShearKey:
                 case ConnectionType.ColumnBaseEmbedded:
                 case ConnectionType.EmbeddedAnchorPlate:
+                case ConnectionType.SteelBearingPlateSupport:
                     return true;
                 default:
                     return false;
@@ -174,6 +175,11 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.BeamColumnFlushEndPlate:
                 case ConnectionType.BeamColumnFlangePlateMoment:
                 case ConnectionType.BeamColumnRbsDogbone:
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                case ConnectionType.BeamColumnHaunchedMoment:
+                case ConnectionType.CfstColumnRingPlate:
                 case ConnectionType.CantileverCorbelBracket:
                     return true;
                 default:
@@ -196,6 +202,9 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.CraneBrakePlateConnection:
                 case ConnectionType.CraneRailClampStop:
                 case ConnectionType.WebStiffenerRibDetail:
+                case ConnectionType.BeamWebOpeningReinforced:
+                case ConnectionType.BeamToBeamCopeSupport:
+                case ConnectionType.PurlinGirtBracketPlate:
                     return true;
                 default:
                     return false;
@@ -207,7 +216,8 @@ namespace SteelStructureSuite.Domain.Connection
         {
             return type == ConnectionType.BraceGussetPlate
                 || type == ConnectionType.BracePinConnection
-                || type == ConnectionType.BraceBrbConnection;
+                || type == ConnectionType.BraceBrbConnection
+                || type == ConnectionType.EccentricBraceLinkStiffener;
         }
 
         /// <summary>判断是否为 4 类管相贯/球节点/法兰节点。</summary>
@@ -216,7 +226,10 @@ namespace SteelStructureSuite.Domain.Connection
             return type == ConnectionType.TubularKTJointWelded
                 || type == ConnectionType.TubularYXJointWelded
                 || type == ConnectionType.SpaceGridSphereNode
-                || type == ConnectionType.PipeFlangeBolted;
+                || type == ConnectionType.PipeFlangeBolted
+                || type == ConnectionType.RhsDirectWeldedJoint
+                || type == ConnectionType.SpaceGridWeldedHollowSphere
+                || type == ConnectionType.SpaceGridBoltedSphere;
         }
 
         /// <summary>
@@ -256,6 +269,7 @@ namespace SteelStructureSuite.Domain.Connection
                 {
                     case ConnectionType.BeamColumnEndPlateMoment:
                     case ConnectionType.BeamColumnFlushEndPlate:
+                    case ConnectionType.BeamColumnHaunchedMoment:
                         plateNormal = secDir;
                         boltAxis = secDir;
                         break;
@@ -274,7 +288,7 @@ namespace SteelStructureSuite.Domain.Connection
                         break;
                 }
             }
-            else if (type == ConnectionType.ColumnSpliceBolted)
+            else if (type == ConnectionType.ColumnSpliceBolted || type == ConnectionType.ColumnSectionTransitionSplice)
             {
                 // 柱拼接（1 类）：MainDir = +Z（柱轴竖直），SecDir = 柱强轴/翼缘法向水平投影，OutDir = MainDir × SecDir
                 mainDir = ConnectionVec3.UnitZ;
@@ -319,6 +333,7 @@ namespace SteelStructureSuite.Domain.Connection
                 switch (type)
                 {
                     case ConnectionType.BeamToBeamShearPlate:
+                    case ConnectionType.BeamToBeamCopeSupport:
                         // 剪力板竖直贴合次梁腹板（法向沿主梁 mainDir，水平），螺栓水平
                         plateNormal = mainDir;
                         boltAxis = mainDir;
@@ -341,6 +356,7 @@ namespace SteelStructureSuite.Domain.Connection
                         break;
                     case ConnectionType.PurlinCzLapConnection:
                     case ConnectionType.PurlinKneeBraceConnection:
+                    case ConnectionType.PurlinGirtBracketPlate:
                         // 檩托板与檩条腹板竖直（法向沿刚架梁 mainDir），搭接/隅撑螺栓水平
                         plateNormal = mainDir;
                         boltAxis = mainDir;
@@ -835,6 +851,160 @@ namespace SteelStructureSuite.Domain.Connection
                     BoltAxisDesc = "-Z（后扩底/化学锚栓竖直向下锚入混凝土）",
                     Status = "Fixed",
                     FixNote = "纳入 7 类柱脚/预埋锚固体系，修复原三维与二维详图竖向放置问题；统一为预埋板水平+Z、锚栓竖直向下-Z、上部短柱+Z。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.BoxColumnThroughDiaphragm,
+                    Category = "梁柱类",
+                    MainDirDesc = "+Z（箱形柱轴竖直向上）",
+                    SecDirDesc = "梁轴水平外向（XY投影）",
+                    PlateNormalDesc = "OutDir（腹板剪力板竖直；贯通隔板水平法向+Z）",
+                    BoltAxisDesc = "OutDir（腹板高强螺栓水平）",
+                    Status = "Verified",
+                    FixNote = "箱柱在梁翼缘标高处断开，上下柱段间插入水平贯通隔板，梁翼缘与隔板全熔透对接，腹板竖直剪力板栓接。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.BoxColumnInternalDiaphragmESW,
+                    Category = "梁柱类",
+                    MainDirDesc = "+Z（连续箱形柱轴）",
+                    SecDirDesc = "梁轴水平外向（XY投影）",
+                    PlateNormalDesc = "OutDir（腹板剪力板竖直；内隔板水平+Z）",
+                    BoltAxisDesc = "OutDir（腹板高强螺栓水平）",
+                    Status = "Verified",
+                    FixNote = "箱柱连续，内部四边焊接带电渣焊孔的水平内隔板，梁翼缘与柱壁平齐对接并配衬板。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.BeamColumnWeakAxisMoment,
+                    Category = "梁柱类",
+                    MainDirDesc = "+Z（H柱轴竖直）",
+                    SecDirDesc = "梁轴水平外向（垂直于柱腹板）",
+                    PlateNormalDesc = "OutDir（伸出加劲肋水平；腹板剪力板竖直）",
+                    BoltAxisDesc = "OutDir（腹板高强螺栓水平）",
+                    Status = "Verified",
+                    FixNote = "柱翼缘间横向加劲肋伸出翼缘外与梁翼缘全熔透焊，腹板双面或单面剪力板高强螺栓。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.BeamColumnHaunchedMoment,
+                    Category = "梁柱类",
+                    MainDirDesc = "+Z（柱轴竖直）",
+                    SecDirDesc = "梁轴水平外向",
+                    PlateNormalDesc = "SecDir（加腋端板竖直）",
+                    BoltAxisDesc = "SecDir（端板高强螺栓水平沿梁轴）",
+                    Status = "Verified",
+                    FixNote = "梁端上/下/双侧焊接楔形腋板增大抗弯截面，端板与柱翼缘高强螺栓刚接。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.BeamWebOpeningReinforced,
+                    Category = "梁梁类",
+                    MainDirDesc = "主梁轴水平方向",
+                    SecDirDesc = "OutDir×MainDir（水平侧向）",
+                    PlateNormalDesc = "SecDir（贴合腹板两侧补强板）",
+                    BoltAxisDesc = "SecDir（侧向）",
+                    Status = "Verified",
+                    FixNote = "梁腹板圆形/矩形开洞周边焊环形或纵横向补强板与加劲肋，满足 GB 50017 第 6.5 节构造。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.CfstColumnRingPlate,
+                    Category = "梁柱类",
+                    MainDirDesc = "+Z（钢管混凝土柱轴）",
+                    SecDirDesc = "梁轴水平外向",
+                    PlateNormalDesc = "OutDir（腹板连接板竖直；环板水平+Z）",
+                    BoltAxisDesc = "OutDir（腹板螺栓水平）",
+                    Status = "Verified",
+                    FixNote = "圆/方钢管混凝土柱采用外加强环板、内加强环板或穿心牛腿与钢梁刚接。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.ColumnSectionTransitionSplice,
+                    Category = "柱拼接类",
+                    MainDirDesc = "+Z（柱轴竖直）",
+                    SecDirDesc = "柱强轴水平投影",
+                    PlateNormalDesc = "SecDir（拼接板法向）",
+                    BoltAxisDesc = "SecDir（拼接螺栓水平）",
+                    Status = "Verified",
+                    FixNote = "箱形柱转 H/十字形或变截面 H 柱过渡段拼接，含过渡隔板、斜板与高强螺栓拼接板。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.RhsDirectWeldedJoint,
+                    Category = "管相贯类",
+                    MainDirDesc = "方/矩形主管轴线",
+                    SecDirDesc = "与主管正交的支管平面方向",
+                    PlateNormalDesc = "OutDir（支管与主管共面法向）",
+                    BoltAxisDesc = "OutDir（全周相贯坡口焊）",
+                    Status = "Verified",
+                    FixNote = "RHS/SHS 方矩形管 T/Y/K/X 间隙或搭接相贯节点，支管端相贯线切割全周焊接。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.SpaceGridWeldedHollowSphere,
+                    Category = "管相贯类",
+                    MainDirDesc = "主杆件轴线",
+                    SecDirDesc = "与主杆正交方向",
+                    PlateNormalDesc = "OutDir（球面法向）",
+                    BoltAxisDesc = "MainDir（杆端坡口焊/加劲肋）",
+                    Status = "Verified",
+                    FixNote = "带肋/不带肋焊接空心球网架节点，钢管端头与空心球环向全熔透焊。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.SpaceGridBoltedSphere,
+                    Category = "管相贯类",
+                    MainDirDesc = "主杆件轴线",
+                    SecDirDesc = "与主杆正交方向",
+                    PlateNormalDesc = "OutDir（球面法向）",
+                    BoltAxisDesc = "MainDir（高强螺栓沿杆轴拧入球孔）",
+                    Status = "Verified",
+                    FixNote = "螺栓球 + 六角套筒 + 锥头/封板 + 高强螺栓 + 销钉完整装配。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.BeamToBeamCopeSupport,
+                    Category = "梁梁类",
+                    MainDirDesc = "主梁轴水平方向",
+                    SecDirDesc = "OutDir×MainDir（水平侧向）",
+                    PlateNormalDesc = "MainDir（切角端剪力板/支托竖向板）",
+                    BoltAxisDesc = "MainDir（高强螺栓水平）",
+                    Status = "Verified",
+                    FixNote = "主次梁平顶单/双侧切角圆角过渡与高差支托节点，含加劲肋与高强螺栓。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.EccentricBraceLinkStiffener,
+                    Category = "支撑类",
+                    MainDirDesc = "耗能梁段/主梁轴",
+                    SecDirDesc = "斜撑轴向正交分量",
+                    PlateNormalDesc = "OutDir（节点板及加劲肋平面法向）",
+                    BoltAxisDesc = "OutDir（高强螺栓垂直节点板）",
+                    Status = "Verified",
+                    FixNote = "偏心支撑耗能梁段设腹板竖向加劲肋并与斜撑节点板连接。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.SteelBearingPlateSupport,
+                    Category = "柱脚类",
+                    MainDirDesc = "+Z（支座竖向轴）",
+                    SecDirDesc = "水平投影（+X）",
+                    PlateNormalDesc = "+Z（支座底板水平）",
+                    BoltAxisDesc = "-Z（锚栓竖直向下）",
+                    Status = "Verified",
+                    FixNote = "平板/弧形/球型/盆式钢支座，含上下支座板、承压芯体与锚栓。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.PurlinGirtBracketPlate,
+                    Category = "梁梁类",
+                    MainDirDesc = "刚架梁/柱轴方向",
+                    SecDirDesc = "檩条/墙梁轴向",
+                    PlateNormalDesc = "MainDir（檩托板面法向）",
+                    BoltAxisDesc = "MainDir（水平固定螺栓）",
+                    Status = "Verified",
+                    FixNote = "门刚檩托板/墙梁托板带或不带加劲肋，含安装螺栓孔与斜拉条孔。"
                 }
             };
         }

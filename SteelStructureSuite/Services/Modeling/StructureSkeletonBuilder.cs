@@ -310,6 +310,24 @@ namespace SteelStructureSuite.Services.Modeling
                     input.Span = 60000.0; input.Length = 10000.0; input.Height = 8000.0; input.SubHeight = 1600.0; input.BayCount = 8;
                     input.ColH = 500.0; input.ColB = 500.0; input.BeamH = 550.0; input.BeamB = 400.0; input.BraceH = 350.0; input.BraceB = 350.0;
                     break;
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
+                    input.Span = 12000.0; input.Length = 6000.0; input.Height = 6000.0; input.BayCount = 6;
+                    input.ColH = 350.0; input.ColB = 350.0; input.BeamH = 350.0; input.BeamB = 180.0; input.BraceH = 180.0; input.BraceB = 180.0;
+                    break;
 
                 // 门架与大跨厂房
                 case ParametricStructureType.PortalFrame:
@@ -462,6 +480,21 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.FurnaceSteelFrame:
                 case ParametricStructureType.ColdBoxSteelFrame:
                 case ParametricStructureType.MultiTierPipeRack:
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
                     return true;
 
                 default:
@@ -488,6 +521,25 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.SteelTiedArchBridge:
                 case ParametricStructureType.SteelTrussGirderBridge:
                     BuildSteelBridgeFamily(ctx);
+                    break;
+
+                // ==================== 一-A、2.6.0 扩展 15 类参数化构件 ====================
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
+                    BuildExtendedComponentSegmentsFamily(ctx);
                     break;
 
                 // ==================== 二、门式刚架与支撑框架族（10 类） ====================
@@ -832,6 +884,18 @@ namespace SteelStructureSuite.Services.Modeling
         {
             List<BridgeMemberSegment> segs = SteelBridgeGeometryHelper.BuildBridgeMemberSegments(
                 c.Type, c.Span, c.Length, c.Height, c.BayCount);
+            AppendSegmentsToContext(c, segs);
+        }
+
+        private static void BuildExtendedComponentSegmentsFamily(BuildContext c)
+        {
+            List<BridgeMemberSegment> segs = ExtendedComponentGeometryHelper.BuildComponentMemberSegments(
+                c.Type, c.Span, c.Length, c.Height, c.BayCount);
+            AppendSegmentsToContext(c, segs);
+        }
+
+        private static void AppendSegmentsToContext(BuildContext c, List<BridgeMemberSegment> segs)
+        {
 
             for (int i = 0; i < segs.Count; i++)
             {

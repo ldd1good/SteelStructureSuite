@@ -26,9 +26,9 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <AssemblyName>SteelStructureSuite</AssemblyName>
     <RootNamespace>SteelStructureSuite</RootNamespace>
-    <Version>2.2.0</Version>
-    <AssemblyVersion>2.2.0.0</AssemblyVersion>
-    <FileVersion>2.2.0.0</FileVersion>
+    <Version>2.3.0</Version>
+    <AssemblyVersion>2.3.0.0</AssemblyVersion>
+    <FileVersion>2.3.0.0</FileVersion>
     <Product>SteelStructureSuite</Product>
     <Description>AutoCAD 参数化钢结构套件</Description>
     <Company>zhangly1403</Company>
@@ -149,6 +149,8 @@
     <Compile Include="Domain\Engineering\PipeSupportModels.cs" />
     <Compile Include="Domain\Engineering\ParametricComponentModels.cs" />
     <Compile Include="Domain\Engineering\SteelBridgeGeometryHelper.cs" />
+    <Compile Include="Domain\Engineering\ExtendedComponentGeometryHelper.cs" />
+    <Compile Include="Services\Export\DstvNcExportService.cs" />
     <Compile Include="Services\Connection\ExtendedConnectionCalculationService.cs" />
     <Compile Include="Services\Connection\ExtendedConnectionReviewService.cs" />
     <Compile Include="Services\Drawing\ExtendedConnectionDrawingBuilder.cs" />

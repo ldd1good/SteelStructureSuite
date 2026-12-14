@@ -367,7 +367,7 @@ namespace SteelStructureSuite.Views
         {
             try
             {
-                string path = Path.Combine(Path.GetTempPath(), "SteelStructureSuite_帮助与规范速查.html");
+                string path = Path.Combine(Path.GetTempPath(), "SteelStructureSuite_用户帮助.html");
                 File.WriteAllText(path, _browserHtml, new UTF8Encoding(true));
                 Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
             }
@@ -382,7 +382,7 @@ namespace SteelStructureSuite.Views
             var dlg = new SaveFileDialog
             {
                 Filter = "HTML 网页文件 (*.html)|*.html",
-                FileName = "SteelStructureSuite_帮助与规范速查.html"
+                FileName = "SteelStructureSuite_用户帮助.html"
             };
             if (dlg.ShowDialog(this) == true)
             {

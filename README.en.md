@@ -21,7 +21,7 @@
 
 ## Model Gallery
 
-**9 industry categories · 122 parametric structures · 32 detailing connections · 192 real AutoCAD 3D images**
+**9 industry categories · 137 parametric structures · 46 detailing connections · 221 real AutoCAD 3D images**
 
 All 24 images below were captured from AutoCAD immediately after the plugin built the geometry (SW isometric, Realistic visual style) - no illustrative stand-ins.
 

@@ -1349,6 +1349,103 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_BRIDGE_TRUSSGIRDER", CommandFlags.Modal)]
         public void CreateSteelTrussGirderBridge() => RunCommandSafely("SS_BRIDGE_TRUSSGIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelTrussGirderBridge));
 
+        // ---- 2.6.0 扩展 15 类参数化构件 ----
+
+        [CommandMethod("SS_SLAB_SPIRAL_STAIR", CommandFlags.Modal)]
+        public void CreateSlabSpiralStair() => RunCommandSafely("SS_SLAB_SPIRAL_STAIR", () => CreateStructureInteractive(ParametricStructureType.SlabSpiralStair));
+
+        [CommandMethod("SS_GRATING_LAYOUT", CommandFlags.Modal)]
+        public void CreateGratingPlateLayout() => RunCommandSafely("SS_GRATING_LAYOUT", () => CreateStructureInteractive(ParametricStructureType.GratingPlateLayout));
+
+        [CommandMethod("SS_ROOF_LADDER", CommandFlags.Modal)]
+        public void CreateRoofAccessLadder() => RunCommandSafely("SS_ROOF_LADDER", () => CreateStructureInteractive(ParametricStructureType.RoofAccessLadder));
+
+        [CommandMethod("SS_ANGLE_ROOF_TRUSS", CommandFlags.Modal)]
+        public void CreateAngleSteelRoofTruss() => RunCommandSafely("SS_ANGLE_ROOF_TRUSS", () => CreateStructureInteractive(ParametricStructureType.AngleSteelRoofTruss));
+
+        [CommandMethod("SS_TRANSFER_GIRDER", CommandFlags.Modal)]
+        public void CreateSteelTransferGirderTruss() => RunCommandSafely("SS_TRANSFER_GIRDER", () => CreateStructureInteractive(ParametricStructureType.SteelTransferGirderTruss));
+
+        [CommandMethod("SS_ROOF_SKYLIGHT", CommandFlags.Modal)]
+        public void CreateRoofSkylightFrame() => RunCommandSafely("SS_ROOF_SKYLIGHT", () => CreateStructureInteractive(ParametricStructureType.RoofSkylightFrame));
+
+        [CommandMethod("SS_STEPPED_LATTICE_COL", CommandFlags.Modal)]
+        public void CreateSteppedLatticeColumn() => RunCommandSafely("SS_STEPPED_LATTICE_COL", () => CreateStructureInteractive(ParametricStructureType.SteppedLatticeColumn));
+
+        [CommandMethod("SS_CRANE_TRUSS_BRAKE", CommandFlags.Modal)]
+        public void CreateCraneTrussGirderBrake() => RunCommandSafely("SS_CRANE_TRUSS_BRAKE", () => CreateStructureInteractive(ParametricStructureType.CraneTrussGirderBrake));
+
+        [CommandMethod("SS_SPHERICAL_TANK_LEG", CommandFlags.Modal)]
+        public void CreateSphericalTankLegSupport() => RunCommandSafely("SS_SPHERICAL_TANK_LEG", () => CreateStructureInteractive(ParametricStructureType.SphericalTankLegSupport));
+
+        [CommandMethod("SS_TRANSMISSION_TOWER", CommandFlags.Modal)]
+        public void CreateTransmissionLineTower() => RunCommandSafely("SS_TRANSMISSION_TOWER", () => CreateStructureInteractive(ParametricStructureType.TransmissionLineTower));
+
+        [CommandMethod("SS_COMPOSITE_GIRDER_BRIDGE", CommandFlags.Modal)]
+        public void CreateSteelConcreteCompositeGirderBridge() => RunCommandSafely("SS_COMPOSITE_GIRDER_BRIDGE", () => CreateStructureInteractive(ParametricStructureType.SteelConcreteCompositeGirderBridge));
+
+        [CommandMethod("SS_BRIDGE_PIER_CAP", CommandFlags.Modal)]
+        public void CreateSteelBridgePierCapBeam() => RunCommandSafely("SS_BRIDGE_PIER_CAP", () => CreateStructureInteractive(ParametricStructureType.SteelBridgePierCapBeam));
+
+        [CommandMethod("SS_BULK_TRANSFER_FRAME", CommandFlags.Modal)]
+        public void CreateBulkTransferStationFrame() => RunCommandSafely("SS_BULK_TRANSFER_FRAME", () => CreateStructureInteractive(ParametricStructureType.BulkTransferStationFrame));
+
+        [CommandMethod("SS_BOILER_STEEL_FRAME", CommandFlags.Modal)]
+        public void CreateBoilerSteelFrame() => RunCommandSafely("SS_BOILER_STEEL_FRAME", () => CreateStructureInteractive(ParametricStructureType.BoilerSteelFrame));
+
+        [CommandMethod("SS_OFFSHORE_JACKET", CommandFlags.Modal)]
+        public void CreateOffshoreJacketFoundation() => RunCommandSafely("SS_OFFSHORE_JACKET", () => CreateStructureInteractive(ParametricStructureType.OffshoreJacketFoundation));
+
+        [CommandMethod("SS_DSTV_EXPORT", CommandFlags.Modal | CommandFlags.UsePickSet)]
+        public void ExportDstvNc1()
+        {
+            try
+            {
+                Document doc = Application.DocumentManager.MdiActiveDocument;
+                if (doc == null) return;
+                Editor ed = doc.Editor;
+                Database db = doc.Database;
+
+                var pso = new PromptSelectionOptions { MessageForAdding = "\n选择要导出 DSTV (.nc1) 数控下料文件的参数化构件: " };
+                PromptSelectionResult psr = ed.GetSelection(pso);
+                if (psr.Status != PromptStatus.OK) return;
+
+                string outDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "SteelStructureSuite_DSTV");
+                Directory.CreateDirectory(outDir);
+
+                int exported = 0;
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    foreach (SelectedObject so in psr.Value)
+                    {
+                        if (so == null || so.ObjectId.IsNull) continue;
+                        Entity ent = tr.GetObject(so.ObjectId, OpenMode.ForRead) as Entity;
+                        if (ent == null || !SteelDataStorage.TryReadParams(ent, out SteelStructureParams p) || p == null) continue;
+
+                        string secName = string.IsNullOrWhiteSpace(p.BeamSection) ? p.ColumnSection : p.BeamSection;
+                        SectionProfile sec = SectionCatalogService.GetByName(secName);
+                        double lenMm = p.StructureType == ParametricStructureType.SteelColumn ? p.Height : Math.Max(p.Span, 200.0);
+                        string mark = string.IsNullOrWhiteSpace(p.Tag) ? $"GJ-{exported + 1}" : p.Tag;
+                        string nc1 = Services.Export.DstvNcExportService.BuildNc1Content(mark, p.Material, sec, lenMm);
+                        string safeName = string.Join("_", mark.Split(Path.GetInvalidFileNameChars()));
+                        string filePath = Path.Combine(outDir, $"{safeName}.nc1");
+                        File.WriteAllText(filePath, nc1, System.Text.Encoding.ASCII);
+                        exported++;
+                    }
+                    tr.Commit();
+                }
+
+                ed.WriteMessage($"\n[SteelStructureSuite] 已导出 {exported} 个 DSTV (.nc1) 数控下料文件至: {outDir}\n");
+            }
+            catch (System.Exception ex)
+            {
+                PluginDiagnosticsLog.LogException("ModelingCommands.SS_DSTV_EXPORT", ex);
+                Application.DocumentManager.MdiActiveDocument?.Editor.WriteMessage($"\n[SteelStructureSuite] SS_DSTV_EXPORT 异常：{ex.Message}\n");
+            }
+        }
+
         // ---- Round 3 第五部分：批量操作命令 (SS_BATCH_SECTION / SS_BATCH_MATERIAL / SS_BATCH_TAKEOFF) ----
 
         [CommandMethod("SS_BATCH_SECTION", CommandFlags.Modal | CommandFlags.UsePickSet)]
@@ -1741,6 +1838,15 @@ namespace SteelStructureSuite.Commands
                     }
 
                     SteelStructureParams segParams = jig.UpdatedParams.Clone();
+                    // 法向兜底：零长/非有限线段直接丢弃，防止退化法向进入建模与连接计算
+                    double segDz = segParams.EndPointOffsetZ;
+                    if (double.IsNaN(segParams.Span) || double.IsInfinity(segParams.Span) ||
+                        double.IsNaN(segDz) || double.IsInfinity(segDz) ||
+                        (segParams.Span < 1.0 && Math.Abs(segDz) < 1.0))
+                    {
+                        ed.WriteMessage("\n[SteelStructureSuite] 线段长度过小或无效，已忽略，请重新指定下一点。\n");
+                        continue;
+                    }
                     bool dedupeSegStart = isChainedSegment &&
                         HandrailChainMath.IsHandrailChainDedupeType(segParams.StructureType);
                     segParams.SkipStartPost = dedupeSegStart;
@@ -5916,6 +6022,81 @@ namespace SteelStructureSuite.Commands
                     p.Span = 60000; p.Length = 10000; p.Height = 8000; p.SubHeight = 600; p.BayCount = 8;
                     p.ColumnSection = "HW400x400x13x21"; p.BeamSection = "HN600x300x12x20"; p.BraceSection = "HW300x300x10x15";
                     if (!queryExistingTags) p.Tag = "GHL-101";
+                    break;
+                case ParametricStructureType.SlabSpiralStair:
+                    p.Span = 3600; p.Length = 1100; p.Height = 4500; p.BayCount = 6;
+                    p.ColumnSection = "HN200x100x5.5x8"; p.BeamSection = "HN200x100x5.5x8"; p.BraceSection = "P32x3.2";
+                    if (!queryExistingTags) p.Tag = "BLT-101";
+                    break;
+                case ParametricStructureType.GratingPlateLayout:
+                    p.Span = 6000; p.Length = 3000; p.Height = 3500; p.BayCount = 6;
+                    p.ColumnSection = "HN250x125x6x9"; p.BeamSection = "HN200x100x5.5x8"; p.BraceSection = "L50x50x5";
+                    if (!queryExistingTags) p.Tag = "GSB-101";
+                    break;
+                case ParametricStructureType.RoofAccessLadder:
+                    p.Span = 1200; p.Length = 600; p.Height = 6500; p.BayCount = 4;
+                    p.ColumnSection = "L63x63x6"; p.BeamSection = "L50x50x5"; p.BraceSection = "P32x3.2";
+                    if (!queryExistingTags) p.Tag = "SDT-101";
+                    break;
+                case ParametricStructureType.AngleSteelRoofTruss:
+                    p.Span = 24000; p.Length = 1500; p.Height = 2800; p.BayCount = 8;
+                    p.ColumnSection = "2L100x100x8"; p.BeamSection = "2L90x90x8"; p.BraceSection = "2L75x75x6";
+                    if (!queryExistingTags) p.Tag = "JGWJ-101";
+                    break;
+                case ParametricStructureType.SteelTransferGirderTruss:
+                    p.Span = 18000; p.Length = 1200; p.Height = 2400; p.BayCount = 6;
+                    p.ColumnSection = "HW350x350x12x19"; p.BeamSection = "HW300x300x10x15"; p.BraceSection = "HW250x250x9x14";
+                    if (!queryExistingTags) p.Tag = "GTJ-101";
+                    break;
+                case ParametricStructureType.RoofSkylightFrame:
+                    p.Span = 12000; p.Length = 3000; p.Height = 2200; p.BayCount = 4;
+                    p.ColumnSection = "HN250x125x6x9"; p.BeamSection = "HN200x100x5.5x8"; p.BraceSection = "L63x63x6";
+                    if (!queryExistingTags) p.Tag = "TCJ-101";
+                    break;
+                case ParametricStructureType.SteppedLatticeColumn:
+                    p.Span = 3000; p.Length = 1400; p.Height = 14500; p.BayCount = 6;
+                    p.ColumnSection = "HW400x400x13x21"; p.BeamSection = "HN450x200x9x14"; p.BraceSection = "L90x90x8";
+                    if (!queryExistingTags) p.Tag = "GGJ-101";
+                    break;
+                case ParametricStructureType.CraneTrussGirderBrake:
+                    p.Span = 18000; p.Length = 1800; p.Height = 2200; p.BayCount = 6;
+                    p.ColumnSection = "HN450x200x9x14"; p.BeamSection = "HN350x175x7x11"; p.BraceSection = "L100x100x8";
+                    if (!queryExistingTags) p.Tag = "DCLH-101";
+                    break;
+                case ParametricStructureType.SphericalTankLegSupport:
+                    p.Span = 12000; p.Length = 12000; p.Height = 7500; p.BayCount = 5;
+                    p.ColumnSection = "P426x12"; p.BeamSection = "P219x8"; p.BraceSection = "P114x6";
+                    if (!queryExistingTags) p.Tag = "QGZZ-101";
+                    break;
+                case ParametricStructureType.TransmissionLineTower:
+                    p.Span = 6000; p.Length = 6000; p.Height = 28000; p.BayCount = 6;
+                    p.ColumnSection = "L160x160x12"; p.BeamSection = "L125x125x10"; p.BraceSection = "L75x75x6";
+                    if (!queryExistingTags) p.Tag = "SDTT-101";
+                    break;
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                    p.Span = 40000; p.Length = 12000; p.Height = 2200; p.BayCount = 10;
+                    p.ColumnSection = "HN500x200x10x16"; p.BeamSection = "HN400x200x8x13"; p.BraceSection = "HN300x150x6.5x9";
+                    if (!queryExistingTags) p.Tag = "ZHLQ-101";
+                    break;
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                    p.Span = 4000; p.Length = 11000; p.Height = 9500; p.BayCount = 2;
+                    p.ColumnSection = "BOX600x400x18x24"; p.BeamSection = "BOX600x400x18x24"; p.BraceSection = "HN500x200x10x16";
+                    if (!queryExistingTags) p.Tag = "GQD-101";
+                    break;
+                case ParametricStructureType.BulkTransferStationFrame:
+                    p.Span = 9000; p.Length = 8000; p.Height = 16000; p.BayCount = 4;
+                    p.ColumnSection = "HW350x350x12x19"; p.BeamSection = "HN450x200x9x14"; p.BraceSection = "F200x200x10";
+                    if (!queryExistingTags) p.Tag = "ZYZ-101";
+                    break;
+                case ParametricStructureType.BoilerSteelFrame:
+                    p.Span = 16000; p.Length = 14000; p.Height = 36000; p.BayCount = 5;
+                    p.ColumnSection = "BOX500x300x14x20"; p.BeamSection = "HN500x200x10x16"; p.BraceSection = "HW300x300x10x15";
+                    if (!queryExistingTags) p.Tag = "GLGJ-101";
+                    break;
+                case ParametricStructureType.OffshoreJacketFoundation:
+                    p.Span = 14000; p.Length = 14000; p.Height = 26000; p.BayCount = 4;
+                    p.ColumnSection = "P426x12"; p.BeamSection = "P325x10"; p.BraceSection = "P273x8";
+                    if (!queryExistingTags) p.Tag = "DGJ-101";
                     break;
             }
 

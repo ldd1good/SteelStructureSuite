@@ -409,6 +409,50 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildPipeFlangeBolted(ctx);
                     break;
 
+                // ==================== 七、扩展 14 类深化节点（16G519 / 23G518-1 / JGJ 7） ====================
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                    BuildBoxColumnDiaphragm(ctx, throughDiaphragm: true);
+                    break;
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                    BuildBoxColumnDiaphragm(ctx, throughDiaphragm: false);
+                    break;
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                    BuildBeamColumnWeakAxisMoment(ctx);
+                    break;
+                case ConnectionType.BeamColumnHaunchedMoment:
+                    BuildBeamColumnHaunchedMoment(ctx);
+                    break;
+                case ConnectionType.BeamWebOpeningReinforced:
+                    BuildBeamWebOpeningReinforced(ctx);
+                    break;
+                case ConnectionType.CfstColumnRingPlate:
+                    BuildCfstColumnRingPlate(ctx);
+                    break;
+                case ConnectionType.ColumnSectionTransitionSplice:
+                    BuildColumnSectionTransitionSplice(ctx);
+                    break;
+                case ConnectionType.RhsDirectWeldedJoint:
+                    BuildRhsDirectWeldedJoint(ctx);
+                    break;
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                    BuildSpaceGridWeldedHollowSphere(ctx);
+                    break;
+                case ConnectionType.SpaceGridBoltedSphere:
+                    BuildSpaceGridSphereNode(ctx);
+                    break;
+                case ConnectionType.BeamToBeamCopeSupport:
+                    BuildBeamToBeamCopeSupport(ctx);
+                    break;
+                case ConnectionType.EccentricBraceLinkStiffener:
+                    BuildEccentricBraceLinkStiffener(ctx);
+                    break;
+                case ConnectionType.SteelBearingPlateSupport:
+                    BuildSteelBearingPlateSupport(ctx);
+                    break;
+                case ConnectionType.PurlinGirtBracketPlate:
+                    BuildPurlinGirtBracketPlate(ctx);
+                    break;
+
                 default:
                     BuildBeamColumnEndPlate(ctx, extended: true);
                     break;
@@ -521,6 +565,292 @@ namespace SteelStructureSuite.Services.Modeling
             AddBoltGrid(ctx, colFace + ctx.SecDir * (tabW * 0.65) + ctx.OutDir * (tabT * 0.5),
                 ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, ys,
                 ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.2, tabT + ctx.SecTw);
+        }
+
+        private static void BuildBoxColumnDiaphragm(AssemblyContext ctx, bool throughDiaphragm)
+        {
+            double colLen = Math.Max(960.0, ctx.SecH * 2.3);
+            double beamLen = Math.Max(680.0, ctx.SecH * 1.65);
+            double colH = Math.Max(260.0, ctx.MainH);
+            double colB = Math.Max(260.0, ctx.MainB);
+            double td = Math.Max(18.0, ctx.Input.DiaphragmThicknessMm > 0 ? ctx.Input.DiaphragmThicknessMm : 20.0);
+            double ext = throughDiaphragm ? Math.Max(25.0, ctx.Input.DiaphragmExtensionMm) : 0.0;
+            double tabT = Math.Max(10.0, ctx.PlateT);
+            double tabW = Math.Max(110.0, ctx.BoltDia * 5.2);
+            double tabH = Math.Max(150.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
+
+            // 1. 箱形柱（4 块板围成箱形短段；贯通隔板时在梁翼缘标高插入隔板）
+            double halfCol = colLen * 0.5;
+            AddBox(ctx, ctx.Origin, ctx.SecDir, ctx.OutDir, ctx.MainDir, colH, colB, colLen);
+            // 2. 上下贯通/内隔板（+Z 方向对应梁上下翼缘）
+            double diaW = colH + 2.0 * ext;
+            double diaB = colB + 2.0 * ext;
+            double zTop = ctx.SecH * 0.5 - ctx.SecTf * 0.5;
+            AddBox(ctx, ctx.Origin + ctx.MainDir * zTop, ctx.SecDir, ctx.OutDir, ctx.MainDir, diaW, diaB, td);
+            AddBox(ctx, ctx.Origin - ctx.MainDir * zTop, ctx.SecDir, ctx.OutDir, ctx.MainDir, diaW, diaB, td);
+
+            // 3. 水平 H 型钢梁 + 全熔透对接焊缝
+            Point3d colFace = ctx.Origin + ctx.SecDir * (colH * 0.5 + ext);
+            AddHSection(ctx, colFace, colFace + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            AddWeldBead(ctx, colFace + ctx.MainDir * (ctx.SecH * 0.5) - ctx.OutDir * (ctx.SecB * 0.5),
+                colFace + ctx.MainDir * (ctx.SecH * 0.5) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
+            AddWeldBead(ctx, colFace - ctx.MainDir * (ctx.SecH * 0.5) - ctx.OutDir * (ctx.SecB * 0.5),
+                colFace - ctx.MainDir * (ctx.SecH * 0.5) + ctx.OutDir * (ctx.SecB * 0.5), 14.0);
+
+            // 4. 腹板竖直剪力板 + 4 颗高强螺栓
+            Point3d tabCenter = colFace + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5);
+            AddBox(ctx, tabCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            double pitch = Math.Max(60.0, (tabH - 60.0) / 3.0);
+            double[] ys = { 1.5 * pitch, 0.5 * pitch, -0.5 * pitch, -1.5 * pitch };
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (tabW * 0.6) + ctx.OutDir * (tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, ys,
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.2, tabT + ctx.SecTw);
+        }
+
+        private static void BuildBeamColumnWeakAxisMoment(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(920.0, ctx.SecH * 2.2);
+            double beamLen = Math.Max(680.0, ctx.SecH * 1.65);
+            double outreach = Math.Max(40.0, ctx.Input.WeakAxisStiffenerOutreachMm);
+            double stfT = Math.Max(14.0, ctx.SecTf);
+            double tabT = Math.Max(10.0, ctx.PlateT);
+            double tabW = Math.Max(120.0, ctx.BoltDia * 5.2);
+            double tabH = Math.Max(160.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
+
+            // 1. H 柱（弱轴朝向 SecDir）
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 2. 伸出柱翼缘的横向加劲肋
+            double stfLen = ctx.MainB * 0.5 + outreach;
+            double zTop = ctx.SecH * 0.5 - ctx.SecTf * 0.5;
+            AddBox(ctx, ctx.Origin + ctx.SecDir * (stfLen * 0.5) + ctx.MainDir * zTop, ctx.SecDir, ctx.OutDir, ctx.MainDir, stfLen, ctx.SecB, stfT);
+            AddBox(ctx, ctx.Origin + ctx.SecDir * (stfLen * 0.5) - ctx.MainDir * zTop, ctx.SecDir, ctx.OutDir, ctx.MainDir, stfLen, ctx.SecB, stfT);
+
+            // 3. 梁段 + 腹板剪力板 + 螺栓
+            Point3d beamStart = ctx.Origin + ctx.SecDir * stfLen;
+            AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            Point3d tabCenter = beamStart + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5);
+            AddBox(ctx, tabCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            double pitch = Math.Max(60.0, (tabH - 60.0) / 3.0);
+            double[] ys = { 1.5 * pitch, 0.5 * pitch, -0.5 * pitch, -1.5 * pitch };
+            AddBoltGrid(ctx, beamStart + ctx.SecDir * (tabW * 0.6) + ctx.OutDir * (tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, ys,
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.2, tabT + ctx.SecTw);
+        }
+
+        private static void BuildBeamColumnHaunchedMoment(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(1050.0, ctx.SecH * 2.5);
+            double beamLen = Math.Max(750.0, ctx.SecH * 1.8);
+            double epT = Math.Max(20.0, ctx.PlateT);
+            double hLen = Math.Max(220.0, ctx.Input.HaunchLengthMm);
+            double hDep = Math.Max(120.0, ctx.Input.HaunchDepthMm);
+            double hThk = Math.Max(10.0, ctx.Input.HaunchPlateThicknessMm);
+
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d colFace = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.5);
+            Point3d epCenter = colFace + ctx.SecDir * (epT * 0.5);
+            double epH = ctx.SecH + (ctx.Input.HaunchMode == HaunchMode.Both ? 2.0 * hDep : hDep) + 120.0;
+            double epW = Math.Max(ctx.SecB + 40.0, ctx.MainB);
+            AddBox(ctx, epCenter, ctx.OutDir, ctx.MainDir, ctx.SecDir, epW, epH, epT);
+
+            Point3d beamStart = colFace + ctx.SecDir * epT;
+            AddHSection(ctx, beamStart, beamStart + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+
+            // 楔形腋板（下加腋 / 上加腋 / 双侧）
+            if (ctx.Input.HaunchMode != HaunchMode.Top)
+            {
+                Point3d root = beamStart - ctx.MainDir * (ctx.SecH * 0.5);
+                AddRightTrianglePlate(ctx, root, ctx.SecDir, -ctx.MainDir, ctx.OutDir, hLen, hDep, hThk);
+            }
+            if (ctx.Input.HaunchMode != HaunchMode.Bottom)
+            {
+                Point3d root = beamStart + ctx.MainDir * (ctx.SecH * 0.5);
+                AddRightTrianglePlate(ctx, root, ctx.SecDir, ctx.MainDir, ctx.OutDir, hLen, hDep, hThk);
+            }
+            AddColumnWebContinuityStiffeners(ctx, ctx.SecH + hDep, ctx.SecTf, Math.Max(12.0, ctx.SecTf));
+            double[] xs = { -epW * 0.28, epW * 0.28 };
+            double[] ys = { ctx.SecH * 0.5 + 45.0, ctx.SecH * 0.5 - 55.0, -ctx.SecH * 0.5 + 55.0, -ctx.SecH * 0.5 - 45.0 };
+            AddBoltGrid(ctx, colFace + ctx.SecDir * (epT * 0.5), ctx.OutDir, ctx.MainDir, ctx.SecDir, xs, ys,
+                ctx.BoltDia, epT + ctx.MainTf + ctx.BoltDia * 2.2, epT + ctx.MainTf);
+        }
+
+        private static void BuildBeamWebOpeningReinforced(AssemblyContext ctx)
+        {
+            double beamLen = Math.Max(1100.0, ctx.MainH * 2.1);
+            double openW = Math.Max(80.0, ctx.Input.OpeningWidthMm);
+            double openH = ctx.Input.OpeningShape == WebOpeningShape.Circular ? openW : Math.Max(80.0, ctx.Input.OpeningHeightMm);
+            double tr = Math.Max(8.0, ctx.Input.OpeningReinforceThicknessMm);
+
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (beamLen * 0.5), ctx.Origin + ctx.MainDir * (beamLen * 0.5),
+                ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            double ringR = Math.Max(openW, openH) * 0.5 + 45.0;
+            foreach (double side in new[] { -1.0, 1.0 })
+            {
+                Point3d p = ctx.Origin + ctx.SecDir * (side * (ctx.MainTw * 0.5 + tr * 0.5));
+                if (ctx.Input.OpeningShape == WebOpeningShape.Circular)
+                    AddHollowTube(ctx, p - ctx.SecDir * (tr * 0.5), p + ctx.SecDir * (tr * 0.5), ringR, openW * 0.5);
+                else
+                    AddBox(ctx, p, ctx.MainDir, ctx.OutDir, ctx.SecDir, openW + 80.0, openH + 80.0, tr);
+            }
+            AddWeldBead(ctx, ctx.Origin - ctx.MainDir * ringR + ctx.OutDir * (openH * 0.5 + 35.0),
+                ctx.Origin + ctx.MainDir * ringR + ctx.OutDir * (openH * 0.5 + 35.0), 8.0);
+        }
+
+        private static void BuildCfstColumnRingPlate(AssemblyContext ctx)
+        {
+            double colLen = Math.Max(960.0, ctx.SecH * 2.3);
+            double beamLen = Math.Max(680.0, ctx.SecH * 1.65);
+            double colR = Math.Max(140.0, ctx.MainH * 0.5);
+            double outreach = Math.Max(60.0, ctx.Input.RingPlateOutreachMm);
+            double tr = Math.Max(16.0, ctx.Input.DiaphragmThicknessMm > 0 ? ctx.Input.DiaphragmThicknessMm : 20.0);
+            double tabT = Math.Max(10.0, ctx.PlateT);
+            double tabW = Math.Max(110.0, ctx.BoltDia * 5.0);
+            double tabH = Math.Max(150.0, ctx.SecH - 2.0 * ctx.SecTf - 50.0);
+
+            AddHollowTube(ctx, ctx.Origin - ctx.MainDir * (colLen * 0.5), ctx.Origin + ctx.MainDir * (colLen * 0.5), colR, Math.Max(20.0, colR - 14.0));
+            double zTop = ctx.SecH * 0.5 - ctx.SecTf * 0.5;
+            AddHollowTube(ctx, ctx.Origin + ctx.MainDir * (zTop - tr * 0.5), ctx.Origin + ctx.MainDir * (zTop + tr * 0.5), colR + outreach, colR);
+            AddHollowTube(ctx, ctx.Origin - ctx.MainDir * (zTop + tr * 0.5), ctx.Origin - ctx.MainDir * (zTop - tr * 0.5), colR + outreach, colR);
+
+            Point3d face = ctx.Origin + ctx.SecDir * (colR + outreach);
+            AddHSection(ctx, face, face + ctx.SecDir * beamLen, ctx.MainDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            Point3d tabCenter = face + ctx.SecDir * (tabW * 0.5) + ctx.OutDir * (ctx.SecTw * 0.5 + tabT * 0.5);
+            AddBox(ctx, tabCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, tabW, tabH, tabT);
+            double pitch = Math.Max(60.0, (tabH - 60.0) / 3.0);
+            AddBoltGrid(ctx, face + ctx.SecDir * (tabW * 0.6) + ctx.OutDir * (tabT * 0.5),
+                ctx.SecDir, ctx.MainDir, ctx.OutDir, new[] { 0.0 }, new[] { 1.5 * pitch, 0.5 * pitch, -0.5 * pitch, -1.5 * pitch },
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.2, tabT + ctx.SecTw);
+        }
+
+        private static void BuildColumnSectionTransitionSplice(AssemblyContext ctx)
+        {
+            double segLen = Math.Max(480.0, ctx.Input.TransitionZoneLengthMm);
+            double botH = Math.Max(260.0, ctx.MainH);
+            double botB = Math.Max(260.0, ctx.MainB);
+            double tp = Math.Max(14.0, ctx.PlateT);
+
+            AddBox(ctx, ctx.Origin - ctx.MainDir * (segLen * 0.55), ctx.SecDir, ctx.OutDir, ctx.MainDir, botH, botB, segLen);
+            AddBox(ctx, ctx.Origin, ctx.SecDir, ctx.OutDir, ctx.MainDir, botH + 20.0, botB + 20.0, 20.0);
+            AddHSection(ctx, ctx.Origin + ctx.MainDir * 10.0, ctx.Origin + ctx.MainDir * (segLen + 10.0),
+                ctx.SecDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            foreach (double s in new[] { -1.0, 1.0 })
+            {
+                Point3d spPt = ctx.Origin + ctx.SecDir * (s * (ctx.SecH * 0.5 + tp * 0.5));
+                AddBox(ctx, spPt, ctx.OutDir, ctx.MainDir, ctx.SecDir, ctx.SecB * 0.85, segLen * 0.7, tp);
+                AddBoltGrid(ctx, spPt, ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                    new[] { -ctx.SecB * 0.25, ctx.SecB * 0.25 }, new[] { -120.0, -40.0, 40.0, 120.0 },
+                    ctx.BoltDia, tp + ctx.SecTf + ctx.BoltDia * 2.2, tp + ctx.SecTf);
+            }
+        }
+
+        private static void BuildRhsDirectWeldedJoint(AssemblyContext ctx)
+        {
+            double chordL = Math.Max(1100.0, ctx.MainH * 4.0);
+            double brL = Math.Max(550.0, ctx.MainH * 2.2);
+            double theta = Clamp(ctx.Input.IntersectionAngleDeg, 35.0, 85.0) * Math.PI / 180.0;
+            AddBox(ctx, ctx.Origin, ctx.MainDir, ctx.OutDir, ctx.SecDir, chordL, ctx.MainB, ctx.MainH);
+            Vector3d brDir = (ctx.MainDir * Math.Cos(theta) + ctx.SecDir * Math.Sin(theta)).GetNormal();
+            Vector3d brUp = ctx.OutDir.CrossProduct(brDir).GetNormal();
+            Point3d brStart = ctx.Origin + ctx.SecDir * (ctx.MainH * 0.45);
+            AddBox(ctx, brStart + brDir * (brL * 0.5), brDir, ctx.OutDir, brUp, brL, ctx.SecB, ctx.SecH);
+            AddWeldBead(ctx, brStart - ctx.OutDir * (ctx.SecB * 0.5), brStart + ctx.OutDir * (ctx.SecB * 0.5), 10.0);
+        }
+
+        private static void BuildSpaceGridWeldedHollowSphere(AssemblyContext ctx)
+        {
+            double sphereR = Clamp(ctx.Input.SphereDiameterMm > 0 ? ctx.Input.SphereDiameterMm * 0.5 : ctx.MainH * 0.45, 95.0, 260.0);
+            double strutR = Math.Max(36.0, sphereR * 0.34);
+            double strutLen = Math.Max(380.0, sphereR * 3.0);
+            AddSphere(ctx, ctx.Origin, sphereR);
+            if (ctx.Input.SphereWithRib)
+                AddBox(ctx, ctx.Origin, ctx.MainDir, ctx.SecDir, ctx.OutDir, sphereR * 1.9, sphereR * 1.9, 12.0);
+            foreach (Vector3d d in new[] { ctx.MainDir, -ctx.MainDir, ctx.SecDir, -ctx.SecDir })
+            {
+                Point3d p0 = ctx.Origin + d * (sphereR * 0.88);
+                AddHollowTube(ctx, p0, p0 + d * strutLen, strutR, Math.Max(24.0, strutR - 7.0));
+                AddWeldBead(ctx, p0 - ctx.OutDir * strutR, p0 + ctx.OutDir * strutR, 8.0);
+            }
+        }
+
+        private static void BuildBeamToBeamCopeSupport(AssemblyContext ctx)
+        {
+            double priLen = Math.Max(900.0, ctx.MainH * 2.0);
+            double secLen = Math.Max(680.0, ctx.SecH * 1.7);
+            double tabT = Math.Max(10.0, ctx.PlateT);
+            double tabW = Math.Max(120.0, ctx.BoltDia * 5.2);
+            double tabH = Math.Max(150.0, ctx.SecH * 0.72);
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (priLen * 0.5), ctx.Origin + ctx.MainDir * (priLen * 0.5),
+                ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d priFace = ctx.Origin + ctx.SecDir * (ctx.MainB * 0.5);
+            AddHSection(ctx, priFace + ctx.SecDir * 15.0, priFace + ctx.SecDir * secLen,
+                ctx.OutDir, ctx.SecH, ctx.SecB, ctx.SecTw, ctx.SecTf);
+            Point3d tabCenter = priFace + ctx.SecDir * (tabW * 0.5) + ctx.MainDir * (ctx.SecTw * 0.5 + tabT * 0.5);
+            AddBox(ctx, tabCenter, ctx.SecDir, ctx.OutDir, ctx.MainDir, tabW, tabH, tabT);
+            AddBox(ctx, priFace + ctx.SecDir * 55.0 - ctx.OutDir * (ctx.SecH * 0.5 + 12.0), ctx.SecDir, ctx.MainDir, ctx.OutDir, 110.0, 140.0, 14.0);
+            double pitch = Math.Max(60.0, (tabH - 60.0) / 2.0);
+            AddBoltGrid(ctx, priFace + ctx.SecDir * (tabW * 0.6) + ctx.MainDir * (tabT * 0.5),
+                ctx.SecDir, ctx.OutDir, ctx.MainDir, new[] { 0.0 }, new[] { pitch, 0.0, -pitch },
+                ctx.BoltDia, tabT + ctx.SecTw + ctx.BoltDia * 2.2, tabT + ctx.SecTw);
+        }
+
+        private static void BuildEccentricBraceLinkStiffener(AssemblyContext ctx)
+        {
+            double linkLen = Math.Max(950.0, ctx.Input.EccentricLinkLengthMm);
+            double gpT = Math.Max(14.0, ctx.PlateT);
+            double theta = Clamp(ctx.Input.IntersectionAngleDeg, 35.0, 65.0) * Math.PI / 180.0;
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (linkLen * 0.5), ctx.Origin + ctx.MainDir * (linkLen * 0.5),
+                ctx.SecDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            // 耗能梁段双侧加劲肋
+            for (int i = -1; i <= 1; i++)
+            {
+                double x = i * Math.Max(180.0, ctx.Input.LinkStiffenerSpacingMm);
+                AddBox(ctx, ctx.Origin + ctx.MainDir * x, ctx.MainDir, ctx.OutDir, ctx.SecDir, 10.0, ctx.MainB * 0.92, ctx.MainH - 2.0 * ctx.MainTf);
+            }
+            // 斜撑节点板 + 斜撑 + 螺栓
+            Vector3d brDir = (ctx.MainDir * Math.Cos(theta) - ctx.SecDir * Math.Sin(theta)).GetNormal();
+            Vector3d brPerp = ctx.OutDir.CrossProduct(brDir).GetNormal();
+            Point3d gpCenter = ctx.Origin + ctx.MainDir * 120.0 - ctx.SecDir * (ctx.MainH * 0.5 + 140.0);
+            AddBox(ctx, gpCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, 360.0, 320.0, gpT);
+            AddBox(ctx, gpCenter + brDir * 320.0, brDir, brPerp, ctx.OutDir, 560.0, ctx.SecH, ctx.SecB);
+            AddBoltGrid(ctx, gpCenter + brDir * 80.0, brDir, brPerp, ctx.OutDir,
+                new[] { -60.0, 0.0, 60.0 }, new[] { -45.0, 45.0 },
+                ctx.BoltDia, gpT + ctx.SecB + ctx.BoltDia * 2.2, gpT + ctx.SecB);
+        }
+
+        private static void BuildSteelBearingPlateSupport(AssemblyContext ctx)
+        {
+            double bp = Math.Max(340.0, ctx.Input.PlateWidthMm > 0 ? ctx.Input.PlateWidthMm : 520.0);
+            double lp = Math.Max(340.0, ctx.Input.PlateHeightMm > 0 ? ctx.Input.PlateHeightMm : 520.0);
+            double tp = Math.Max(22.0, ctx.PlateT);
+            // 1. 下部混凝土垫石 + 锚栓
+            AddBox(ctx, ctx.Origin - ctx.MainDir * 120.0, ctx.SecDir, ctx.OutDir, ctx.MainDir, bp + 220.0, lp + 220.0, 220.0, PlateLayerName);
+            // 2. 下支座板 + 承压芯体 + 上支座板
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (tp * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, bp, lp, tp);
+            AddCylinder(ctx, ctx.Origin + ctx.MainDir * tp, ctx.Origin + ctx.MainDir * (tp + 45.0), Math.Min(bp, lp) * 0.34);
+            AddBox(ctx, ctx.Origin + ctx.MainDir * (tp * 1.5 + 45.0), ctx.SecDir, ctx.OutDir, ctx.MainDir, bp * 0.9, lp * 0.9, tp);
+            double off = bp * 0.38;
+            AddBoltGrid(ctx, ctx.Origin + ctx.MainDir * tp, ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { -off, off }, new[] { -off, off }, Math.Max(24.0, ctx.Input.AnchorBoltDiameterMm), 360.0, 60.0);
+        }
+
+        private static void BuildPurlinGirtBracketPlate(AssemblyContext ctx)
+        {
+            double beamLen = Math.Max(700.0, ctx.MainH * 1.6);
+            double tp = Math.Max(6.0, ctx.PlateT);
+            double pw = Math.Max(90.0, ctx.Input.PlateWidthMm > 0 ? ctx.Input.PlateWidthMm : 140.0);
+            double ph = Math.Max(140.0, ctx.Input.PlateHeightMm > 0 ? ctx.Input.PlateHeightMm : 180.0);
+            AddHSection(ctx, ctx.Origin - ctx.MainDir * (beamLen * 0.5), ctx.Origin + ctx.MainDir * (beamLen * 0.5),
+                ctx.OutDir, ctx.MainH, ctx.MainB, ctx.MainTw, ctx.MainTf);
+            Point3d topFace = ctx.Origin + ctx.OutDir * (ctx.MainH * 0.5);
+            AddBox(ctx, topFace + ctx.OutDir * (ph * 0.5), ctx.SecDir, ctx.OutDir, ctx.MainDir, pw, ph, tp);
+            if (ctx.Input.PurlinBracketWithStiffener)
+                AddRightTrianglePlate(ctx, topFace + ctx.MainDir * (tp * 0.5), ctx.MainDir, ctx.OutDir, ctx.SecDir, pw * 0.5, ph * 0.85, tp);
+            AddCSection(ctx, topFace + ctx.OutDir * (ph * 0.55) - ctx.SecDir * 240.0, topFace + ctx.OutDir * (ph * 0.55) + ctx.SecDir * 240.0,
+                ctx.OutDir, ctx.MainDir, ctx.SecH, ctx.SecB, 15.0, 3.0);
+            AddBoltGrid(ctx, topFace + ctx.OutDir * (ph * 0.55), ctx.SecDir, ctx.OutDir, ctx.MainDir,
+                new[] { 0.0 }, new[] { -40.0, 40.0 }, Math.Max(12.0, ctx.BoltDia), tp + 28.0, tp + 6.0);
         }
 
         private static void BuildBeamColumnFlangePlate(AssemblyContext ctx)

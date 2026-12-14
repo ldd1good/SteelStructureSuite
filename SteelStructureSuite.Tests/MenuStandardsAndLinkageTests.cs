@@ -28,8 +28,8 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
             Assert.Empty(audit.MissingStandardCitations);
-            Assert.Equal(122, ComponentStandardRegistry.StructureEntries.Count);
-            Assert.Equal(32, ComponentStandardRegistry.ConnectionEntries.Count);
+            Assert.Equal(137, ComponentStandardRegistry.StructureEntries.Count);
+            Assert.Equal(46, ComponentStandardRegistry.ConnectionEntries.Count);
 
             // 验证按工程工作流排序的 6 大面板标题与顺序
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();
@@ -109,7 +109,7 @@ namespace SteelStructureSuite.Tests
             Assert.Equal("PANEL_TAKEOFF_DRAWING", drawingPanel.PanelId);
             Assert.Equal(new[] { "SS_CALC_CENTER" }, drawingPanel.RibbonLargeCommands);
             var drawingCommands = drawingPanel.Groups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(new[] { "SS_CALC_CENTER", "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF" }, drawingCommands);
+            Assert.Equal(new[] { "SS_CALC_CENTER", "SS_DRAWING", "SS_BATCHDRAW", "SS_SECTION_DRAW", "SS_DWGMERGE", "SS_DRAWCFG", "SS_BOM", "SS_BATCH_TAKEOFF", "SS_DSTV_EXPORT" }, drawingCommands);
 
             var calcGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_CALC");
             Assert.Equal("计算与复核", calcGroup.Title);
@@ -119,7 +119,7 @@ namespace SteelStructureSuite.Tests
             var takeoffGroup = drawingPanel.Groups.First(g => g.GroupId == "GRP_OUT_TAKEOFF");
             Assert.Equal("材料统计", takeoffGroup.Title);
             Assert.Equal(RibbonGroupDisplayStyle.DropdownMenu, takeoffGroup.DisplayStyle);
-            Assert.Equal(new[] { "SS_BOM", "SS_BATCH_TAKEOFF" }, takeoffGroup.Items.Select(i => i.CommandName).ToArray());
+            Assert.Equal(new[] { "SS_BOM", "SS_BATCH_TAKEOFF", "SS_DSTV_EXPORT" }, takeoffGroup.Items.Select(i => i.CommandName).ToArray());
             Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_BOM");
             Assert.Single(drawingPanel.Groups.SelectMany(g => g.Items), i => i.CommandName == "SS_BATCH_TAKEOFF");
 

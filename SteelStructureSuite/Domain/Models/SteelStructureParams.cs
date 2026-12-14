@@ -339,6 +339,21 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.SteelBoxGirderBridgeSingleCell: return "单箱单室钢箱梁桥";
                     case ParametricStructureType.SteelBoxGirderBridgeMultiCell: return "单箱多室钢箱梁桥";
                     case ParametricStructureType.SteelBoxGirderBridgeStreamlined: return "扁平流线型钢箱梁桥";
+                    case ParametricStructureType.SlabSpiralStair: return "无中柱板式钢螺旋梯";
+                    case ParametricStructureType.GratingPlateLayout: return "平台钢格栅板排板";
+                    case ParametricStructureType.RoofAccessLadder: return "屋面/上吊车钢直梯与斜梯";
+                    case ParametricStructureType.AngleSteelRoofTruss: return "双角钢钢屋架";
+                    case ParametricStructureType.SteelTransferGirderTruss: return "抽柱大跨钢托架";
+                    case ParametricStructureType.RoofSkylightFrame: return "纵向/横向钢天窗架";
+                    case ParametricStructureType.SteppedLatticeColumn: return "冶金格构式阶形柱";
+                    case ParametricStructureType.CraneTrussGirderBrake: return "桁架式钢吊车梁与制动桁架";
+                    case ParametricStructureType.SphericalTankLegSupport: return "球形储罐支柱与拉杆体系";
+                    case ParametricStructureType.TransmissionLineTower: return "架空输电线路铁塔";
+                    case ParametricStructureType.SteelConcreteCompositeGirderBridge: return "钢混叠合梁桥";
+                    case ParametricStructureType.SteelBridgePierCapBeam: return "独柱/门式钢桥墩与钢盖梁";
+                    case ParametricStructureType.BulkTransferStationFrame: return "散料输送转运站钢结构框架";
+                    case ParametricStructureType.BoilerSteelFrame: return "火电大型锅炉钢架";
+                    case ParametricStructureType.OffshoreJacketFoundation: return "海上风电导管架基础与过渡段";
                     default: return "参数化钢结构";
                 }
             }
@@ -436,7 +451,26 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.SteelBoxGirderBridgeSingleCell:
                     case ParametricStructureType.SteelBoxGirderBridgeMultiCell:
                     case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
+                    case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                    case ParametricStructureType.SteelBridgePierCapBeam:
                         return "钢桥工程";
+                    case ParametricStructureType.SlabSpiralStair:
+                    case ParametricStructureType.GratingPlateLayout:
+                    case ParametricStructureType.RoofAccessLadder:
+                        return "平台梯道与栏杆";
+                    case ParametricStructureType.AngleSteelRoofTruss:
+                    case ParametricStructureType.SteelTransferGirderTruss:
+                    case ParametricStructureType.RoofSkylightFrame:
+                    case ParametricStructureType.SteppedLatticeColumn:
+                    case ParametricStructureType.CraneTrussGirderBrake:
+                        return "厂房框架与屋盖";
+                    case ParametricStructureType.SphericalTankLegSupport:
+                        return "化工设备标准件";
+                    case ParametricStructureType.TransmissionLineTower:
+                    case ParametricStructureType.BulkTransferStationFrame:
+                    case ParametricStructureType.BoilerSteelFrame:
+                    case ParametricStructureType.OffshoreJacketFoundation:
+                        return "电力冶金与新能源";
                     default:
                         return "其他结构";
                 }

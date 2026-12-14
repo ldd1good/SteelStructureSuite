@@ -81,7 +81,7 @@ namespace SteelStructureSuite.Tests
             {
                 Assert.True(File.Exists(docPath), "Missing doc file: " + docPath);
                 string content = File.ReadAllText(docPath, Encoding.UTF8);
-                Assert.Contains("192", content);
+                Assert.Contains("221", content);
                 Assert.DoesNotContain("148 张", content);
                 Assert.DoesNotContain("148 real", content);
                 Assert.DoesNotContain("152 张", content);

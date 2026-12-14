@@ -80,6 +80,14 @@
         /// <summary>实心圆钢 (Round)</summary>
         RoundBar = 22,
         /// <summary>实心方钢 (Square)</summary>
-        SquareBar = 23
+        SquareBar = 23,
+
+        // ---- 2.6.0 扩充截面（蜂窝梁 / 波纹腹板 / 吊车钢轨） ----
+        /// <summary>蜂窝梁（六边形/圆形开孔，Castellated/Cellular）</summary>
+        CastellatedHBeam = 24,
+        /// <summary>波纹腹板 H 型钢（Corrugated Web）</summary>
+        CorrugatedWebHBeam = 25,
+        /// <summary>吊车钢轨标准截面（QU70/80/100/120、P38/43/50）</summary>
+        CraneRail = 26
     }
 }

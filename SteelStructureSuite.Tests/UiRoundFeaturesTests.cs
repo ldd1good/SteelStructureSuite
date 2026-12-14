@@ -126,9 +126,9 @@ namespace SteelStructureSuite.Tests
                 .ToList();
             Assert.Equal(5, dropdownGroups.Count);
 
-            // 5 个分类合并为 1 个级联下拉后，32 个节点命令必须全部保留且无重复。
+            // 5 个分类合并为 1 个级联下拉后，46 个节点命令必须全部保留且无重复。
             var nodeCommands = dropdownGroups.SelectMany(g => g.Items).Select(i => i.CommandName).ToList();
-            Assert.Equal(32, nodeCommands.Count);
+            Assert.Equal(46, nodeCommands.Count);
             Assert.Equal(nodeCommands.Count, nodeCommands.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
 

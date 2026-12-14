@@ -2116,6 +2116,20 @@ private static string TruncateSvgText(string text, int maxChars)
                 case ConnectionType.PipeFlangeBolted: return "圆管法兰螺栓节点";
                 case ConnectionType.WebStiffenerRibDetail: return "腹板加劲肋深化节点";
                 case ConnectionType.EmbeddedAnchorPlate: return "预埋件/化学及后扩底锚栓节点";
+                case ConnectionType.BoxColumnThroughDiaphragm: return "箱形柱隔板贯通式梁柱刚接节点";
+                case ConnectionType.BoxColumnInternalDiaphragmESW: return "箱形柱内隔板(电渣焊)梁柱刚接节点";
+                case ConnectionType.BeamColumnWeakAxisMoment: return "H形柱弱轴梁柱刚接节点";
+                case ConnectionType.BeamColumnHaunchedMoment: return "梁端加腋加强型刚接节点";
+                case ConnectionType.BeamWebOpeningReinforced: return "梁腹板开洞补强节点";
+                case ConnectionType.CfstColumnRingPlate: return "钢管混凝土柱加强环板与穿心牛腿节点";
+                case ConnectionType.ColumnSectionTransitionSplice: return "柱截面转换拼接节点";
+                case ConnectionType.RhsDirectWeldedJoint: return "矩形/方钢管直接相贯焊接节点";
+                case ConnectionType.SpaceGridWeldedHollowSphere: return "焊接空心球网架节点";
+                case ConnectionType.SpaceGridBoltedSphere: return "螺栓球网架节点";
+                case ConnectionType.BeamToBeamCopeSupport: return "主次梁切角与高差支托节点";
+                case ConnectionType.EccentricBraceLinkStiffener: return "偏心支撑耗能梁段加劲肋与斜撑节点";
+                case ConnectionType.SteelBearingPlateSupport: return "钢支座节点";
+                case ConnectionType.PurlinGirtBracketPlate: return "檩托板与墙梁托板节点";
                 default: return type.ToString();
             }
         }

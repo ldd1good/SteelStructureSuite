@@ -8,6 +8,7 @@ using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.GraphicsInterface;
 using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
+using SteelStructureSuite.Services.Diagnostics;
 using SteelStructureSuite.Services.Modeling;
 
 namespace SteelStructureSuite.Services.Interaction
@@ -122,7 +123,13 @@ namespace SteelStructureSuite.Services.Interaction
         {
             if (_wireframeDirty || _cachedWireframe == null)
             {
-                _cachedWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+                // 法向/坐标系退化兜底：预览生成异常时回退为空线框，严禁异常逃逸到 AutoCAD 原生绘制回调导致闪退
+                try { _cachedWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params); }
+                catch (System.Exception ex)
+                {
+                    PluginDiagnosticsLog.LogException("SteelSinglePointPlacementJig.WorldDraw", ex);
+                    _cachedWireframe = new List<Tuple<Point3d, Point3d>>();
+                }
                 _wireframeDirty = false;
             }
             var segs = _cachedWireframe;
@@ -316,6 +323,9 @@ namespace SteelStructureSuite.Services.Interaction
             if (res.Status != PromptStatus.OK) return SamplerStatus.Cancel;
 
             Point3d picked = res.Value;
+            // 非有限坐标兜底，避免 NaN/Inf 进入法向计算
+            if (double.IsNaN(picked.X + picked.Y + picked.Z) || double.IsInfinity(picked.X + picked.Y + picked.Z))
+                return SamplerStatus.NoChange;
             if (_lockedSlopeAngleRad.HasValue)
             {
                 double hTmp = Math.Sqrt(Math.Pow(picked.X - _startPt.X, 2.0) + Math.Pow(picked.Y - _startPt.Y, 2.0));
@@ -406,7 +416,13 @@ namespace SteelStructureSuite.Services.Interaction
             draw.SubEntityTraits.Color = 3; // 绿色实时三维结构分格预览
             if (_twoPtWireframeDirty || _cachedTwoPtWireframe == null)
             {
-                _cachedTwoPtWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params);
+                // 法向/坐标系退化兜底：预览生成异常时回退为空线框，严禁异常逃逸到 AutoCAD 原生绘制回调导致闪退
+                try { _cachedTwoPtWireframe = SteelStructureBuilder.BuildFastPreviewWireframeLines(_params); }
+                catch (System.Exception ex)
+                {
+                    PluginDiagnosticsLog.LogException("SteelTwoPointLinearJig.WorldDraw", ex);
+                    _cachedTwoPtWireframe = new List<Tuple<Point3d, Point3d>>();
+                }
                 _twoPtWireframeDirty = false;
             }
             var segs = _cachedTwoPtWireframe;

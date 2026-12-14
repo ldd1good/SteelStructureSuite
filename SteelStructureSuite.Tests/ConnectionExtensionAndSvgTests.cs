@@ -16,7 +16,7 @@ namespace SteelStructureSuite.Tests
         public void ConnectionTypeEnum_ContainsAll32ValuesWithExactIds()
         {
             var allValues = Enum.GetValues(typeof(ConnectionType)).Cast<ConnectionType>().ToList();
-            Assert.Equal(32, allValues.Count);
+            Assert.Equal(46, allValues.Count);
 
             var expectedNewTypes = new Dictionary<int, string>
             {
@@ -40,6 +40,20 @@ namespace SteelStructureSuite.Tests
                 [29] = nameof(ConnectionType.PipeFlangeBolted),
                 [30] = nameof(ConnectionType.WebStiffenerRibDetail),
                 [31] = nameof(ConnectionType.EmbeddedAnchorPlate),
+                [32] = nameof(ConnectionType.BoxColumnThroughDiaphragm),
+                [33] = nameof(ConnectionType.BoxColumnInternalDiaphragmESW),
+                [34] = nameof(ConnectionType.BeamColumnWeakAxisMoment),
+                [35] = nameof(ConnectionType.BeamColumnHaunchedMoment),
+                [36] = nameof(ConnectionType.BeamWebOpeningReinforced),
+                [37] = nameof(ConnectionType.CfstColumnRingPlate),
+                [38] = nameof(ConnectionType.ColumnSectionTransitionSplice),
+                [39] = nameof(ConnectionType.RhsDirectWeldedJoint),
+                [40] = nameof(ConnectionType.SpaceGridWeldedHollowSphere),
+                [41] = nameof(ConnectionType.SpaceGridBoltedSphere),
+                [42] = nameof(ConnectionType.BeamToBeamCopeSupport),
+                [43] = nameof(ConnectionType.EccentricBraceLinkStiffener),
+                [44] = nameof(ConnectionType.SteelBearingPlateSupport),
+                [45] = nameof(ConnectionType.PurlinGirtBracketPlate),
             };
 
             foreach (var kv in expectedNewTypes)

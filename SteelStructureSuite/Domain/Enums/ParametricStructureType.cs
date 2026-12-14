@@ -148,7 +148,24 @@ namespace SteelStructureSuite.Domain.Enums
         SteelTrussGirderBridge = 118,           // 119. 钢桁梁桥 (JTG D64-2015 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017)
         SteelBoxGirderBridgeSingleCell = 119,   // 120. 单箱单室钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
         SteelBoxGirderBridgeMultiCell = 120,    // 121. 单箱多室钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
-        SteelBoxGirderBridgeStreamlined = 121   // 122. 扁平流线型钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
+        SteelBoxGirderBridgeStreamlined = 121,  // 122. 扁平流线型钢箱梁桥 (JTG D64-2015 / JTG/T D64-01-2015 / GB/T 714-2015 / JTG/T 3650-2020)
+
+        // 十三、2.6.0 工业厂房、平台梯道、化工电力与桥梁扩展构件 (IDs 122..136，共 15 类，总计 137 类)
+        SlabSpiralStair = 122,                  // 123. 无中柱板式钢螺旋梯 (15J401 / GB 4053.2)
+        GratingPlateLayout = 123,               // 124. 平台钢格栅板排板 (15J401 / YB/T 4001.1)
+        RoofAccessLadder = 124,                 // 125. 屋面/上吊车钢直梯与斜梯 (15J401 / GB 4053.1)
+        AngleSteelRoofTruss = 125,              // 126. 双角钢钢屋架 (05G511 / GB 50017)
+        SteelTransferGirderTruss = 126,         // 127. 抽柱大跨钢托架 (05G513 / GB 50017)
+        RoofSkylightFrame = 127,                // 128. 纵向/横向钢天窗架 (05G512)
+        SteppedLatticeColumn = 128,             // 129. 冶金格构式阶形柱 (05G514-4 / GB 50017)
+        CraneTrussGirderBrake = 129,            // 130. 桁架式钢吊车梁与制动桁架 (05G514 / GB 50017)
+        SphericalTankLegSupport = 130,          // 131. 球形储罐支柱与拉杆体系 (SH/T 3077 / GB/T 12337)
+        TransmissionLineTower = 131,            // 132. 架空输电线路铁塔 (DL/T 5154 / DL/T 5486)
+        SteelConcreteCompositeGirderBridge = 132, // 133. 钢混叠合梁桥 (JTG D64 / JTG/T D64-01)
+        SteelBridgePierCapBeam = 133,           // 134. 独柱/门式钢桥墩与钢盖梁 (JTG D64)
+        BulkTransferStationFrame = 134,         // 135. 散料输送转运站钢结构框架 (GB 50017)
+        BoilerSteelFrame = 135,                 // 136. 火电大型锅炉钢架 (DL/T 5047 / DL/T 5094)
+        OffshoreJacketFoundation = 136          // 137. 海上风电导管架基础与过渡段 (NB/T 10105)
     }
 
     /// <summary>钢板轮廓形态</summary>

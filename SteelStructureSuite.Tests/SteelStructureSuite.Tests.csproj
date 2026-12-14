@@ -29,6 +29,7 @@
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionModels.cs" Link="Linked\Connection\ConnectionModels.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Catalog\BoltCatalogService.cs" Link="Linked\Connection\BoltCatalogService.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Catalog\MaterialCatalogService.cs" Link="Linked\Catalog\MaterialCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Catalog\SectionCatalogService.cs" Link="Linked\Catalog\SectionCatalogService.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Enums\CornerJointMode.cs" Link="Linked\CornerJointMode.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Connection\SteelMaterialTable.cs" Link="Linked\Connection\SteelMaterialTable.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionCalculationService.cs" Link="Linked\Connection\ConnectionCalculationService.cs" />
@@ -46,6 +47,8 @@
     <Compile Include="..\SteelStructureSuite\Services\Engineering\PipeSupportEngineeringService.cs" Link="Linked\Engineering\PipeSupportEngineeringService.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Engineering\ParametricComponentModels.cs" Link="Linked\Engineering\ParametricComponentModels.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Engineering\SteelBridgeGeometryHelper.cs" Link="Linked\Engineering\SteelBridgeGeometryHelper.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\ExtendedComponentGeometryHelper.cs" Link="Linked\Engineering\ExtendedComponentGeometryHelper.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Export\DstvNcExportService.cs" Link="Linked\Export\DstvNcExportService.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Enums\CalculationFamily.cs" Link="Linked\CalculationFamily.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyPlacementMath.cs" Link="Linked\AssemblyPlacementMath.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Drawing\SheetSizeResolver.cs" Link="Linked\Drawing\SheetSizeResolver.cs" />

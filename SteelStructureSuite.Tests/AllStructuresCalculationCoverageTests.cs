@@ -14,7 +14,7 @@ namespace SteelStructureSuite.Tests
         public void All119StructureTypes_AreSupported_MappedToAll9Families_AndExecuteCleanly()
         {
             Array values = Enum.GetValues(typeof(ParametricStructureType));
-            Assert.Equal(122, values.Length);
+            Assert.Equal(137, values.Length);
 
             var usedFamilies = new HashSet<CalculationFamily>();
 

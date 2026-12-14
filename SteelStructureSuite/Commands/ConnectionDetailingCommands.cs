@@ -408,6 +408,48 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CONN_EMBED_ANCHOR", CommandFlags.Modal)]
         public void RunConnEmbeddedAnchorPlate() => ExecuteConnectionCommand("EMBED_ANCHOR");
 
+        [CommandMethod("SS_CONN_BOX_THRU_DIA", CommandFlags.Modal)]
+        public void RunConnBoxThruDiaphragm() => ExecuteConnectionCommand("BOX_THRU_DIA");
+
+        [CommandMethod("SS_CONN_BOX_INT_DIA", CommandFlags.Modal)]
+        public void RunConnBoxIntDiaphragm() => ExecuteConnectionCommand("BOX_INT_DIA");
+
+        [CommandMethod("SS_CONN_H_WEAK_AXIS", CommandFlags.Modal)]
+        public void RunConnHWeakAxis() => ExecuteConnectionCommand("H_WEAK_AXIS");
+
+        [CommandMethod("SS_CONN_BEAM_HAUNCH", CommandFlags.Modal)]
+        public void RunConnBeamHaunch() => ExecuteConnectionCommand("BEAM_HAUNCH");
+
+        [CommandMethod("SS_CONN_WEB_OPENING", CommandFlags.Modal)]
+        public void RunConnWebOpening() => ExecuteConnectionCommand("WEB_OPENING");
+
+        [CommandMethod("SS_CONN_CFST_RING", CommandFlags.Modal)]
+        public void RunConnCfstRing() => ExecuteConnectionCommand("CFST_RING");
+
+        [CommandMethod("SS_CONN_COL_TRANSITION", CommandFlags.Modal)]
+        public void RunConnColTransition() => ExecuteConnectionCommand("COL_TRANSITION");
+
+        [CommandMethod("SS_CONN_RHS_JOINT", CommandFlags.Modal)]
+        public void RunConnRhsJoint() => ExecuteConnectionCommand("RHS_JOINT");
+
+        [CommandMethod("SS_CONN_WELDED_SPHERE", CommandFlags.Modal)]
+        public void RunConnWeldedSphere() => ExecuteConnectionCommand("WELDED_SPHERE");
+
+        [CommandMethod("SS_CONN_BOLTED_SPHERE", CommandFlags.Modal)]
+        public void RunConnBoltedSphere() => ExecuteConnectionCommand("BOLTED_SPHERE");
+
+        [CommandMethod("SS_CONN_BEAM_COPE", CommandFlags.Modal)]
+        public void RunConnBeamCope() => ExecuteConnectionCommand("BEAM_COPE");
+
+        [CommandMethod("SS_CONN_ECC_LINK", CommandFlags.Modal)]
+        public void RunConnEccLink() => ExecuteConnectionCommand("ECC_LINK");
+
+        [CommandMethod("SS_CONN_BEARING", CommandFlags.Modal)]
+        public void RunConnBearing() => ExecuteConnectionCommand("BEARING");
+
+        [CommandMethod("SS_CONN_PURLIN_BRACKET", CommandFlags.Modal)]
+        public void RunConnPurlinBracket() => ExecuteConnectionCommand("PURLIN_BRACKET");
+
         private void ExecuteConnectionCommand(string key, PickedMemberInfo prePickedMain = null, PickedMemberInfo prePickedSec = null)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -1528,7 +1570,7 @@ namespace SteelStructureSuite.Commands
             catch (System.Exception ex)
             {
                 PluginDiagnosticsLog.LogException("SS_STANDARDS", ex);
-                doc.Editor.WriteMessage($"\n[SteelStructureSuite 帮助与规范] 执行失败: {ex.Message}\n");
+                doc.Editor.WriteMessage($"\n[SteelStructureSuite 用户帮助] 执行失败: {ex.Message}\n");
             }
         }
 
@@ -3180,6 +3222,196 @@ namespace SteelStructureSuite.Commands
                         ShearKn = 85, AxialKn = 45, MomentKnM = 25,
                         PlateThicknessMm = 16, PlateWidthMm = 300, PlateHeightMm = 320,
                         ConcreteGrade = "C30", AnchorBoltDiameterMm = 16, AnchorBoltCount = 4
+                    };
+
+                case "BOX_THRU_DIA":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BTD{seqSuffix}",
+                        NodeLabel = "箱形柱隔板贯通式梁柱刚接节点",
+                        ConnectionType = ConnectionType.BoxColumnThroughDiaphragm,
+                        MainSection = new SectionProfile { Name = "B400x400x16", Shape = SectionShapeType.WeldedBox, H = 400, B = 400, Tw = 16, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        ShearKn = 220, MomentKnM = 240, AxialKn = 0,
+                        PlateThicknessMm = 12, PlateWidthMm = 120, PlateHeightMm = 360,
+                        DiaphragmThicknessMm = 20, DiaphragmExtensionMm = 35,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 1, BoltPitchMm = 70
+                    };
+
+                case "BOX_INT_DIA":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BID{seqSuffix}",
+                        NodeLabel = "箱形柱内隔板(电渣焊)梁柱刚接节点",
+                        ConnectionType = ConnectionType.BoxColumnInternalDiaphragmESW,
+                        MainSection = new SectionProfile { Name = "B400x400x16", Shape = SectionShapeType.WeldedBox, H = 400, B = 400, Tw = 16, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        ShearKn = 210, MomentKnM = 220, AxialKn = 0,
+                        PlateThicknessMm = 12, PlateWidthMm = 120, PlateHeightMm = 360,
+                        DiaphragmThicknessMm = 20, EswHoleDiameterMm = 35,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 1, BoltPitchMm = 70
+                    };
+
+                case "H_WEAK_AXIS":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-HWA{seqSuffix}",
+                        NodeLabel = "H形柱弱轴梁柱刚接节点",
+                        ConnectionType = ConnectionType.BeamColumnWeakAxisMoment,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "HN400x200x8x13", Shape = SectionShapeType.HBeam, H = 400, B = 200, Tw = 8, Tf = 13 },
+                        ShearKn = 180, MomentKnM = 185, AxialKn = 0,
+                        PlateThicknessMm = 12, PlateWidthMm = 130, PlateHeightMm = 320,
+                        WeakAxisStiffenerOutreachMm = 60,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 1, BoltPitchMm = 70
+                    };
+
+                case "BEAM_HAUNCH":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BHN{seqSuffix}",
+                        NodeLabel = "梁端加腋加强型刚接节点",
+                        ConnectionType = ConnectionType.BeamColumnHaunchedMoment,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        ShearKn = 240, MomentKnM = 280, AxialKn = 0,
+                        HaunchMode = HaunchMode.Bottom, HaunchLengthMm = 450, HaunchDepthMm = 250, HaunchPlateThicknessMm = 14,
+                        PlateThicknessMm = 24, PlateWidthMm = 240, PlateHeightMm = 780,
+                        BoltDiameterMm = 24, BoltRows = 6, BoltColumns = 2, BoltPitchMm = 90, BoltGaugeMm = 110
+                    };
+
+                case "WEB_OPENING":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-WOP{seqSuffix}",
+                        NodeLabel = "梁腹板开洞补强节点",
+                        ConnectionType = ConnectionType.BeamWebOpeningReinforced,
+                        MainSection = new SectionProfile { Name = "HN550x220x10x16", Shape = SectionShapeType.HBeam, H = 550, B = 220, Tw = 10, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HN550x220x10x16", Shape = SectionShapeType.HBeam, H = 550, B = 220, Tw = 10, Tf = 16 },
+                        ShearKn = 210, MomentKnM = 120, AxialKn = 0,
+                        OpeningShape = WebOpeningShape.Circular, OpeningWidthMm = 180, OpeningHeightMm = 160,
+                        OpeningDistFromEndMm = 650, OpeningReinforceThicknessMm = 10,
+                        PlateThicknessMm = 10, PlateWidthMm = 260, PlateHeightMm = 260
+                    };
+
+                case "CFST_RING":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-CFR{seqSuffix}",
+                        NodeLabel = "钢管混凝土柱加强环板与穿心牛腿节点",
+                        ConnectionType = ConnectionType.CfstColumnRingPlate,
+                        MainSection = new SectionProfile { Name = "P450x14", Shape = SectionShapeType.PipeTube, H = 450, B = 450, Tw = 14, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        ShearKn = 230, MomentKnM = 250, AxialKn = 0,
+                        CfstRingMode = CfstRingMode.ExternalRing, RingPlateOutreachMm = 120, ThroughCorbelLengthMm = 450,
+                        DiaphragmThicknessMm = 20, PlateThicknessMm = 12, PlateWidthMm = 120, PlateHeightMm = 350,
+                        BoltDiameterMm = 20, BoltRows = 4, BoltColumns = 1, BoltPitchMm = 70
+                    };
+
+                case "COL_TRANSITION":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-CTR{seqSuffix}",
+                        NodeLabel = "柱截面转换拼接节点",
+                        ConnectionType = ConnectionType.ColumnSectionTransitionSplice,
+                        MainSection = new SectionProfile { Name = "B400x400x16", Shape = SectionShapeType.WeldedBox, H = 400, B = 400, Tw = 16, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        AxialKn = 1200, ShearKn = 95, MomentKnM = 110,
+                        TransitionKind = ColumnTransitionKind.BoxToH, TransitionZoneLengthMm = 600,
+                        PlateThicknessMm = 16, PlateWidthMm = 320, PlateHeightMm = 460,
+                        BoltDiameterMm = 22, BoltRows = 4, BoltColumns = 2, BoltPitchMm = 80, BoltGaugeMm = 120
+                    };
+
+                case "RHS_JOINT":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-RHS{seqSuffix}",
+                        NodeLabel = "矩形/方钢管直接相贯焊接节点",
+                        ConnectionType = ConnectionType.RhsDirectWeldedJoint,
+                        MainSection = new SectionProfile { Name = "B250x250x10", Shape = SectionShapeType.SquareTube, H = 250, B = 250, Tw = 10, Tf = 10 },
+                        SecondarySection = new SectionProfile { Name = "B150x150x8", Shape = SectionShapeType.SquareTube, H = 150, B = 150, Tw = 8, Tf = 8 },
+                        IntersectionAngleDeg = 55.0, AxialKn = 260, ShearKn = 20, MomentKnM = 0,
+                        RhsLayout = RhsJointLayout.Gap, TubularGapMm = 40, WebFilletLegMm = 8
+                    };
+
+                case "WELDED_SPHERE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-WSP{seqSuffix}",
+                        NodeLabel = "焊接空心球网架节点",
+                        ConnectionType = ConnectionType.SpaceGridWeldedHollowSphere,
+                        MainSection = new SectionProfile { Name = "WS320x12", Shape = SectionShapeType.PipeTube, H = 320, B = 320, Tw = 12, Tf = 12 },
+                        SecondarySection = new SectionProfile { Name = "P140x5", Shape = SectionShapeType.PipeTube, H = 140, B = 140, Tw = 5, Tf = 5 },
+                        AxialKn = 260, ShearKn = 0, MomentKnM = 0,
+                        SphereWithRib = true, SphereDiameterMm = 320, SphereWallThicknessMm = 12, WebFilletLegMm = 8
+                    };
+
+                case "BOLTED_SPHERE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BSP{seqSuffix}",
+                        NodeLabel = "螺栓球网架节点",
+                        ConnectionType = ConnectionType.SpaceGridBoltedSphere,
+                        MainSection = new SectionProfile { Name = "BS200", Shape = SectionShapeType.PipeTube, H = 200, B = 200, Tw = 200, Tf = 200 },
+                        SecondarySection = new SectionProfile { Name = "P114x4.5", Shape = SectionShapeType.PipeTube, H = 114, B = 114, Tw = 4.5, Tf = 4.5 },
+                        AxialKn = 195, ShearKn = 0, MomentKnM = 0,
+                        SphereDiameterMm = 200, SphereWallThicknessMm = 200, BoltDiameterMm = 27
+                    };
+
+                case "BEAM_COPE":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BCP{seqSuffix}",
+                        NodeLabel = "主次梁切角与高差支托节点",
+                        ConnectionType = ConnectionType.BeamToBeamCopeSupport,
+                        MainSection = new SectionProfile { Name = "HN500x200x10x16", Shape = SectionShapeType.HBeam, H = 500, B = 200, Tw = 10, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HN350x175x7x11", Shape = SectionShapeType.HBeam, H = 350, B = 175, Tw = 7, Tf = 11 },
+                        ShearKn = 145, AxialKn = 0, MomentKnM = 0,
+                        HasTopCope = true, TopCopeLengthMm = 130, TopCopeDepthMm = 25, CopeFilletRadiusMm = 15, BeamCopeDropMm = 80,
+                        PlateThicknessMm = 10, PlateWidthMm = 120, PlateHeightMm = 250,
+                        BoltDiameterMm = 20, BoltRows = 3, BoltColumns = 1, BoltPitchMm = 70
+                    };
+
+                case "ECC_LINK":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-ECL{seqSuffix}",
+                        NodeLabel = "偏心支撑耗能梁段加劲肋与斜撑节点",
+                        ConnectionType = ConnectionType.EccentricBraceLinkStiffener,
+                        MainSection = new SectionProfile { Name = "HN450x200x9x14", Shape = SectionShapeType.HBeam, H = 450, B = 200, Tw = 9, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "B200x200x10", Shape = SectionShapeType.SquareTube, H = 200, B = 200, Tw = 10, Tf = 10 },
+                        IntersectionAngleDeg = 48.0, AxialKn = 420, ShearKn = 320, MomentKnM = 95,
+                        EccentricLinkLengthMm = 900, LinkStiffenerSpacingMm = 220,
+                        PlateThicknessMm = 16, PlateWidthMm = 360, PlateHeightMm = 420,
+                        BoltDiameterMm = 22, BoltRows = 4, BoltColumns = 2, BoltPitchMm = 75, BoltGaugeMm = 90
+                    };
+
+                case "BEARING":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-BRG{seqSuffix}",
+                        NodeLabel = "钢支座节点(平板/弧形/球型/盆式)",
+                        ConnectionType = ConnectionType.SteelBearingPlateSupport,
+                        MainSection = new SectionProfile { Name = "B500x500x20", Shape = SectionShapeType.WeldedBox, H = 500, B = 500, Tw = 20, Tf = 20 },
+                        SecondarySection = new SectionProfile { Name = "HN600x250x12x18", Shape = SectionShapeType.HBeam, H = 600, B = 250, Tw = 12, Tf = 18 },
+                        AxialKn = 1800, ShearKn = 180, MomentKnM = 40,
+                        BearingKind = BearingSupportKind.Spherical,
+                        PlateThicknessMm = 35, PlateWidthMm = 520, PlateHeightMm = 520,
+                        ConcreteGrade = "C40", AnchorBoltDiameterMm = 27, AnchorBoltCount = 4
+                    };
+
+                case "PURLIN_BRACKET":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-PBR{seqSuffix}",
+                        NodeLabel = "檩托板与墙梁托板节点",
+                        ConnectionType = ConnectionType.PurlinGirtBracketPlate,
+                        MainSection = new SectionProfile { Name = "HN400x180x8x12", Shape = SectionShapeType.HBeam, H = 400, B = 180, Tw = 8, Tf = 12 },
+                        SecondarySection = new SectionProfile { Name = "C200x70x20x2.5", Shape = SectionShapeType.ColdFormedC, H = 200, B = 70, Tw = 2.5, Tf = 2.5 },
+                        ShearKn = 25, AxialKn = 8, MomentKnM = 0,
+                        PurlinBracketWithStiffener = true,
+                        PlateThicknessMm = 8, PlateWidthMm = 140, PlateHeightMm = 180,
+                        BoltDiameterMm = 12, BoltRows = 2, BoltColumns = 1, BoltPitchMm = 80
                     };
 
                 default: // "EP"

@@ -97,7 +97,96 @@ namespace SteelStructureSuite.Domain.Connection
         WebStiffenerRibDetail = 30,
 
         /// <summary>32. 预埋件/化学及后扩底锚栓节点（SS_CONN_EMBED_ANCHOR，JGJ 145-2013）</summary>
-        EmbeddedAnchorPlate = 31
+        EmbeddedAnchorPlate = 31,
+
+        /// <summary>33. 箱形柱隔板贯通式梁柱刚接节点（SS_CONN_BOX_THRU_DIA，16G519 / JGJ 99 / GB 50017）</summary>
+        BoxColumnThroughDiaphragm = 32,
+
+        /// <summary>34. 箱形柱内隔板（电渣焊）梁柱刚接节点（SS_CONN_BOX_INT_DIA，16G519 / JGJ 99）</summary>
+        BoxColumnInternalDiaphragmESW = 33,
+
+        /// <summary>35. H 形柱弱轴梁柱刚接节点（SS_CONN_H_WEAK_AXIS，16G519 / GB 50017 第 12 章）</summary>
+        BeamColumnWeakAxisMoment = 34,
+
+        /// <summary>36. 梁端加腋加强型刚接节点（SS_CONN_BEAM_HAUNCH，16G519 / GB 50011 第 8 章）</summary>
+        BeamColumnHaunchedMoment = 35,
+
+        /// <summary>37. 梁腹板开洞补强节点（SS_CONN_WEB_OPENING，16G519 / GB 50017 第 6.5 节）</summary>
+        BeamWebOpeningReinforced = 36,
+
+        /// <summary>38. 钢管混凝土柱加强环板与穿心牛腿节点（SS_CONN_CFST_RING，GB 50017 第 14 章 / 16G519）</summary>
+        CfstColumnRingPlate = 37,
+
+        /// <summary>39. 柱截面转换拼接节点（SS_CONN_COL_TRANSITION，16G519）</summary>
+        ColumnSectionTransitionSplice = 38,
+
+        /// <summary>40. 矩形/方钢管直接相贯焊接节点（SS_CONN_RHS_JOINT，GB 50017 第 13 章）</summary>
+        RhsDirectWeldedJoint = 39,
+
+        /// <summary>41. 焊接空心球网架节点（SS_CONN_WELDED_SPHERE，JGJ 7-2010）</summary>
+        SpaceGridWeldedHollowSphere = 40,
+
+        /// <summary>42. 螺栓球网架节点（SS_CONN_BOLTED_SPHERE，JGJ 7-2010）</summary>
+        SpaceGridBoltedSphere = 41,
+
+        /// <summary>43. 主次梁切角与高差支托节点（SS_CONN_BEAM_COPE，16G519）</summary>
+        BeamToBeamCopeSupport = 42,
+
+        /// <summary>44. 偏心支撑耗能梁段加劲肋与斜撑节点（SS_CONN_ECC_LINK，16G519 / 23G518-1）</summary>
+        EccentricBraceLinkStiffener = 43,
+
+        /// <summary>45. 钢支座节点（平板/弧形/球型/盆式，SS_CONN_BEARING，GB 50017 第 12.6 节）</summary>
+        SteelBearingPlateSupport = 44,
+
+        /// <summary>46. 檩托板与墙梁托板节点（SS_CONN_PURLIN_BRACKET，23G518-1）</summary>
+        PurlinGirtBracketPlate = 45
+    }
+
+    /// <summary>梁端加腋形式（16G519）</summary>
+    public enum HaunchMode
+    {
+        Bottom = 0,
+        Top = 1,
+        Both = 2
+    }
+
+    /// <summary>梁腹板开洞形状（GB 50017 第 6.5 节）</summary>
+    public enum WebOpeningShape
+    {
+        Circular = 0,
+        Rectangular = 1
+    }
+
+    /// <summary>钢管混凝土柱节点形式（GB 50017 第 14 章）</summary>
+    public enum CfstRingMode
+    {
+        ExternalRing = 0,
+        InternalRing = 1,
+        ThroughCorbel = 2
+    }
+
+    /// <summary>柱截面转换拼接类型（16G519）</summary>
+    public enum ColumnTransitionKind
+    {
+        BoxToH = 0,
+        BoxToCross = 1,
+        HVariableDepth = 2
+    }
+
+    /// <summary>方钢管相贯节点布置形式（间隙/搭接）</summary>
+    public enum RhsJointLayout
+    {
+        Gap = 0,
+        Overlap = 1
+    }
+
+    /// <summary>钢支座类型（平板/弧形/球型/盆式橡胶）</summary>
+    public enum BearingSupportKind
+    {
+        FlatPlate = 0,
+        Curved = 1,
+        Spherical = 2,
+        PotRubber = 3
     }
 
     /// <summary>螺栓连接类型（GB 50017-2017 第 11.4 节）</summary>

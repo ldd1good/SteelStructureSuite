@@ -71,7 +71,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             int code = (int)type;
             return code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                && code <= (int)ParametricStructureType.SteelBoxGirderBridgeStreamlined;
+                && code <= (int)ParametricStructureType.OffshoreJacketFoundation;
         }
 
         /// <summary>
@@ -218,7 +218,9 @@ namespace SteelStructureSuite.Services.Modeling
                 Vector3d v = p1 - p0;
                 if (v.Length > 10.0)
                 {
-                    Vector3d perp = new Vector3d(-v.Z, 0, v.X).GetNormal() * halfW;
+                    // 法向兜底：构件沿 Y 向时 (-v.Z,0,v.X) 为零向量，退化取世界 X 轴
+                    Vector3d perpRaw = new Vector3d(-v.Z, 0, v.X);
+                    Vector3d perp = (perpRaw.Length < 1e-6 ? Vector3d.XAxis : perpRaw.GetNormal()) * halfW;
                     addSeg(p0 + perp, p1 + perp);
                     addSeg(p0 - perp, p1 - perp);
                 }
@@ -1885,8 +1887,11 @@ namespace SteelStructureSuite.Services.Modeling
                     break;
             }
 
-            // 对所有杆件执行真实连接处裁剪（对称斜接、主从平切、落地水平切平）
-            SteelJointService.ApplyJointTrims(parts, LastBuildWarnings);
+            // 对杆件数适中的结构执行真实连接处裁剪（栏杆连续拼接与大跨桁架/塔架/螺旋梯跳过布尔裁剪）
+            if (parts.Count <= 24 &&
+                p.StructureType != ParametricStructureType.HandrailGuardrail &&
+                p.StructureType != ParametricStructureType.TankRoofHandrail)
+                SteelJointService.ApplyJointTrims(parts, LastBuildWarnings);
 
             double baseOffsetZ = GetBaseOffsetZ(p);
             Vector3d shift = new Vector3d(0, 0, -baseOffsetZ);
@@ -6225,6 +6230,27 @@ namespace SteelStructureSuite.Services.Modeling
                         addSeg(new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
                     break;
                 }
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
+                {
+                    var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
+                    foreach (var s in eSegs)
+                        addSeg(new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
+                    break;
+                }
                 default:
                 {
                     // MultiTierPipeRack, FurnaceSteelFrame, PipeSaddleSupport, ColdBoxSteelFrame,
@@ -6492,6 +6518,30 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
+                {
+                    var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
+                    foreach (var s in eSegs)
+                    {
+                        SectionProfile prof = s.ProfileRole == 0 ? colProf : (s.ProfileRole == 1 ? beamProf : braceProf);
+                        AddMember(parts, s.Name, prof, new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
+                    }
+                    break;
+                }
                 default:
                 {
                     // MultiTierPipeRack, FurnaceSteelFrame, PipeSaddleSupport, ColdBoxSteelFrame,
@@ -6643,6 +6693,31 @@ namespace SteelStructureSuite.Services.Modeling
                     addRow("主桁斜腹杆", brace, bays * 2, Math.Sqrt(Math.Pow(sp / bays, 2) + ht * ht));
                     addRow("桥面横梁与上平联", brace, bays * 2 + 2, wd);
                     break;
+                case ParametricStructureType.SlabSpiralStair:
+                case ParametricStructureType.GratingPlateLayout:
+                case ParametricStructureType.RoofAccessLadder:
+                case ParametricStructureType.AngleSteelRoofTruss:
+                case ParametricStructureType.SteelTransferGirderTruss:
+                case ParametricStructureType.RoofSkylightFrame:
+                case ParametricStructureType.SteppedLatticeColumn:
+                case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.TransmissionLineTower:
+                case ParametricStructureType.SteelConcreteCompositeGirderBridge:
+                case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.BulkTransferStationFrame:
+                case ParametricStructureType.BoilerSteelFrame:
+                case ParametricStructureType.OffshoreJacketFoundation:
+                {
+                    var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
+                    foreach (var g in eSegs.GroupBy(s => new { s.Name, s.ProfileRole }))
+                    {
+                        SectionProfile prof = g.Key.ProfileRole == 0 ? col : (g.Key.ProfileRole == 1 ? beam : brace);
+                        double avgLen = g.Average(s => Math.Sqrt(Math.Pow(s.X1 - s.X0, 2) + Math.Pow(s.Y1 - s.Y0, 2) + Math.Pow(s.Z1 - s.Z0, 2)));
+                        addRow(g.Key.Name, prof, g.Count(), Math.Max(100.0, avgLen));
+                    }
+                    break;
+                }
                 default:
                     addRow("主体立柱", col, 4, ht);
                     addRow("主承重梁", beam, 4, sp);

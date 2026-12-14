@@ -213,6 +213,88 @@ namespace SteelStructureSuite.Domain.Connection
 
         /// <summary>埋入式柱脚柱底距基础底面净距/混凝土保护层厚 c (mm)</summary>
         public double EmbeddedConcreteCoverMm { get; set; } = 250.0;
+
+        // --- 扩展 14 类节点专用参数（16G519 / 23G518-1 / JGJ 7 / GB 50017） ---
+        /// <summary>贯通/内隔板厚度 (mm)</summary>
+        public double DiaphragmThicknessMm { get; set; } = 20.0;
+
+        /// <summary>隔板外伸长度 (mm，贯通式 >=25mm)</summary>
+        public double DiaphragmExtensionMm { get; set; } = 35.0;
+
+        /// <summary>电渣焊浇筑/焊接孔径 (mm)</summary>
+        public double EswHoleDiameterMm { get; set; } = 35.0;
+
+        /// <summary>H 柱弱轴横向加劲肋伸出柱翼缘长度 (mm)</summary>
+        public double WeakAxisStiffenerOutreachMm { get; set; } = 60.0;
+
+        /// <summary>梁端加腋模式（下加腋/上加腋/双侧加腋）</summary>
+        public HaunchMode HaunchMode { get; set; } = HaunchMode.Bottom;
+
+        /// <summary>梁端加腋长度 (mm)</summary>
+        public double HaunchLengthMm { get; set; } = 450.0;
+
+        /// <summary>梁端加腋高度 (mm)</summary>
+        public double HaunchDepthMm { get; set; } = 250.0;
+
+        /// <summary>梁端加腋板厚 (mm)</summary>
+        public double HaunchPlateThicknessMm { get; set; } = 14.0;
+
+        /// <summary>梁腹板开洞形状（圆/矩形）</summary>
+        public WebOpeningShape OpeningShape { get; set; } = WebOpeningShape.Circular;
+
+        /// <summary>开洞宽度或圆洞直径 (mm)</summary>
+        public double OpeningWidthMm { get; set; } = 180.0;
+
+        /// <summary>开洞高度 (mm，矩形洞用)</summary>
+        public double OpeningHeightMm { get; set; } = 160.0;
+
+        /// <summary>洞口中心距梁端距离 (mm)</summary>
+        public double OpeningDistFromEndMm { get; set; } = 650.0;
+
+        /// <summary>开洞补强板厚度 (mm)</summary>
+        public double OpeningReinforceThicknessMm { get; set; } = 10.0;
+
+        /// <summary>钢管混凝土柱节点形式（外环板/内环板/穿心牛腿）</summary>
+        public CfstRingMode CfstRingMode { get; set; } = CfstRingMode.ExternalRing;
+
+        /// <summary>环板外伸宽度 (mm)</summary>
+        public double RingPlateOutreachMm { get; set; } = 120.0;
+
+        /// <summary>穿心牛腿单侧贯穿伸出长度 (mm)</summary>
+        public double ThroughCorbelLengthMm { get; set; } = 450.0;
+
+        /// <summary>柱截面转换拼接类型</summary>
+        public ColumnTransitionKind TransitionKind { get; set; } = ColumnTransitionKind.BoxToH;
+
+        /// <summary>柱截面转换过渡段长度 (mm)</summary>
+        public double TransitionZoneLengthMm { get; set; } = 600.0;
+
+        /// <summary>方钢管相贯节点布置（间隙/搭接）</summary>
+        public RhsJointLayout RhsLayout { get; set; } = RhsJointLayout.Gap;
+
+        /// <summary>焊接空心球是否带肋</summary>
+        public bool SphereWithRib { get; set; } = true;
+
+        /// <summary>网架球体直径 D (mm)</summary>
+        public double SphereDiameterMm { get; set; } = 300.0;
+
+        /// <summary>网架球体壁厚 t (mm)</summary>
+        public double SphereWallThicknessMm { get; set; } = 12.0;
+
+        /// <summary>主次梁高差支托高度 (mm)</summary>
+        public double BeamCopeDropMm { get; set; } = 80.0;
+
+        /// <summary>偏心支撑耗能梁段长度 e (mm)</summary>
+        public double EccentricLinkLengthMm { get; set; } = 900.0;
+
+        /// <summary>耗能梁段加劲肋间距 (mm)</summary>
+        public double LinkStiffenerSpacingMm { get; set; } = 220.0;
+
+        /// <summary>钢支座类型</summary>
+        public BearingSupportKind BearingKind { get; set; } = BearingSupportKind.Spherical;
+
+        /// <summary>檩托板是否带加劲肋</summary>
+        public bool PurlinBracketWithStiffener { get; set; } = true;
     }
 
     /// <summary>单步规范验算明细</summary>

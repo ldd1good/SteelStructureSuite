@@ -159,7 +159,16 @@ namespace SteelStructureSuite.Domain.Models
                 case SectionShapeType.Channel:
                 case SectionShapeType.ZBeam:
                 case SectionShapeType.ColdFormedU:
+                case SectionShapeType.CorrugatedWebHBeam:
                     return Math.Max(1.0, h - 2.0 * tf) * tw + 2.0 * b * tf;
+
+                case SectionShapeType.CastellatedHBeam:
+                    // 蜂窝梁按等效开孔率 ~40% 折减腹板面积
+                    return Math.Max(1.0, h - 2.0 * tf) * tw * 0.60 + 2.0 * b * tf;
+
+                case SectionShapeType.CraneRail:
+                    // 吊车钢轨等效面积（轨头 + 轨腰 + 轨底）
+                    return Math.Max(1.0, h - 2.0 * tf) * tw + b * tf * 1.15 + (b * 0.62) * tf * 1.35;
 
                 case SectionShapeType.WeldedHBeamUnequal:
                 {
@@ -284,6 +293,9 @@ namespace SteelStructureSuite.Domain.Models
                 case SectionShapeType.Channel:
                 case SectionShapeType.ZBeam:
                 case SectionShapeType.ColdFormedU:
+                case SectionShapeType.CastellatedHBeam:
+                case SectionShapeType.CorrugatedWebHBeam:
+                case SectionShapeType.CraneRail:
                     perimeterMm = 2.0 * h + 4.0 * b - 2.0 * tw;
                     break;
 
@@ -384,7 +396,12 @@ namespace SteelStructureSuite.Domain.Models
                 case SectionShapeType.WeldedCross:
                 case SectionShapeType.DoubleAngle:
                 case SectionShapeType.DoubleChannel:
+                case SectionShapeType.CastellatedHBeam:
+                case SectionShapeType.CorrugatedWebHBeam:
                     return SectionCategory.WeldedComposite;
+
+                case SectionShapeType.CraneRail:
+                    return SectionCategory.HotRolled;
 
                 case SectionShapeType.ColdFormedC:
                 case SectionShapeType.ColdFormedZ:
@@ -453,6 +470,10 @@ namespace SteelStructureSuite.Domain.Models
                 case SectionShapeType.FlatBar: return "扁钢";
                 case SectionShapeType.RoundBar: return "圆钢";
                 case SectionShapeType.SquareBar: return "方钢";
+
+                case SectionShapeType.CastellatedHBeam: return "蜂窝梁(H开孔)";
+                case SectionShapeType.CorrugatedWebHBeam: return "波纹腹板H型钢";
+                case SectionShapeType.CraneRail: return "吊车钢轨(QU/P)";
 
                 default: return "型钢";
             }

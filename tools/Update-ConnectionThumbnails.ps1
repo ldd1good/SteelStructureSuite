@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     专门用于在本地 AutoCAD 中按 6 大节点构造类别的正确三维局部视角重新截取全部 32 类节点缩略图（docs/images/connections/*.png），
     并支持仅执行缩略图命名与完整性审计（-AuditOnly）。
@@ -41,8 +41,8 @@ foreach ($line in $connEnumLines) {
     }
 }
 $orderedConnNames = ($connPairs | Sort-Object Id | Select-Object -ExpandProperty Name)
-if ($orderedConnNames.Count -ne 32) {
-    Write-Warning "解析到的 ConnectionType 数量为 $($orderedConnNames.Count)（预期 32 类），请核对 ConnectionEnums.cs。"
+if ($orderedConnNames.Count -ne 46) {
+    Write-Warning "解析到的 ConnectionType 数量为 $($orderedConnNames.Count)（预期 46 类），请核对 ConnectionEnums.cs。"
 }
 
 # 2. 按 6 大节点构造家族配置专属三维局部视角（_-VPOINT）与缩放系数，避免单一 _SWISO 造成柱脚底板/端板螺栓/斜撑节点板遮挡
@@ -90,6 +90,22 @@ $viewProfiles = @{
     'TubularYXJointWelded'        = @{ Group = '管/球/法兰(4类)'; VPoint = '1.05,-1.50,0.78'; Zoom = '0.85x' }
     'SpaceGridSphereNode'         = @{ Group = '管/球/法兰(4类)'; VPoint = '1.15,-1.35,0.92'; Zoom = '0.85x' }
     'PipeFlangeBolted'            = @{ Group = '管/球/法兰(4类)'; VPoint = '1.20,-1.40,0.82'; Zoom = '0.85x' }
+
+    # 七、扩展 14 类深化节点（16G519 / 23G518-1 / JGJ 7）
+    'BoxColumnThroughDiaphragm'       = @{ Group = '梁柱进阶(14类)'; VPoint = '1.25,-1.55,0.65'; Zoom = '0.86x' }
+    'BoxColumnInternalDiaphragmESW'   = @{ Group = '梁柱进阶(14类)'; VPoint = '1.25,-1.55,0.65'; Zoom = '0.86x' }
+    'BeamColumnWeakAxisMoment'        = @{ Group = '梁柱进阶(14类)'; VPoint = '1.25,-1.55,0.65'; Zoom = '0.86x' }
+    'BeamColumnHaunchedMoment'        = @{ Group = '梁柱进阶(14类)'; VPoint = '1.25,-1.55,0.65'; Zoom = '0.86x' }
+    'BeamWebOpeningReinforced'        = @{ Group = '梁柱进阶(14类)'; VPoint = '1.15,-1.55,0.78'; Zoom = '0.86x' }
+    'CfstColumnRingPlate'             = @{ Group = '梁柱进阶(14类)'; VPoint = '1.25,-1.55,0.65'; Zoom = '0.86x' }
+    'ColumnSectionTransitionSplice'   = @{ Group = '梁柱进阶(14类)'; VPoint = '1.30,-1.40,0.80'; Zoom = '0.84x' }
+    'RhsDirectWeldedJoint'            = @{ Group = '管/球/法兰(14类)'; VPoint = '1.05,-1.50,0.78'; Zoom = '0.85x' }
+    'SpaceGridWeldedHollowSphere'     = @{ Group = '管/球/法兰(14类)'; VPoint = '1.15,-1.35,0.92'; Zoom = '0.85x' }
+    'SpaceGridBoltedSphere'           = @{ Group = '管/球/法兰(14类)'; VPoint = '1.15,-1.35,0.92'; Zoom = '0.85x' }
+    'BeamToBeamCopeSupport'           = @{ Group = '梁梁/屋脊(14类)'; VPoint = '1.15,-1.45,0.92'; Zoom = '0.85x' }
+    'EccentricBraceLinkStiffener'     = @{ Group = '支撑(14类)'; VPoint = '0.85,-1.75,0.55'; Zoom = '0.85x' }
+    'SteelBearingPlateSupport'        = @{ Group = '柱脚/支座(14类)'; VPoint = '1.20,-1.60,0.75'; Zoom = '0.85x' }
+    'PurlinGirtBracketPlate'          = @{ Group = '檩条/附属(14类)'; VPoint = '1.10,-1.45,0.95'; Zoom = '0.85x' }
 }
 
 # 3. 缩略图命名与磁盘覆盖审计

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -273,7 +273,7 @@ namespace SteelStructureSuite.Domain.Standards
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_FRAMES_TRUSSES",
-                            Title = "厂房框架",
+                            Title = "厂房框架与屋盖",
                             Glyph = "portal",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
@@ -303,13 +303,18 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.CompositeFloorBeam),
                                 RequireStruct(ParametricStructureType.OutriggerTruss),
                                 RequireStruct(ParametricStructureType.BeltTruss),
-                                RequireStruct(ParametricStructureType.TransferTruss)
+                                RequireStruct(ParametricStructureType.TransferTruss),
+                                RequireStruct(ParametricStructureType.AngleSteelRoofTruss),
+                                RequireStruct(ParametricStructureType.SteelTransferGirderTruss),
+                                RequireStruct(ParametricStructureType.RoofSkylightFrame),
+                                RequireStruct(ParametricStructureType.SteppedLatticeColumn),
+                                RequireStruct(ParametricStructureType.CraneTrussGirderBrake)
                             }
                         },
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_PLATFORMS_STAIRS",
-                            Title = "平台梯道",
+                            Title = "平台梯道与栏杆",
                             Glyph = "platform",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
@@ -322,7 +327,10 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.SafetyCagedLadder),
                                 RequireStruct(ParametricStructureType.HandrailGuardrail),
                                 RequireStruct(ParametricStructureType.CrossoverStairBridge),
-                                RequireStruct(ParametricStructureType.CantileverInspectionPlatform)
+                                RequireStruct(ParametricStructureType.CantileverInspectionPlatform),
+                                RequireStruct(ParametricStructureType.SlabSpiralStair),
+                                RequireStruct(ParametricStructureType.GratingPlateLayout),
+                                RequireStruct(ParametricStructureType.RoofAccessLadder)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -357,7 +365,7 @@ namespace SteelStructureSuite.Domain.Standards
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_CHEMICAL_EQUIP",
-                            Title = "化工设备",
+                            Title = "化工与储运设备",
                             Glyph = "tower",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
@@ -372,13 +380,14 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.FurnaceSteelFrame),
                                 RequireStruct(ParametricStructureType.StorageTankShell),
                                 RequireStruct(ParametricStructureType.PipeSaddleSupport),
-                                RequireStruct(ParametricStructureType.ColdBoxSteelFrame)
+                                RequireStruct(ParametricStructureType.ColdBoxSteelFrame),
+                                RequireStruct(ParametricStructureType.SphericalTankLegSupport)
                             }
                         },
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_POWER_METALLURGY",
-                            Title = "电力冶金",
+                            Title = "电力冶金与新能源",
                             Glyph = "gantry",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
@@ -399,13 +408,17 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.FixedPvMountingRack),
                                 RequireStruct(ParametricStructureType.TrackingPvMountingRack),
                                 RequireStruct(ParametricStructureType.WindTurbineTower),
-                                RequireStruct(ParametricStructureType.EnergyStoragePlatform)
+                                RequireStruct(ParametricStructureType.EnergyStoragePlatform),
+                                RequireStruct(ParametricStructureType.TransmissionLineTower),
+                                RequireStruct(ParametricStructureType.BulkTransferStationFrame),
+                                RequireStruct(ParametricStructureType.BoilerSteelFrame),
+                                RequireStruct(ParametricStructureType.OffshoreJacketFoundation)
                             }
                         },
                         new RibbonMenuGroupSpec
                         {
                             GroupId = "GRP_SPECIAL_INDUSTRIAL",
-                            Title = "特种构件",
+                            Title = "空间结构与特种构件",
                             Glyph = "space",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
@@ -434,8 +447,26 @@ namespace SteelStructureSuite.Domain.Standards
                         },
                         new RibbonMenuGroupSpec
                         {
+                            GroupId = "GRP_BRIDGES",
+                            Title = "钢桥工程",
+                            Glyph = "truss",
+                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeSingleCell),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridge),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeMultiCell),
+                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeStreamlined),
+                                RequireStruct(ParametricStructureType.SteelTiedArchBridge),
+                                RequireStruct(ParametricStructureType.SteelTrussGirderBridge),
+                                RequireStruct(ParametricStructureType.SteelConcreteCompositeGirderBridge),
+                                RequireStruct(ParametricStructureType.SteelBridgePierCapBeam)
+                            }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
                             GroupId = "GRP_ZONE_ASSEMBLIES",
-                            Title = "区域组合",
+                            Title = "区域组合体",
                             Glyph = "zoneplat",
                             DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
                             Items = new List<StandardCatalogEntry>
@@ -450,22 +481,6 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.CanopyAssembly),
                                 RequireStruct(ParametricStructureType.SubstationSwitchyardAssembly),
                                 RequireStruct(ParametricStructureType.IndustrialCorridorAssembly)
-                            }
-                        },
-                        new RibbonMenuGroupSpec
-                        {
-                            GroupId = "GRP_BRIDGES",
-                            Title = "钢桥工程",
-                            Glyph = "truss",
-                            DisplayStyle = RibbonGroupDisplayStyle.DropdownMenu,
-                            Items = new List<StandardCatalogEntry>
-                            {
-                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeSingleCell),
-                                RequireStruct(ParametricStructureType.SteelBoxGirderBridge),
-                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeMultiCell),
-                                RequireStruct(ParametricStructureType.SteelBoxGirderBridgeStreamlined),
-                                RequireStruct(ParametricStructureType.SteelTiedArchBridge),
-                                RequireStruct(ParametricStructureType.SteelTrussGirderBridge)
                             }
                         }
                     }
@@ -561,7 +576,13 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.BeamSpliceEndPlate),
                                 RequireConn(ConnectionType.BeamCantileverSplice),
                                 RequireConn(ConnectionType.ColumnSpliceBolted),
-                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate)
+                                RequireConn(ConnectionType.PortalFrameRidgeEndPlate),
+                                RequireConn(ConnectionType.BoxColumnThroughDiaphragm),
+                                RequireConn(ConnectionType.BoxColumnInternalDiaphragmESW),
+                                RequireConn(ConnectionType.BeamColumnWeakAxisMoment),
+                                RequireConn(ConnectionType.BeamColumnHaunchedMoment),
+                                RequireConn(ConnectionType.CfstColumnRingPlate),
+                                RequireConn(ConnectionType.ColumnSectionTransitionSplice)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -591,7 +612,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.BraceGussetPlate),
                                 RequireConn(ConnectionType.BracePinConnection),
                                 RequireConn(ConnectionType.BraceBrbConnection),
-                                RequireConn(ConnectionType.PurlinKneeBraceConnection)
+                                RequireConn(ConnectionType.PurlinKneeBraceConnection),
+                                RequireConn(ConnectionType.EccentricBraceLinkStiffener)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -605,7 +627,10 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.TubularKTJointWelded),
                                 RequireConn(ConnectionType.TubularYXJointWelded),
                                 RequireConn(ConnectionType.SpaceGridSphereNode),
-                                RequireConn(ConnectionType.PipeFlangeBolted)
+                                RequireConn(ConnectionType.PipeFlangeBolted),
+                                RequireConn(ConnectionType.RhsDirectWeldedJoint),
+                                RequireConn(ConnectionType.SpaceGridWeldedHollowSphere),
+                                RequireConn(ConnectionType.SpaceGridBoltedSphere)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -621,7 +646,11 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.WebStiffenerRibDetail),
                                 RequireConn(ConnectionType.PurlinCzLapConnection),
                                 RequireConn(ConnectionType.CraneBrakePlateConnection),
-                                RequireConn(ConnectionType.CraneRailClampStop)
+                                RequireConn(ConnectionType.CraneRailClampStop),
+                                RequireConn(ConnectionType.BeamWebOpeningReinforced),
+                                RequireConn(ConnectionType.BeamToBeamCopeSupport),
+                                RequireConn(ConnectionType.SteelBearingPlateSupport),
+                                RequireConn(ConnectionType.PurlinGirtBracketPlate)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -708,7 +737,8 @@ namespace SteelStructureSuite.Domain.Standards
                             Items = new List<StandardCatalogEntry>
                             {
                                 RequireCmd("SS_BOM"),
-                                RequireCmd("SS_BATCH_TAKEOFF")
+                                RequireCmd("SS_BATCH_TAKEOFF"),
+                                RequireCmd("SS_DSTV_EXPORT")
                             }
                         }
                     }
@@ -763,7 +793,7 @@ namespace SteelStructureSuite.Domain.Standards
                 {
                     PanelId = "PANEL_HELP_STANDARDS",
                     Title = "帮助与系统",
-                    Description = "帮助与规范速查（HTML 目录视图，可浏览器打开）、环境重置与版本信息",
+                    Description = "用户帮助（离线操作手册与规范速查）、环境重置与版本信息",
                     Groups = new List<RibbonMenuGroupSpec>
                     {
                         new RibbonMenuGroupSpec
@@ -874,7 +904,7 @@ namespace SteelStructureSuite.Domain.Standards
             sb.AppendLine("<head>");
             sb.AppendLine("<meta charset=\"utf-8\" />");
             sb.AppendLine("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />");
-            sb.AppendLine("<title>SteelStructureSuite 帮助与规范速查</title>");
+            sb.AppendLine("<title>SteelStructureSuite 用户帮助与规范速查</title>");
             sb.AppendLine("<style>");
             sb.AppendLine("body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;margin:28px auto;max-width:1180px;padding:0 24px;color:#1f2937;background:#f8fafc;line-height:1.7;font-size:17px;}");
             sb.AppendLine("h1{color:#0f172a;border-bottom:3px solid #2F6F9F;padding-bottom:10px;margin-bottom:14px;font-size:30px;}");
@@ -1172,93 +1202,93 @@ namespace SteelStructureSuite.Domain.Standards
                     false, true, ParametricStructureType.SpiralSteelMember, null, "GB 50205-2020"),
 
                 // ==================== 二、厂房框架与桁架（7 类） ====================
-                Entry("STRUCT_PORTAL_FRAME", "单跨门架", "参数化构件", "厂房框架", "SS_PORTAL", "portal",
+                Entry("STRUCT_PORTAL_FRAME", "单跨门架", "参数化构件", "厂房框架与屋盖", "SS_PORTAL", "portal",
                     "GB 51022-2015", "第4.3节 / 第7.1节 / 02SG518-1",
                     "单跨双坡轻型门式刚架，支持等截面或变截面楔形梁柱及屋面坡度参数化配置。",
                     false, true, ParametricStructureType.PortalFrame, null, "GB 50017-2017", "02SG518-1"),
 
-                Entry("STRUCT_MULTISPAN_PORTAL", "多跨门架", "参数化构件", "厂房框架", "SS_MULTIPORTAL", "multiportal",
+                Entry("STRUCT_MULTISPAN_PORTAL", "多跨门架", "参数化构件", "厂房框架与屋盖", "SS_MULTIPORTAL", "multiportal",
                     "GB 51022-2015", "第4.3.2条 / 第7.1节",
                     "多跨连续门式刚架，自动布置中柱摇摆柱或刚接柱与连续双坡刚架斜梁。",
                     false, true, ParametricStructureType.MultiSpanPortalFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_BRACED_FRAME", "人字撑架", "参数化构件", "厂房框架", "SS_BRACED", "braced",
+                Entry("STRUCT_BRACED_FRAME", "人字撑架", "参数化构件", "厂房框架与屋盖", "SS_BRACED", "braced",
                     "GB 50017-2017", "第8.3节 / 第17.2节",
                     "带中心人字形斜撑的抗侧力钢框架，提升工业厂房与管廊纵向刚度。",
                     false, true, ParametricStructureType.BracedFrame, null, "GB 50011-2010(2016年版)"),
 
-                Entry("STRUCT_DOUBLE_TIER", "双层管廊", "参数化构件", "厂房框架", "SS_DOUBLE", "double",
+                Entry("STRUCT_DOUBLE_TIER", "双层管廊", "参数化构件", "厂房框架与屋盖", "SS_DOUBLE", "double",
                     "SH/T 3055-2017", "第5~6章 / GB 50017-2017",
                     "石油化工双层管廊钢支架，支持双层横梁标高、悬臂挑出与纵向系杆参数化。",
                     false, true, ParametricStructureType.DoubleTierFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_MULTIBAY_SPACEFRAME", "装置框架", "参数化构件", "厂房框架", "SS_SPACEFRAME", "space",
+                Entry("STRUCT_MULTIBAY_SPACEFRAME", "装置框架", "参数化构件", "厂房框架与屋盖", "SS_SPACEFRAME", "space",
                     "SH/T 3070-2016", "第4~5章 / GB 50017-2017 第8章",
                     "多层多跨空间工艺装置钢框架，适用于化工反应塔、换热器与大型设备承重框架。",
                     false, true, ParametricStructureType.MultiBaySpaceFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_ROOF_TRUSS", "屋面桁架", "参数化构件", "厂房框架", "SS_TRUSS", "truss",
+                Entry("STRUCT_ROOF_TRUSS", "屋面桁架", "参数化构件", "厂房框架与屋盖", "SS_TRUSS", "truss",
                     "GB 50017-2017", "第12.4节 / 05G511",
                     "双坡三角形或梯形屋面钢桁架，自动划分节间并生成上下弦杆、腹杆与竖杆。",
                     false, true, ParametricStructureType.RoofTruss, null, "05G511"),
 
-                Entry("STRUCT_PIPEBRIDGE_TRUSS", "管廊桁桥", "参数化构件", "厂房框架", "SS_PIPEBRIDGE", "bridge",
+                Entry("STRUCT_PIPEBRIDGE_TRUSS", "管廊桁桥", "参数化构件", "厂房框架与屋盖", "SS_PIPEBRIDGE", "bridge",
                     "SH/T 3055-2017", "第6.3节 / GB 50017-2017 第12.4节",
                     "大跨度空间管廊桁架桥，支持线性两点布置，自动生成四面弦杆与空间腹杆。",
                     false, true, ParametricStructureType.PipeBridgeTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_WIND_COLUMN", "山墙抗风柱", "参数化构件", "厂房框架", "SS_WIND_COLUMN", "portal",
+                Entry("STRUCT_WIND_COLUMN", "山墙抗风柱", "参数化构件", "厂房框架与屋盖", "SS_WIND_COLUMN", "portal",
                     "GB 51022-2015", "第7.2节 / 02SG518-1",
                     "门式刚架山墙抗风柱与水平抗风墙梁框架，含柱脚底板与柱顶滑移连接节点，支持线性布置。",
                     false, true, ParametricStructureType.GableEndWindColumnFrame, null, "02SG518-1"),
 
-                Entry("STRUCT_MEZZANINE", "钢夹层框架", "参数化构件", "厂房框架", "SS_MEZZANINE", "space",
+                Entry("STRUCT_MEZZANINE", "钢夹层框架", "参数化构件", "厂房框架与屋盖", "SS_MEZZANINE", "space",
                     "GB 50017-2017", "第6~8章 / 第14章",
                     "工业厂房内部钢结构夹层楼盖框架，含多跨柱网、主次梁网格、花纹钢板面层与柱间斜撑。",
                     false, true, ParametricStructureType.MezzanineCompositeFrame, null, "GB 50017-2017"),
 
                 // ==================== 三、平台、托架与梯道栏杆（7 类） ====================
-                Entry("STRUCT_SPACE_PLATFORM", "四柱平台", "参数化构件", "平台梯道", "SS_PLATFORM", "platform",
+                Entry("STRUCT_SPACE_PLATFORM", "四柱平台", "参数化构件", "平台梯道与栏杆", "SS_PLATFORM", "platform",
                     "GB 50017-2017", "第6章 / GB 4053.3-2009 第4章",
                     "四柱独立空间检修钢平台，集成主次梁网格、花纹钢板铺面与四周安全防护栏杆。",
                     false, true, ParametricStructureType.SpacePlatform, null, "GB 4053.3-2009"),
 
-                Entry("STRUCT_CANTILEVER_BRACKET", "悬臂托架", "参数化构件", "平台梯道", "SS_BRACKET", "bracket",
+                Entry("STRUCT_CANTILEVER_BRACKET", "悬臂托架", "参数化构件", "平台梯道与栏杆", "SS_BRACKET", "bracket",
                     "GB 50017-2017", "第12.2节 / 16G519",
                     "附墙或附柱悬臂三角形钢托架，含水平悬臂梁、斜撑杆与贴壁安装背板。",
                     false, true, ParametricStructureType.CantileverBracket, null, "16G519"),
 
-                Entry("STRUCT_CANTILEVER_WALKWAY", "悬挑走道", "参数化构件", "平台梯道", "SS_WALKWAY", "walkway",
+                Entry("STRUCT_CANTILEVER_WALKWAY", "悬挑走道", "参数化构件", "平台梯道与栏杆", "SS_WALKWAY", "walkway",
                     "GB 4053.3-2009", "第4.2节 / GB 50017-2017",
                     "沿设备或管廊侧边布置的悬挑检修走道平台，支持两点线性绘制并自动配护栏。",
                     false, true, ParametricStructureType.CantileverWalkway, null, "GB 50017-2017"),
 
-                Entry("STRUCT_STRAIGHT_STAIR", "直跑斜梯", "参数化构件", "平台梯道", "SS_STAIR_STRAIGHT", "stair",
+                Entry("STRUCT_STRAIGHT_STAIR", "直跑斜梯", "参数化构件", "平台梯道与栏杆", "SS_STAIR_STRAIGHT", "stair",
                     "GB 4053.2-2009", "第4~5章 / 15J401",
                     "工业固定式直跑钢斜梯（倾角 30°~45°），自动计算踏步步数并生成双侧扶手。",
                     false, true, ParametricStructureType.StraightStair, null, "15J401"),
 
-                Entry("STRUCT_SPIRAL_STAIR", "螺旋盘梯", "参数化构件", "平台梯道", "SS_STAIR", "spiral",
+                Entry("STRUCT_SPIRAL_STAIR", "螺旋盘梯", "参数化构件", "平台梯道与栏杆", "SS_STAIR", "spiral",
                     "SH/T 3070-2016", "第6.4节 / GB 4053.2-2009",
                     "立式储罐外壁连续螺旋盘梯，按罐体半径与倾角自动布置悬挑踏步支架及外侧栏杆。",
                     false, true, ParametricStructureType.SpiralStair, null, "GB 4053.2-2009", "GB 50341-2014"),
 
-                Entry("STRUCT_SAFETY_LADDER", "护笼直梯", "参数化构件", "平台梯道", "SS_LADDER", "ladder",
+                Entry("STRUCT_SAFETY_LADDER", "护笼直梯", "参数化构件", "平台梯道与栏杆", "SS_LADDER", "ladder",
                     "GB 4053.1-2009", "第4~5章 / 15J401",
                     "固定式钢直梯，攀登高度超 3m 自动配置安全护笼水平箍与纵向立杆。",
                     false, true, ParametricStructureType.SafetyCagedLadder, null, "15J401"),
 
-                Entry("STRUCT_HANDRAIL", "安全栏杆", "参数化构件", "平台梯道", "SS_HANDRAIL", "rail",
+                Entry("STRUCT_HANDRAIL", "安全栏杆", "参数化构件", "平台梯道与栏杆", "SS_HANDRAIL", "rail",
                     "GB 4053.3-2009", "第5章 / 15J401",
                     "平台与通道连续安全防护栏杆，含立柱、顶扶手、中横杆与 100mm 高踢脚板。",
                     false, true, ParametricStructureType.HandrailGuardrail, null, "15J401"),
 
-                Entry("STRUCT_CROSSOVER_BRIDGE", "跨线过桥梯", "参数化构件", "平台梯道", "SS_CROSSOVER_BRIDGE", "stair",
+                Entry("STRUCT_CROSSOVER_BRIDGE", "跨线过桥梯", "参数化构件", "平台梯道与栏杆", "SS_CROSSOVER_BRIDGE", "stair",
                     "GB 4053.2-2009", "第4~5章 / GB 4053.3-2009",
                     "跨越管道与输送线的双侧斜梯+顶部水平过桥平台组合，含花纹踏步、平台板与连续双侧护栏。",
                     false, true, ParametricStructureType.CrossoverStairBridge, null, "GB 4053.3-2009"),
 
-                Entry("STRUCT_CANTILEVER_PLAT", "高空悬挑平台", "参数化构件", "平台梯道", "SS_CANTILEVER_PLAT", "walkway",
+                Entry("STRUCT_CANTILEVER_PLAT", "高空悬挑平台", "参数化构件", "平台梯道与栏杆", "SS_CANTILEVER_PLAT", "walkway",
                     "GB 4053.3-2009", "第4~5章 / GB 50017-2017",
                     "附着于设备/框架侧面的双斜撑悬挑检修平台，含斜撑托架、花纹钢板面层与 1100mm 护栏。",
                     false, true, ParametricStructureType.CantileverInspectionPlatform, null, "GB 50017-2017"),
@@ -1355,373 +1385,373 @@ namespace SteelStructureSuite.Domain.Standards
                     true, true, ParametricStructureType.PipeSwayBraceSnubber, null, "SH/T 3073-2016", "GB 50017-2017"),
 
                 // ==================== 五、化工设备组件（4 类） ====================
-                Entry("STRUCT_TOWER_PLAT", "塔器平台", "参数化构件", "化工设备", "SS_TOWER_PLAT", "tower",
+                Entry("STRUCT_TOWER_PLAT", "塔器平台", "参数化构件", "化工与储运设备", "SS_TOWER_PLAT", "tower",
                     "HG/T 21574-2018", "第5~6章 / SH/T 3070-2016",
                     "立式化工塔器外壁环形/扇形检修平台，自动布置径向悬臂牛腿、环梁、铺板与护栏。",
                     false, true, ParametricStructureType.TowerCircularPlatform, null, "SH/T 3070-2016", "GB 4053.3-2009"),
 
-                Entry("STRUCT_VESSEL_SKIRT", "塔器裙座", "参数化构件", "化工设备", "SS_SKIRT", "skirt",
+                Entry("STRUCT_VESSEL_SKIRT", "塔器裙座", "参数化构件", "化工与储运设备", "SS_SKIRT", "skirt",
                     "NB/T 47041-2014", "第6章 / 表6-1",
                     "立式塔器与压力容器圆筒形/圆锥形钢裙座，含基础环板、盖板、加劲筋与地脚螺栓座。",
                     false, true, ParametricStructureType.VerticalVesselSkirt, null, "GB/T 150.3-2024"),
 
-                Entry("STRUCT_VESSEL_SADDLE", "容器鞍座", "参数化构件", "化工设备", "SS_SADDLE", "saddle",
+                Entry("STRUCT_VESSEL_SADDLE", "容器鞍座", "参数化构件", "化工与储运设备", "SS_SADDLE", "saddle",
                     "NB/T 47042-2014", "第5~6章 / A/B 型轻重型鞍座",
                     "卧式压力容器双鞍式钢支座，含包角垫板、腹板、筋板与固定/滑动底板螺栓孔。",
                     false, true, ParametricStructureType.VesselSupport, null, "GB/T 150.3-2024"),
 
-                Entry("STRUCT_TANK_RAIL", "罐顶栏杆", "参数化构件", "化工设备", "SS_TANK_RAIL", "tank",
+                Entry("STRUCT_TANK_RAIL", "罐顶栏杆", "参数化构件", "化工与储运设备", "SS_TANK_RAIL", "tank",
                     "SH/T 3070-2016", "第6.5节 / GB 4053.3-2009",
                     "立式拱顶/内浮顶储罐顶部环形安全防护栏杆，按罐顶包边角钢半径自动均布立柱。",
                     false, true, ParametricStructureType.TankRoofHandrail, null, "GB 4053.3-2009", "GB 50341-2014"),
 
-                Entry("STRUCT_EXCHANGER_RACK", "换热器抽芯架", "参数化构件", "化工设备", "SS_EXCHANGER_RACK", "space",
+                Entry("STRUCT_EXCHANGER_RACK", "换热器抽芯架", "参数化构件", "化工与储运设备", "SS_EXCHANGER_RACK", "space",
                     "SH/T 3070-2016", "第5章 / HG/T 20670",
                     "炼化管壳式换热器重叠布置钢框架，含多层鞍座承重梁、抽芯检修单轨吊梁与操作平台。",
                     false, true, ParametricStructureType.HeatExchangerRackFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_FLARE_TOWER", "火炬支撑塔架", "参数化构件", "化工设备", "SS_FLARE_TOWER", "tower",
+                Entry("STRUCT_FLARE_TOWER", "火炬支撑塔架", "参数化构件", "化工与储运设备", "SS_FLARE_TOWER", "tower",
                     "SH/T 3070-2016", "第7章 / GB 50135-2019",
                     "化工火炬四肢/三肢角钢格构支撑塔架，含分层水平横隔、交叉腹杆与顶部防风平台。",
                     false, true, ParametricStructureType.FlareStackGuyedTower, null, "GB 50135-2019"),
 
                 // ==================== 六、电力与冶金组件（4 类） ====================
-                Entry("STRUCT_GANTRY", "变电构架", "参数化构件", "电力冶金", "SS_GANTRY", "gantry",
+                Entry("STRUCT_GANTRY", "变电构架", "参数化构件", "电力冶金与新能源", "SS_GANTRY", "gantry",
                     "DL/T 5218-2012", "第6章 / DL/T 5457-2012",
                     "变电站 A 字型人字柱与格构式钢横梁龙门构架，适用于 110kV~500kV 配电装置。",
                     false, true, ParametricStructureType.SubstationGantryFrame, null, "DL/T 5457-2012"),
 
-                Entry("STRUCT_XBRACE", "柱间支撑", "参数化构件", "电力冶金", "SS_XBRACE", "xbrace",
+                Entry("STRUCT_XBRACE", "柱间支撑", "参数化构件", "电力冶金与新能源", "SS_XBRACE", "xbrace",
                     "19G518", "第1~3册 / GB 50017-2017 第7.4节",
                     "工业与冶金厂房柱间交叉支撑系统，支持线性两点布置并自动配中节点板与系杆。",
                     false, true, ParametricStructureType.CrossBracingFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_CRANE_BEAM", "重型吊车梁", "参数化构件", "电力冶金", "SS_CRANE_BEAM", "crane",
+                Entry("STRUCT_CRANE_BEAM", "重型吊车梁", "参数化构件", "电力冶金与新能源", "SS_CRANE_BEAM", "crane",
                     "16G519", "吊车梁详图 / GB 50017-2017 第6.5节",
                     "工业厂房实腹式重型吊车梁与制动桁架/制动板系统，支持按柱距线性布置。",
                     false, true, ParametricStructureType.CraneRunwayGirder, null, "GB 50017-2017", "05G514-1"),
 
-                Entry("STRUCT_CABLE_RACK", "电缆支架", "参数化构件", "电力冶金", "SS_CABLE_RACK", "cable",
+                Entry("STRUCT_CABLE_RACK", "电缆支架", "参数化构件", "电力冶金与新能源", "SS_CABLE_RACK", "cable",
                     "DL/T 5221-2016", "第5.4节 / GB 50217-2018",
                     "电力电缆沟与电缆隧道多层悬臂型钢支架，支持按间距线性连续布置。",
                     false, true, ParametricStructureType.CableTrenchSupport, null, "GB 50217-2018"),
-                Entry("STRUCT_LIGHTNING_MAST", "独立避雷针", "参数化构件", "电力冶金", "SS_LIGHTNING_MAST", "lightning_mast",
+                Entry("STRUCT_LIGHTNING_MAST", "独立避雷针", "参数化构件", "电力冶金与新能源", "SS_LIGHTNING_MAST", "lightning_mast",
                     "DL/T 5218-2012", "第7.2节 / DL/T 5457-2012",
                     "变电站独立四柱角钢格构塔+顶部钢管避雷针组合构架，含柱脚法兰与避雷针尖。",
                     false, true, ParametricStructureType.SubstationLightningMast, null, "DL/T 5457-2012"),
-                Entry("STRUCT_EQUIP_SUPPORT", "一次设备支架", "参数化构件", "电力冶金", "SS_EQUIP_SUPPORT", "equip_support",
+                Entry("STRUCT_EQUIP_SUPPORT", "一次设备支架", "参数化构件", "电力冶金与新能源", "SS_EQUIP_SUPPORT", "equip_support",
                     "DL/T 5218-2012", "第7.3节 / DL/T 5457-2012",
                     "变电站GIS/CT/PT/断路器及避雷器双柱格构/工字钢设备支架，含顶部设备安装法兰板与地脚板。",
                     false, true, ParametricStructureType.SubstationEquipmentSupport, null, "DL/T 5457-2012"),
-                Entry("STRUCT_BUSBAR_SUPPORT", "管母线支撑架", "参数化构件", "电力冶金", "SS_BUSBAR_SUPPORT", "busbar_support",
+                Entry("STRUCT_BUSBAR_SUPPORT", "管母线支撑架", "参数化构件", "电力冶金与新能源", "SS_BUSBAR_SUPPORT", "busbar_support",
                     "DL/T 5218-2012", "第7.4节 / DL/T 5222-2005",
                     "变电站110kV~500kV管母线门型/A型支撑构架与支柱绝缘子底座托架，支持线性沿线布置。",
                     false, true, ParametricStructureType.SubstationBusbarBridge, null, "DL/T 5222-2005"),
-                Entry("STRUCT_FIREWALL_FRAME", "主变防火墙骨架", "参数化构件", "电力冶金", "SS_FIREWALL_FRAME", "firewall_frame",
+                Entry("STRUCT_FIREWALL_FRAME", "主变防火墙骨架", "参数化构件", "电力冶金与新能源", "SS_FIREWALL_FRAME", "firewall_frame",
                     "DL/T 5218-2012", "第10.2节 / GB 50229-2019",
                     "主变压器间防爆防火墙H型钢立柱、抗风横梁与斜撑钢骨架，支持按跨距线性连续绘制。",
                     false, true, ParametricStructureType.SubstationTransformerFirewallFrame, null, "GB 50229-2019"),
-                Entry("STRUCT_GIS_PLATFORM", "GIS检修钢平台", "参数化构件", "电力冶金", "SS_GIS_PLATFORM", "gis_platform",
+                Entry("STRUCT_GIS_PLATFORM", "GIS检修钢平台", "参数化构件", "电力冶金与新能源", "SS_GIS_PLATFORM", "gis_platform",
                     "DL/T 5218-2012", "第6.3节 / DL/T 5457-2012",
                     "GIS 组合电器室多层检修操作钢平台，含H型钢立柱、花纹钢板面层、四周安全护栏与直爬梯。",
                     false, true, ParametricStructureType.SubstationGISPlatform, null, "DL/T 5457-2012"),
-                Entry("STRUCT_XFMR_GANTRY", "主变门型构架", "参数化构件", "电力冶金", "SS_XFMR_GANTRY", "xfmr_gantry",
+                Entry("STRUCT_XFMR_GANTRY", "主变门型构架", "参数化构件", "电力冶金与新能源", "SS_XFMR_GANTRY", "xfmr_gantry",
                     "DL/T 5218-2012", "第7.1节 / DL/T 5457-2012",
                     "主变压器侧四肢角钢格构门型出线构架，含空间格构横梁、地线柱与三相挂线横担。",
                     false, true, ParametricStructureType.SubstationTransformerGantry, null, "DL/T 5457-2012"),
-                Entry("STRUCT_CAPACITOR_RACK", "电容器钢构架", "参数化构件", "电力冶金", "SS_CAPACITOR_RACK", "capacitor_rack",
+                Entry("STRUCT_CAPACITOR_RACK", "电容器钢构架", "参数化构件", "电力冶金与新能源", "SS_CAPACITOR_RACK", "capacitor_rack",
                     "DL/T 5218-2012", "第7.5节 / GB 50227-2017",
                     "高压并联电容器组多层绝缘台架钢构架，含多层支撑梁、柱间斜撑与柱脚法兰底板。",
                     false, true, ParametricStructureType.SubstationCapacitorRack, null, "GB 50227-2017"),
-                Entry("STRUCT_CABLE_BRIDGE", "架空电缆桥架柱", "参数化构件", "电力冶金", "SS_CABLE_BRIDGE", "cable_bridge",
+                Entry("STRUCT_CABLE_BRIDGE", "架空电缆桥架柱", "参数化构件", "电力冶金与新能源", "SS_CABLE_BRIDGE", "cable_bridge",
                     "DL/T 5221-2016", "第5.6节 / DL/T 5218-2012",
                     "变电站户外/室内架空电缆桥架门型/T型钢支架与多层托臂横担，支持按走向线性连续绘制。",
                     false, true, ParametricStructureType.SubstationCableBridge, null, "DL/T 5218-2012"),
 
                 // ==================== 七、特种与工业扩展构件（8 类，含完整计算与详图引擎） ====================
-                Entry("STRUCT_SPACE_GRID", "空间网架", "参数化构件", "特种构件", "SS_SPACEGRID", "space",
+                Entry("STRUCT_SPACE_GRID", "空间网架", "参数化构件", "空间结构与特种构件", "SS_SPACEGRID", "space",
                     "JGJ 7-2010", "第3~5章 / 第6.2节",
                     "正放四角锥螺栓球/焊接球空间网架单元，校核上下弦与腹杆内力、挠度及球节点承载。",
                     true, true, ParametricStructureType.SpaceGridTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_BOX_GIRDER", "箱形主梁", "参数化构件", "特种构件", "SS_BOXGIRDER", "member",
+                Entry("STRUCT_BOX_GIRDER", "箱形主梁", "参数化构件", "空间结构与特种构件", "SS_BOXGIRDER", "member",
                     "GB 50017-2017", "第6.1~6.3节 / 表6.3.2",
                     "大跨度焊接箱形截面钢主梁，执行抗弯抗剪、宽厚比局部稳定、横隔板间距与挠度验算。",
                     true, true, ParametricStructureType.BoxGirderBeam, null, "GB 50661-2011"),
 
-                Entry("STRUCT_LATTICE_COL", "格构式柱", "参数化构件", "特种构件", "SS_LATTICECOL", "column",
+                Entry("STRUCT_LATTICE_COL", "格构式柱", "参数化构件", "空间结构与特种构件", "SS_LATTICECOL", "column",
                     "GB 50017-2017", "第7.2节 / 式(7.2.2-1)~(7.2.2-4)",
                     "双肢格构式缀条/缀板压弯柱，计算虚轴换算长细比、单肢稳定及缀材剪力校核。",
                     true, true, ParametricStructureType.LatticeLacedColumn, null, "GB 50205-2020"),
 
-                Entry("STRUCT_PURLIN_GIRT", "檩条拉条", "参数化构件", "特种构件", "SS_PURLIN", "truss",
+                Entry("STRUCT_PURLIN_GIRT", "檩条拉条", "参数化构件", "空间结构与特种构件", "SS_PURLIN", "truss",
                     "GB 50018-2002", "第4~5章 / GB 51022-2015 第9章",
                     "冷弯薄壁卷边 C/Z 型钢屋面檩条与墙梁拉条系统，校核双向受弯、风吸力稳定与挠度。",
                     true, true, ParametricStructureType.PurlinGirtSystem, null, "GB 51022-2015"),
 
-                Entry("STRUCT_MONORAIL", "单轨吊梁", "参数化构件", "特种构件", "SS_MONORAIL", "crane",
+                Entry("STRUCT_MONORAIL", "单轨吊梁", "参数化构件", "空间结构与特种构件", "SS_MONORAIL", "crane",
                     "GB 50017-2017", "第6.1~6.2节 / 第16章",
                     "电动葫芦悬挂工字钢单轨吊梁，验算主弯矩、下翼缘局部弯曲应力、整体稳定与挠度。",
                     true, true, ParametricStructureType.MonorailHoistBeam, null, "GB 50009-2012"),
 
-                Entry("STRUCT_CHIMNEY", "工业烟囱", "参数化构件", "特种构件", "SS_CHIMNEY", "skirt",
+                Entry("STRUCT_CHIMNEY", "工业烟囱", "参数化构件", "空间结构与特种构件", "SS_CHIMNEY", "skirt",
                     "GB 50051-2021", "第10章 / 表10.3.2",
                     "自立式工业钢烟囱/火炬塔筒，校核风荷载顺横风向涡激共振、筒壁局部屈曲与锚栓。",
                     true, true, ParametricStructureType.SteelChimneyStack, null, "GB 50009-2012", "GB 50017-2017"),
 
-                Entry("STRUCT_SKID_BASE", "撬装底座", "参数化构件", "特种构件", "SS_SKID", "platform",
+                Entry("STRUCT_SKID_BASE", "撬装底座", "参数化构件", "空间结构与特种构件", "SS_SKID", "platform",
                     "SH/T 3070-2016", "第5章 / GB 50017-2017 第6章",
                     "工业撬装工艺设备钢结构底座与吊装撬块，校核四点吊装动载系数、纵横梁弯剪与吊耳。",
                     true, true, ParametricStructureType.EquipmentSkidBase, null, "GB 50017-2017", "HG/T 21574-2018"),
 
-                Entry("STRUCT_SILO_HOPPER", "钢制筒仓", "参数化构件", "特种构件", "SS_SILO", "tower",
+                Entry("STRUCT_SILO_HOPPER", "钢制筒仓", "参数化构件", "空间结构与特种构件", "SS_SILO", "tower",
                     "GB 50077-2017", "第4~5章 / 第8章",
                     "圆形钢筒仓与锥形卸料漏斗，按 Janssen 公式计算贮料侧压、仓壁环向拉应力与支腿。",
                     true, true, ParametricStructureType.SteelSiloHopper, null, "GB 50017-2017"),
 
-                Entry("STRUCT_CONVEYOR_TRUSS", "皮带机通廊桁架", "参数化构件", "特种构件", "SS_CONVEYOR_TRUSS", "bridge",
+                Entry("STRUCT_CONVEYOR_TRUSS", "皮带机通廊桁架", "参数化构件", "空间结构与特种构件", "SS_CONVEYOR_TRUSS", "bridge",
                     "GB 50017-2017", "第12.4节 / GB 50431-2020",
                     "带式输送机封闭/半封闭通廊空间钢桁架，含上下弦杆、斜腹杆、检修走道板与支腿，支持线性绘制。",
                     false, true, ParametricStructureType.ConveyorGalleryTruss, null, "GB 50431-2020"),
 
-                Entry("STRUCT_BARREL_VAULT", "柱面网壳屋盖", "参数化构件", "特种构件", "SS_BARREL_VAULT", "truss",
+                Entry("STRUCT_BARREL_VAULT", "柱面网壳屋盖", "参数化构件", "空间结构与特种构件", "SS_BARREL_VAULT", "truss",
                     "JGJ 7-2010", "第4~5章 / GB 50017-2017",
                     "大跨度煤棚/料仓柱面双层拱形网壳钢屋盖单元，自动划分环向弧段与纵向网格腹杆。",
                     false, true, ParametricStructureType.SpaceBarrelVaultTruss, null, "GB 50017-2017"),
 
                 // ==================== 八、区域组合构件（8 类） ====================
-                Entry("STRUCT_ZONE_PLATFORM", "钢平台成套", "参数化构件", "区域组合", "SS_ZONE_PLATFORM", "zoneplat",
+                Entry("STRUCT_ZONE_PLATFORM", "钢平台成套", "参数化构件", "区域组合体", "SS_ZONE_PLATFORM", "zoneplat",
                     "GB 50017-2017", "第6~8章 / GB 4053.2~3-2009",
                     "一键生成钢平台柱网、主次梁、花纹铺板、四周防护栏杆与配套直跑钢斜梯。",
                     false, true, ParametricStructureType.PlatformAssembly, null, "GB 4053.2-2009", "GB 4053.3-2009"),
 
-                Entry("STRUCT_ZONE_COLROW", "厂房柱列成套", "参数化构件", "区域组合", "SS_ZONE_COLROW", "zonecol",
+                Entry("STRUCT_ZONE_COLROW", "厂房柱列成套", "参数化构件", "区域组合体", "SS_ZONE_COLROW", "zonecol",
                     "GB 50017-2017", "第7~8章 / 19G518 / 16G519",
                     "按柱距一键阵列生成厂房排架柱列、柱间交叉支撑、吊车梁与屋面纵向系杆。",
                     false, true, ParametricStructureType.ColumnRowAssembly, null, "19G518", "16G519"),
 
-                Entry("STRUCT_ZONE_PIPERACK", "管廊成套", "参数化构件", "区域组合", "SS_ZONE_PIPERACK", "zonerack",
+                Entry("STRUCT_ZONE_PIPERACK", "管廊成套", "参数化构件", "区域组合体", "SS_ZONE_PIPERACK", "zonerack",
                     "SH/T 3055-2017", "第4~6章 / GB 50017-2017",
                     "按跨数与层数批量生成多跨多层化工管廊区段，含纵向梁、柱间撑与悬臂挑梁。",
                     false, true, ParametricStructureType.PipeRackAssembly, null, "GB 50017-2017"),
 
-                Entry("STRUCT_ZONE_STAIR", "楼梯成套", "参数化构件", "区域组合", "SS_ZONE_STAIR", "zonestair",
+                Entry("STRUCT_ZONE_STAIR", "楼梯成套", "参数化构件", "区域组合体", "SS_ZONE_STAIR", "zonestair",
                     "GB 4053.2-2009", "第4~5章 / 15J401",
                     "多层折跑钢楼梯成套生成，集成梯柱、梯梁、踏步板、休息平台与连续扶手栏杆。",
                     false, true, ParametricStructureType.StairAssembly, null, "GB 4053.3-2009", "15J401"),
 
-                Entry("STRUCT_ZONE_EQFRAME", "设备框架成套", "参数化构件", "区域组合", "SS_ZONE_EQFRAME", "zoneeq",
+                Entry("STRUCT_ZONE_EQFRAME", "设备框架成套", "参数化构件", "区域组合体", "SS_ZONE_EQFRAME", "zoneeq",
                     "SH/T 3070-2016", "第4~6章 / GB 50017-2017",
                     "多层多跨化工设备承重框架成套生成，含柱网、各层主次梁、平台铺板与安全护栏。",
                     false, true, ParametricStructureType.EquipmentFrameAssembly, null, "GB 50017-2017", "GB 4053.3-2009"),
 
-                Entry("STRUCT_ZONE_HALL", "轻钢厂房成套", "参数化构件", "区域组合", "SS_ZONE_HALL", "zonehall",
+                Entry("STRUCT_ZONE_HALL", "轻钢厂房成套", "参数化构件", "区域组合体", "SS_ZONE_HALL", "zonehall",
                     "GB 51022-2015", "第4~9章 / 02SG518-1",
                     "轻型门式刚架厂房整体成套生成，含多榀门架、屋面檩条、系杆与柱间支撑。",
                     false, true, ParametricStructureType.PortalHallAssembly, null, "02SG518-1", "GB 50017-2017"),
 
-                Entry("STRUCT_ZONE_WALKWAY", "连廊通廊成套", "参数化构件", "区域组合", "SS_ZONE_WALKWAY", "zonewalk",
+                Entry("STRUCT_ZONE_WALKWAY", "连廊通廊成套", "参数化构件", "区域组合体", "SS_ZONE_WALKWAY", "zonewalk",
                     "GB 50017-2017", "第6~8章 / GB 4053.3-2009",
                     "跨区高架连廊与检修通廊成套生成，含支墩柱、纵横梁、花纹板铺面与双侧栏杆。",
                     false, true, ParametricStructureType.WalkwayBridgeAssembly, null, "GB 4053.3-2009"),
 
-                Entry("STRUCT_ZONE_CANOPY", "钢雨棚成套", "参数化构件", "区域组合", "SS_ZONE_CANOPY", "zonecanopy",
+                Entry("STRUCT_ZONE_CANOPY", "钢雨棚成套", "参数化构件", "区域组合体", "SS_ZONE_CANOPY", "zonecanopy",
                     "GB 50017-2017", "第6章 / GB 51022-2015 第9章",
                     "工业厂房入口与装卸区钢雨棚成套生成，含立柱、悬挑斜梁、拉杆斜撑与纵向檩条。",
                     false, true, ParametricStructureType.CanopyAssembly, null, "GB 51022-2015"),
 
-                Entry("STRUCT_ZONE_SWITCHYARD", "变电配电区成套", "参数化构件", "区域组合", "SS_ZONE_SWITCHYARD", "gantry",
+                Entry("STRUCT_ZONE_SWITCHYARD", "变电配电区成套", "参数化构件", "区域组合体", "SS_ZONE_SWITCHYARD", "gantry",
                     "DL/T 5218-2012", "第7章 / DL/T 5457-2012",
                     "一键成片布置变电站配电区成套构架：含A字龙门出线构架、管母线支撑架与一次设备支架组合。",
                     false, true, ParametricStructureType.SubstationSwitchyardAssembly, null, "DL/T 5457-2012"),
 
-                Entry("STRUCT_ZONE_CORRIDOR", "管廊走道梯道成套", "参数化构件", "区域组合", "SS_ZONE_CORRIDOR", "zonerack",
+                Entry("STRUCT_ZONE_CORRIDOR", "管廊走道梯道成套", "参数化构件", "区域组合体", "SS_ZONE_CORRIDOR", "zonerack",
                     "SH/T 3055-2017", "第4~6章 / GB 4053.2~3-2009",
                     "一键生成装置双层多跨工艺管廊 + 侧挂悬挑检修走道 + 上下直跑斜梯成套工业走廊组合。",
                     false, true, ParametricStructureType.IndustrialCorridorAssembly, null, "GB 4053.3-2009"),
 
                 // ==================== 八-B、Round 3 扩展参数化构件（37 类，IDs 79..115） ====================
-                Entry("STRUCT_SINGLE_SLOPE_PORTAL", "单坡门式刚架", "参数化构件", "厂房框架", "SS_SINGLE_SLOPE_PORTAL", "portal",
+                Entry("STRUCT_SINGLE_SLOPE_PORTAL", "单坡门式刚架", "参数化构件", "厂房框架与屋盖", "SS_SINGLE_SLOPE_PORTAL", "portal",
                     "GB 51022-2015", "第3~7章 / 02SG518-1",
                     "单坡变截面或等截面门式刚架厂房主框架，自动按坡度计算柱顶标高与斜梁长度。",
                     true, true, ParametricStructureType.SingleSlopePortalFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_HIGHLOW_PORTAL", "高低跨门式刚架", "参数化构件", "厂房框架", "SS_HIGHLOW_PORTAL", "portal",
+                Entry("STRUCT_HIGHLOW_PORTAL", "高低跨门式刚架", "参数化构件", "厂房框架与屋盖", "SS_HIGHLOW_PORTAL", "portal",
                     "GB 51022-2015", "第4.3节 / 第7章",
                     "高低跨连接双跨门式刚架厂房，含高跨柱、低跨柱及高低跨交界抗剪连接梁。",
                     true, true, ParametricStructureType.HighLowSpanPortalFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_CRANE_PORTAL", "带吊车门式刚架", "参数化构件", "厂房框架", "SS_CRANE_PORTAL", "portal",
+                Entry("STRUCT_CRANE_PORTAL", "带吊车门式刚架", "参数化构件", "厂房框架与屋盖", "SS_CRANE_PORTAL", "portal",
                     "GB 51022-2015", "第7.1~7.3节 / GB 50017-2017 第8章",
                     "带牛腿与吊车梁支承体系的门式刚架厂房框架，校核柱肢压弯稳定与牛腿承载。",
                     true, true, ParametricStructureType.CranePortalFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_SKYLIGHT_PORTAL", "带天窗门式刚架", "参数化构件", "厂房框架", "SS_SKYLIGHT_PORTAL", "portal",
+                Entry("STRUCT_SKYLIGHT_PORTAL", "带天窗门式刚架", "参数化构件", "厂房框架与屋盖", "SS_SKYLIGHT_PORTAL", "portal",
                     "GB 51022-2015", "第4.5节 / 05G513",
                     "屋脊带纵向采光通风天窗架的门式刚架，包含天窗立柱、斜梁与挡风支撑体系。",
                     true, true, ParametricStructureType.SkylightPortalFrame, null, "05G513"),
 
-                Entry("STRUCT_GABLE_COLUMN", "山墙柱", "参数化构件", "厂房框架", "SS_GABLE_COLUMN", "column",
+                Entry("STRUCT_GABLE_COLUMN", "山墙柱", "参数化构件", "厂房框架与屋盖", "SS_GABLE_COLUMN", "column",
                     "GB 51022-2015", "第7.2节 / 02SG518-1",
                     "工业厂房端山墙抗风立柱，含柱脚底板、顶连弹簧板与平面外稳定验算。",
                     true, true, ParametricStructureType.GableEndColumn, null, "GB 50017-2017"),
 
-                Entry("STRUCT_WALL_GIRT", "墙梁", "参数化构件", "厂房框架", "SS_WALL_GIRT", "member",
+                Entry("STRUCT_WALL_GIRT", "墙梁", "参数化构件", "厂房框架与屋盖", "SS_WALL_GIRT", "member",
                     "GB 51022-2015", "第9.2节 / GB 50018-2002",
                     "冷弯薄壁 C/Z 型钢墙面墙梁系统，支持拉条支承点设置与风荷载双轴受弯校核。",
                     true, true, ParametricStructureType.WallGirtBeam, null, "GB 50018-2002"),
 
-                Entry("STRUCT_ROOF_BRACING", "屋面水平支撑", "参数化构件", "厂房框架", "SS_ROOF_BRACING", "xbrace",
+                Entry("STRUCT_ROOF_BRACING", "屋面水平支撑", "参数化构件", "厂房框架与屋盖", "SS_ROOF_BRACING", "xbrace",
                     "GB 51022-2015", "第8.2节 / 19G518",
                     "屋面横向水平交叉圆钢/角钢张紧支撑体系，校核拉杆长细比与节点板传递剪力。",
                     true, true, ParametricStructureType.RoofHorizontalBracing, null, "19G518"),
 
-                Entry("STRUCT_TIE_STRUT", "纵向系杆", "参数化构件", "厂房框架", "SS_TIE_STRUT", "member",
+                Entry("STRUCT_TIE_STRUT", "纵向系杆", "参数化构件", "厂房框架与屋盖", "SS_TIE_STRUT", "member",
                     "GB 51022-2015", "第8.2.4条 / GB 50017-2017",
                     "厂房柱顶与屋脊纵向刚性圆管/方管系杆，传递山墙风荷载并约束主刚架平面外失稳。",
                     true, true, ParametricStructureType.LongitudinalTieStrut, null, "GB 50017-2017"),
 
-                Entry("STRUCT_KNEE_BRACE", "隅撑", "参数化构件", "厂房框架", "SS_KNEE_BRACE", "xbrace",
+                Entry("STRUCT_KNEE_BRACE", "隅撑", "参数化构件", "厂房框架与屋盖", "SS_KNEE_BRACE", "xbrace",
                     "GB 51022-2015", "第8.2.6条 / 02SG518-1",
                     "连接檩条/墙梁与主刚架梁柱下翼缘的角钢隅撑，为受压翼缘提供侧向支承点。",
                     true, true, ParametricStructureType.KneeBraceStrut, null, "02SG518-1"),
 
-                Entry("STRUCT_SAG_ROD", "檩条拉条", "参数化构件", "厂房框架", "SS_SAG_ROD", "member",
+                Entry("STRUCT_SAG_ROD", "檩条拉条", "参数化构件", "厂房框架与屋盖", "SS_SAG_ROD", "member",
                     "GB 51022-2015", "第9.1.7条 / 02SG518-1",
                     "屋面檩条与墙梁间直拉条、斜拉条及撑杆系统，减小冷弯型钢弱轴计算跨度。",
                     true, true, ParametricStructureType.SagRodBracing, null, "GB 50018-2002"),
 
-                Entry("STRUCT_STEEL_GUTTER", "钢天沟", "参数化构件", "厂房框架", "SS_STEEL_GUTTER", "plate",
+                Entry("STRUCT_STEEL_GUTTER", "钢天沟", "参数化构件", "厂房框架与屋盖", "SS_STEEL_GUTTER", "plate",
                     "GB 51022-2015", "第4.5节 / 09J202-1",
                     "折边焊接内/外钢天沟及托架组件，校核排水满水荷载与壁板局部抗弯刚度。",
                     true, true, ParametricStructureType.RoofSteelGutter, null, "GB 50017-2017"),
 
-                Entry("STRUCT_EBF_FRAME", "偏心支撑钢框架", "参数化构件", "厂房框架", "SS_EBF_FRAME", "braced",
+                Entry("STRUCT_EBF_FRAME", "偏心支撑钢框架", "参数化构件", "厂房框架与屋盖", "SS_EBF_FRAME", "braced",
                     "GB 50011-2010(2016年版)", "第8.2节 / GB 50017-2017 第17章",
                     "带耗能连梁段（Link）的偏心支撑抗震钢框架，校核耗能梁段剪切屈服与支撑承载。",
                     true, true, ParametricStructureType.EccentricBracedFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_BRB_FRAME", "屈曲约束支撑框架", "参数化构件", "厂房框架", "SS_BRB_FRAME", "braced",
+                Entry("STRUCT_BRB_FRAME", "屈曲约束支撑框架", "参数化构件", "厂房框架与屋盖", "SS_BRB_FRAME", "braced",
                     "JGJ 99-2015", "第6.4节 / GB 50011-2010(2016年版)",
                     "配置防屈曲耗能支撑（BRB）的多层抗震钢框架，兼顾正常使用刚度与大震滞回耗能。",
                     true, true, ParametricStructureType.BucklingRestrainedBraceFrame, null, "GB 50011-2010(2016年版)"),
 
-                Entry("STRUCT_COMPOSITE_BEAM", "组合楼板钢梁", "参数化构件", "厂房框架", "SS_COMPOSITE_BEAM", "member",
+                Entry("STRUCT_COMPOSITE_BEAM", "组合楼板钢梁", "参数化构件", "厂房框架与屋盖", "SS_COMPOSITE_BEAM", "member",
                     "GB 50017-2017", "第14章 / JGJ 138-2016",
                     "带抗剪栓钉与压型钢板组合翼缘的钢-混组合楼面梁，校核完全/部分抗剪连接承载力。",
                     true, true, ParametricStructureType.CompositeFloorBeam, null, "JGJ 138-2016"),
 
-                Entry("STRUCT_OUTRIGGER_TRUSS", "伸臂桁架", "参数化构件", "厂房框架", "SS_OUTRIGGER_TRUSS", "truss",
+                Entry("STRUCT_OUTRIGGER_TRUSS", "伸臂桁架", "参数化构件", "厂房框架与屋盖", "SS_OUTRIGGER_TRUSS", "truss",
                     "JGJ 99-2015", "第6.5节 / GB 50017-2017",
                     "超高层加强层核心筒至外框柱伸臂桁架，提升整体抗倾覆刚度并控制顶点位移。",
                     true, true, ParametricStructureType.OutriggerTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_BELT_TRUSS", "腰桁架", "参数化构件", "厂房框架", "SS_BELT_TRUSS", "truss",
+                Entry("STRUCT_BELT_TRUSS", "腰桁架", "参数化构件", "厂房框架与屋盖", "SS_BELT_TRUSS", "truss",
                     "JGJ 99-2015", "第6.5节 / GB 50017-2017",
                     "高层建筑外围周圈加强层腰桁架，协调外框柱轴力均匀分布并增强抗扭刚度。",
                     true, true, ParametricStructureType.BeltTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_TRANSFER_TRUSS", "转换桁架", "参数化构件", "厂房框架", "SS_TRANSFER_TRUSS", "truss",
+                Entry("STRUCT_TRANSFER_TRUSS", "转换桁架", "参数化构件", "厂房框架与屋盖", "SS_TRANSFER_TRUSS", "truss",
                     "JGJ 99-2015", "第6.6节 / GB 50017-2017",
                     "承托上部抽柱荷载的大跨度重载钢转换桁架，校核上下弦杆、腹杆及节点板传力。",
                     true, true, ParametricStructureType.TransferTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_DIAG_GRID", "斜放四角锥网架", "参数化构件", "特种构件", "SS_DIAG_GRID", "space",
+                Entry("STRUCT_DIAG_GRID", "斜放四角锥网架", "参数化构件", "空间结构与特种构件", "SS_DIAG_GRID", "space",
                     "JGJ 7-2010", "第3~5章 / GB 50017-2017",
                     "上弦斜放、下弦正放的四角锥双层空间网格结构，适用于中大跨度屋盖。",
                     true, true, ParametricStructureType.DiagonalSquarePyramidGrid, null, "GB 50017-2017"),
 
-                Entry("STRUCT_TRI_GRID", "三角锥网架", "参数化构件", "特种构件", "SS_TRI_GRID", "space",
+                Entry("STRUCT_TRI_GRID", "三角锥网架", "参数化构件", "空间结构与特种构件", "SS_TRI_GRID", "space",
                     "JGJ 7-2010", "第3~5章 / GB 50017-2017",
                     "由正三角锥单元组成的双层空间网架，空间刚度均匀，适用于三角形/六边形及异形平面。",
                     true, true, ParametricStructureType.TriangularPyramidGrid, null, "GB 50017-2017"),
 
-                Entry("STRUCT_HONEYCOMB_GRID", "蜂窝形网架", "参数化构件", "特种构件", "SS_HONEYCOMB_GRID", "space",
+                Entry("STRUCT_HONEYCOMB_GRID", "蜂窝形网架", "参数化构件", "空间结构与特种构件", "SS_HONEYCOMB_GRID", "space",
                     "JGJ 7-2010", "第3.1节 / GB 50017-2017",
                     "蜂窝形三角锥双层空间网架，下弦呈六边形网格布置，用钢量省且造型轻盈。",
                     true, true, ParametricStructureType.HoneycombSpaceGrid, null, "GB 50017-2017"),
 
-                Entry("STRUCT_SPHERICAL_DOME", "球面网壳", "参数化构件", "特种构件", "SS_SPHERICAL_DOME", "space",
+                Entry("STRUCT_SPHERICAL_DOME", "球面网壳", "参数化构件", "空间结构与特种构件", "SS_SPHERICAL_DOME", "space",
                     "JGJ 7-2010", "第4.3节 / 第5章",
                     "肋环型/凯威特型球面单双层网壳结构，按矢跨比自动生成径向肋、环杆与斜杆。",
                     true, true, ParametricStructureType.SphericalDomeShell, null, "GB 50017-2017"),
 
-                Entry("STRUCT_BEAM_STRING", "张弦梁", "参数化构件", "特种构件", "SS_BEAM_STRING", "truss",
+                Entry("STRUCT_BEAM_STRING", "张弦梁", "参数化构件", "空间结构与特种构件", "SS_BEAM_STRING", "truss",
                     "JGJ 257-2012", "第3~6章 / GB 50017-2017",
                     "上弦拱形刚性钢梁 + 竖向撑杆 + 下弦预应力高强拉索组成的自平衡大跨张弦梁体系。",
                     true, true, ParametricStructureType.BeamStringStructure, null, "GB 50017-2017"),
 
-                Entry("STRUCT_TRI_PIPE_TRUSS", "三角形管桁架", "参数化构件", "特种构件", "SS_TRI_PIPE_TRUSS", "truss",
+                Entry("STRUCT_TRI_PIPE_TRUSS", "三角形管桁架", "参数化构件", "空间结构与特种构件", "SS_TRI_PIPE_TRUSS", "truss",
                     "JGJ 7-2010", "第5.3节 / GB 50017-2017 第13章",
                     "倒三角形截面三弦空间圆管/方管相贯桁架，抗扭性能优良，适用于场馆与连廊。",
                     true, true, ParametricStructureType.TriangularPipeTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_TRAP_PIPE_TRUSS", "梯形管桁架", "参数化构件", "特种构件", "SS_TRAP_PIPE_TRUSS", "truss",
+                Entry("STRUCT_TRAP_PIPE_TRUSS", "梯形管桁架", "参数化构件", "空间结构与特种构件", "SS_TRAP_PIPE_TRUSS", "truss",
                     "JGJ 7-2010", "第5.3节 / GB 50017-2017 第13章",
                     "四弦梯形截面空间相贯管桁架，双上弦便于铺设屋面檩条与大跨度重载传力。",
                     true, true, ParametricStructureType.TrapezoidalPipeTruss, null, "GB 50017-2017"),
 
-                Entry("STRUCT_MULTI_PIPERACK", "多层综合管廊", "参数化构件", "化工设备", "SS_MULTI_PIPERACK", "zonerack",
+                Entry("STRUCT_MULTI_PIPERACK", "多层综合管廊", "参数化构件", "化工与储运设备", "SS_MULTI_PIPERACK", "zonerack",
                     "SH/T 3055-2017", "第4~6章 / GB 50017-2017",
                     "化工装置多跨多层（2~4层）工艺综合钢结构管廊，含纵向柱间支撑与多层横梁。",
                     true, true, ParametricStructureType.MultiTierPipeRack, null, "GB 50017-2017"),
 
-                Entry("STRUCT_FURNACE_FRAME", "工业炉体框架", "参数化构件", "化工设备", "SS_FURNACE_FRAME", "tower",
+                Entry("STRUCT_FURNACE_FRAME", "工业炉体框架", "参数化构件", "化工与储运设备", "SS_FURNACE_FRAME", "tower",
                     "SH/T 3070-2016", "第4~7章 / GB 50017-2017",
                     "石油化工加热炉/裂解炉钢结构外框架，含辐射段立柱、对流段横梁与检修平台层。",
                     true, true, ParametricStructureType.FurnaceSteelFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_STORAGE_TANK", "钢制立式储罐", "参数化构件", "化工设备", "SS_STORAGE_TANK", "tower",
+                Entry("STRUCT_STORAGE_TANK", "钢制立式储罐", "参数化构件", "化工与储运设备", "SS_STORAGE_TANK", "tower",
                     "GB 50341-2014", "第5~8章 / SH/T 3046-1992",
                     "立式圆筒形钢制焊接储罐筒体、抗风圈、包边角钢与锥顶骨架参数化模型。",
                     true, true, ParametricStructureType.StorageTankShell, null, "SH/T 3046-1992"),
 
-                Entry("STRUCT_PIPE_SADDLE", "卧式管道鞍座", "参数化构件", "化工设备", "SS_PIPE_SADDLE", "ps_shoe",
+                Entry("STRUCT_PIPE_SADDLE", "卧式管道鞍座", "参数化构件", "化工与储运设备", "SS_PIPE_SADDLE", "ps_shoe",
                     "NB/T 47042-2014", "第7章 / HG/T 21629-2021",
                     "大口径卧式压力容器/管道双腹板带筋板弧形钢鞍座，含弧形包角垫板与底板锚栓孔。",
                     true, true, ParametricStructureType.PipeSaddleSupport, null, "HG/T 21629-2021"),
 
-                Entry("STRUCT_COLDBOX_FRAME", "空分冷箱框架", "参数化构件", "化工设备", "SS_COLDBOX_FRAME", "tower",
+                Entry("STRUCT_COLDBOX_FRAME", "空分冷箱框架", "参数化构件", "化工与储运设备", "SS_COLDBOX_FRAME", "tower",
                     "HG/T 20679-2014", "第4~6章 / GB 50017-2017",
                     "高耸空分装置冷箱钢结构格构主框架，含多层水平圈梁与周圈立面抗剪支撑。",
                     true, true, ParametricStructureType.ColdBoxSteelFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_AFRAME_GANTRY", "变电人字柱构架", "参数化构件", "电力冶金", "SS_AFRAME_GANTRY", "gantry",
+                Entry("STRUCT_AFRAME_GANTRY", "变电人字柱构架", "参数化构件", "电力冶金与新能源", "SS_AFRAME_GANTRY", "gantry",
                     "DL/T 5218-2012", "第7章 / DL/T 5457-2012",
                     "变电站 110kV~500kV 钢结构人字柱出线门型构架与格构式钢横梁组合。",
                     true, true, ParametricStructureType.AFrameSubstationGantry, null, "DL/T 5457-2012"),
 
-                Entry("STRUCT_PV_FIXED", "固定式光伏支架", "参数化构件", "电力冶金", "SS_PV_FIXED", "gantry",
+                Entry("STRUCT_PV_FIXED", "固定式光伏支架", "参数化构件", "电力冶金与新能源", "SS_PV_FIXED", "gantry",
                     "NB/T 10115-2018", "第4~7章 / GB 50018-2002",
                     "地面/屋面固定倾角双立柱光伏阵列钢支架，含立柱、斜梁、组件檩条与斜撑。",
                     true, true, ParametricStructureType.FixedPvMountingRack, null, "GB 50018-2002"),
 
-                Entry("STRUCT_PV_TRACKER", "可调/跟踪光伏支架", "参数化构件", "电力冶金", "SS_PV_TRACKER", "gantry",
+                Entry("STRUCT_PV_TRACKER", "可调/跟踪光伏支架", "参数化构件", "电力冶金与新能源", "SS_PV_TRACKER", "gantry",
                     "NB/T 10115-2018", "第6~8章 / GB 50017-2017",
                     "平单轴跟踪式光伏发电支架，含驱动主立柱、方管主扭矩轴与组件托梁。",
                     true, true, ParametricStructureType.TrackingPvMountingRack, null, "GB 50017-2017"),
 
-                Entry("STRUCT_WIND_TOWER", "风机钢塔筒", "参数化构件", "电力冶金", "SS_WIND_TOWER", "chimney",
+                Entry("STRUCT_WIND_TOWER", "风机钢塔筒", "参数化构件", "电力冶金与新能源", "SS_WIND_TOWER", "chimney",
                     "NB/T 10907-2021", "第5~7章 / GB 50135-2019",
                     "风力发电机组分段锥形圆筒钢塔架，含分段内法兰环、门洞加强与局部屈曲校核。",
                     true, true, ParametricStructureType.WindTurbineTower, null, "GB 50135-2019"),
 
-                Entry("STRUCT_ESS_PLATFORM", "储能舱/箱变基础平台", "参数化构件", "电力冶金", "SS_ESS_PLATFORM", "platform",
+                Entry("STRUCT_ESS_PLATFORM", "储能舱/箱变基础平台", "参数化构件", "电力冶金与新能源", "SS_ESS_PLATFORM", "platform",
                     "GB 50017-2017", "第6~7章 / DL/T 5218-2012",
                     "新能源电化学储能集装箱与箱式变电站钢结构承重基础平台与检修操作走台。",
                     true, true, ParametricStructureType.EnergyStoragePlatform, null, "DL/T 5218-2012"),
 
-                Entry("STRUCT_FOOTBRIDGE", "市政人行天桥", "参数化构件", "特种构件", "SS_FOOTBRIDGE", "truss",
+                Entry("STRUCT_FOOTBRIDGE", "市政人行天桥", "参数化构件", "空间结构与特种构件", "SS_FOOTBRIDGE", "truss",
                     "CJJ 69-1995", "第3~5章 / GB 50017-2017",
                     "市政钢箱梁/钢桁架人行过街天桥，含主桥跨结构、双侧栏杆扶手与桥墩支座。",
                     true, true, ParametricStructureType.PedestrianOverpassBridge, null, "GB 50017-2017"),
 
-                Entry("STRUCT_CURTAIN_WALL", "幕墙钢龙骨", "参数化构件", "特种构件", "SS_CURTAIN_WALL", "member",
+                Entry("STRUCT_CURTAIN_WALL", "幕墙钢龙骨", "参数化构件", "空间结构与特种构件", "SS_CURTAIN_WALL", "member",
                     "JGJ 102-2003", "第6章 / GB 50017-2017",
                     "大跨度玻璃幕墙矩形管立柱与横梁钢龙骨网格框架，校核风荷载挠度限值。",
                     true, true, ParametricStructureType.CurtainWallMullionFrame, null, "GB 50017-2017"),
 
-                Entry("STRUCT_SIGN_GANTRY", "广告牌/信号灯杆", "参数化构件", "特种构件", "SS_SIGN_GANTRY", "gantry",
+                Entry("STRUCT_SIGN_GANTRY", "广告牌/信号灯杆", "参数化构件", "空间结构与特种构件", "SS_SIGN_GANTRY", "gantry",
                     "CECS 148:2003", "第4~6章 / GB 50135-2019",
                     "市政道路悬臂/门架式交通标志杆与钢结构广告牌立柱横梁支架。",
                     true, true, ParametricStructureType.BillboardTrafficPole, null, "GB 50135-2019"),
@@ -1756,6 +1786,82 @@ namespace SteelStructureSuite.Domain.Standards
                     "JTG D64-2015", "第6章 / GB/T 714-2015 / JTG/T 3650-2020 / GB 50017-2017",
                     "大跨度钢桁梁桥，含双片主桁上下弦杆、竖杆、斜腹杆、上平联横向联结系、桥面纵横梁与支座。",
                     true, true, ParametricStructureType.SteelTrussGirderBridge, null, "GB/T 714-2015", "JTG/T 3650-2020", "GB 50017-2017"),
+
+                // ==================== 九-A、2.6.0 扩展 15 类参数化构件 ====================
+                Entry("STRUCT_SLAB_SPIRAL_STAIR", "无中柱板式钢螺旋梯", "参数化构件", "平台梯道与栏杆", "SS_SLAB_SPIRAL_STAIR", "stair",
+                    "15J401", "GB 4053.2-2009",
+                    "无中心柱双曲螺旋钢板梯梁，含扇形踏步板、内外栏杆立柱与螺旋扶手。",
+                    true, true, ParametricStructureType.SlabSpiralStair, null, "GB 4053.2-2009"),
+
+                Entry("STRUCT_GRATING_LAYOUT", "平台钢格栅板排板", "参数化构件", "平台梯道与栏杆", "SS_GRATING_LAYOUT", "platform",
+                    "15J401", "YB/T 4001.1-2019",
+                    "平台钢格栅板按标准宽度自动排板、扁钢包边与开孔避让支撑框架。",
+                    true, true, ParametricStructureType.GratingPlateLayout, null, "YB/T 4001.1-2019"),
+
+                Entry("STRUCT_ROOF_LADDER", "屋面/上吊车钢直梯与斜梯", "参数化构件", "平台梯道与栏杆", "SS_ROOF_LADDER", "stair",
+                    "15J401", "GB 4053.1-2009 / GB 4053.2-2009",
+                    "含女儿墙翻越段、安全护笼及挑檐固定支架的屋面/上吊车钢直梯与斜梯。",
+                    true, true, ParametricStructureType.RoofAccessLadder, null, "GB 4053.1-2009"),
+
+                Entry("STRUCT_ANGLE_ROOF_TRUSS", "双角钢钢屋架", "参数化构件", "厂房框架与屋盖", "SS_ANGLE_ROOF_TRUSS", "truss",
+                    "05G511", "GB 50017-2017",
+                    "梯形/三角形/芬克式双角钢组合截面钢屋架，含上下弦、腹杆与节点板体系。",
+                    true, true, ParametricStructureType.AngleSteelRoofTruss, null, "GB 50017-2017"),
+
+                Entry("STRUCT_TRANSFER_GIRDER", "抽柱大跨钢托架", "参数化构件", "厂房框架与屋盖", "SS_TRANSFER_GIRDER", "truss",
+                    "05G513", "GB 50017-2017",
+                    "工业厂房抽柱区大跨度钢桁架托架，支承中间屋架荷载并传递至两侧柱列。",
+                    true, true, ParametricStructureType.SteelTransferGirderTruss, null, "GB 50017-2017"),
+
+                Entry("STRUCT_ROOF_SKYLIGHT", "纵向/横向钢天窗架", "参数化构件", "厂房框架与屋盖", "SS_ROOF_SKYLIGHT", "truss",
+                    "05G512", "GB 50017-2017",
+                    "厂房采光通风纵向/横向钢天窗架，含天窗立柱、斜梁、脊梁与挡风板支架。",
+                    true, true, ParametricStructureType.RoofSkylightFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_STEPPED_LATTICE_COL", "冶金格构式阶形柱", "参数化构件", "厂房框架与屋盖", "SS_STEPPED_LATTICE_COL", "column",
+                    "05G514-4", "GB 50017-2017",
+                    "上柱实腹H形、下柱双肢/四肢缀条格构柱、肩梁与吊车牛腿一体式阶形柱。",
+                    true, true, ParametricStructureType.SteppedLatticeColumn, null, "GB 50017-2017"),
+
+                Entry("STRUCT_CRANE_TRUSS_BRAKE", "桁架式钢吊车梁与制动桁架", "参数化构件", "厂房框架与屋盖", "SS_CRANE_TRUSS_BRAKE", "truss",
+                    "05G514", "GB 50017-2017",
+                    "大跨重级桁架式钢吊车梁，含上翼缘水平制动桁架与下翼缘水平支撑。",
+                    true, true, ParametricStructureType.CraneTrussGirderBrake, null, "GB 50017-2017"),
+
+                Entry("STRUCT_SPHERICAL_TANK_LEG", "球形储罐支柱与拉杆体系", "参数化构件", "化工与储运设备", "SS_SPHERICAL_TANK_LEG", "tower",
+                    "SH/T 3077-2012", "GB/T 12337-2014",
+                    "球罐赤道正切圆管支柱、支柱底板及柱间交叉花篮拉杆稳定体系。",
+                    true, true, ParametricStructureType.SphericalTankLegSupport, null, "GB/T 12337-2014"),
+
+                Entry("STRUCT_TRANSMISSION_TOWER", "架空输电线路铁塔", "参数化构件", "电力冶金与新能源", "SS_TRANSMISSION_TOWER", "tower",
+                    "DL/T 5154-2012", "DL/T 5486-2020",
+                    "角钢塔身、斜材横隔材、输电横担与地线顶架（猫头/干字/酒杯/鼓型塔）。",
+                    true, true, ParametricStructureType.TransmissionLineTower, null, "DL/T 5486-2020"),
+
+                Entry("STRUCT_COMPOSITE_GIRDER_BRIDGE", "钢混叠合梁桥", "参数化构件", "钢桥工程", "SS_COMPOSITE_GIRDER_BRIDGE", "truss",
+                    "JTG D64-2015", "JTG/T D64-01-2015",
+                    "双工字钢/槽形钢混组合主梁，含横向联结系、抗剪栓钉阵列与混凝土桥面板。",
+                    true, true, ParametricStructureType.SteelConcreteCompositeGirderBridge, null, "JTG/T D64-01-2015"),
+
+                Entry("STRUCT_BRIDGE_PIER_CAP", "独柱/门式钢桥墩与钢盖梁", "参数化构件", "钢桥工程", "SS_BRIDGE_PIER_CAP", "gantry",
+                    "JTG D64-2015", "GB 50017-2017",
+                    "独柱/双柱门式钢桥墩柱、悬臂钢箱盖梁、系梁与支座垫石预埋板。",
+                    true, true, ParametricStructureType.SteelBridgePierCapBeam, null, "GB 50017-2017"),
+
+                Entry("STRUCT_BULK_TRANSFER_FRAME", "散料输送转运站钢结构框架", "参数化构件", "电力冶金与新能源", "SS_BULK_TRANSFER_FRAME", "portal",
+                    "GB 50017-2017", "冶金重型结构设计手册",
+                    "多层散料转运站支撑框架，含落料斗平台梁、皮带机接口与竖向斜撑。",
+                    true, true, ParametricStructureType.BulkTransferStationFrame, null, "GB 50017-2017"),
+
+                Entry("STRUCT_BOILER_STEEL_FRAME", "火电大型锅炉钢架", "参数化构件", "电力冶金与新能源", "SS_BOILER_STEEL_FRAME", "portal",
+                    "DL/T 5047", "DL/T 5094",
+                    "火电厂锅炉主柱、多层炉架横梁、垂直支撑与大跨顶板悬吊梁系。",
+                    true, true, ParametricStructureType.BoilerSteelFrame, null, "DL/T 5094"),
+
+                Entry("STRUCT_OFFSHORE_JACKET", "海上风电导管架基础与过渡段", "参数化构件", "电力冶金与新能源", "SS_OFFSHORE_JACKET", "tower",
+                    "NB/T 10105-2018", "API RP 2A",
+                    "四桩倾斜导管腿柱、多层X型管撑、泥面桩套筒与上部风电过渡段。",
+                    true, true, ParametricStructureType.OffshoreJacketFoundation, null, "API RP 2A"),
 
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
                 Entry("CMD_CONN_CATALOG", "节点库", "节点深化", "节点库", "SS_CONN_CATALOG", "catalog",
@@ -1922,6 +2028,76 @@ namespace SteelStructureSuite.Domain.Standards
                     "JGJ 145-2013", "第5~6章 / GB 50010-2010 第9.7节",
                     "混凝土结构预埋钢板与化学/后扩底机械锚栓群锚固节点，校核拉剪破坏与边距。",
                     true, true, null, ConnectionType.EmbeddedAnchorPlate, "GB 50010-2010"),
+
+                Entry("CONN_BOX_THRU_DIA", "箱形柱隔板贯通刚接节点", "节点深化", "梁柱连接节点", "SS_CONN_BOX_THRU_DIA", "edit",
+                    "GB 50017-2017", "16G519 / JGJ 99-2015",
+                    "箱形柱在梁翼缘标高断开插入贯通水平隔板全熔透焊，腹板高强螺栓剪力板刚接。",
+                    true, true, null, ConnectionType.BoxColumnThroughDiaphragm, "16G519"),
+
+                Entry("CONN_BOX_INT_DIA", "箱形柱内隔板(电渣焊)节点", "节点深化", "梁柱连接节点", "SS_CONN_BOX_INT_DIA", "edit",
+                    "GB 50017-2017", "16G519 / JGJ 99-2015",
+                    "连续箱形柱内部设带电渣焊孔水平内隔板，梁翼缘与柱壁平齐全熔透对接。",
+                    true, true, null, ConnectionType.BoxColumnInternalDiaphragmESW, "16G519"),
+
+                Entry("CONN_H_WEAK_AXIS", "H形柱弱轴梁柱刚接节点", "节点深化", "梁柱连接节点", "SS_CONN_H_WEAK_AXIS", "edit",
+                    "GB 50017-2017", "第12章 / 16G519",
+                    "H柱翼缘间横向加劲肋伸出翼缘外与梁翼缘对接焊，腹板高强螺栓剪力板。",
+                    true, true, null, ConnectionType.BeamColumnWeakAxisMoment, "16G519"),
+
+                Entry("CONN_BEAM_HAUNCH", "梁端加腋加强型刚接节点", "节点深化", "梁柱连接节点", "SS_CONN_BEAM_HAUNCH", "edit",
+                    "GB 50011-2010", "第8章 / 16G519",
+                    "梁端上/下/双侧楔形加腋端板高强螺栓刚接节点，塑性铰外移。",
+                    true, true, null, ConnectionType.BeamColumnHaunchedMoment, "16G519"),
+
+                Entry("CONN_WEB_OPENING", "梁腹板开洞补强节点", "节点深化", "预埋与附属节点", "SS_CONN_WEB_OPENING", "edit",
+                    "GB 50017-2017", "第6.5节 / 16G519",
+                    "钢梁腹板圆形或矩形穿管开洞环形/纵横向加劲肋补强节点，校核开洞限值。",
+                    true, true, null, ConnectionType.BeamWebOpeningReinforced, "16G519"),
+
+                Entry("CONN_CFST_RING", "钢管混凝土柱环板/牛腿节点", "节点深化", "梁柱连接节点", "SS_CONN_CFST_RING", "edit",
+                    "GB 50017-2017", "第14章 / 16G519",
+                    "圆/方钢管混凝土柱外加强环板、内加强环板与穿心牛腿刚接节点。",
+                    true, true, null, ConnectionType.CfstColumnRingPlate, "16G519"),
+
+                Entry("CONN_COL_TRANSITION", "柱截面转换拼接节点", "节点深化", "梁柱连接节点", "SS_CONN_COL_TRANSITION", "edit",
+                    "GB 50017-2017", "第12.2节 / 16G519",
+                    "箱形转H形/十字形及变截面H形柱工厂斜坡过渡与现场螺栓拼接节点。",
+                    true, true, null, ConnectionType.ColumnSectionTransitionSplice, "16G519"),
+
+                Entry("CONN_RHS_JOINT", "方矩形管直接相贯焊接节点", "节点深化", "管桁架与网架节点", "SS_CONN_RHS_JOINT", "truss",
+                    "GB 50017-2017", "第13.3节",
+                    "RHS/SHS方矩形钢管T/Y/K/X型间隙及搭接直接相贯全周坡口焊接节点。",
+                    true, true, null, ConnectionType.RhsDirectWeldedJoint, "GB 50017-2017"),
+
+                Entry("CONN_WELDED_SPHERE", "焊接空心球网架节点", "节点深化", "管桁架与网架节点", "SS_CONN_WELDED_SPHERE", "space",
+                    "JGJ 7-2010", "第5.3节 / JG/T 11-2009",
+                    "带肋及不带肋焊接空心球网架节点，按JGJ 7校核空心球受压/受拉承载力。",
+                    true, true, null, ConnectionType.SpaceGridWeldedHollowSphere, "JGJ 7-2010"),
+
+                Entry("CONN_BOLTED_SPHERE", "螺栓球网架节点", "节点深化", "管桁架与网架节点", "SS_CONN_BOLTED_SPHERE", "space",
+                    "JGJ 7-2010", "第5.2节 / JG/T 10-2009",
+                    "实心螺栓球、六角套筒、锥头/封板、高强螺栓与销钉完整装配节点。",
+                    true, true, null, ConnectionType.SpaceGridBoltedSphere, "JGJ 7-2010"),
+
+                Entry("CONN_BEAM_COPE", "主次梁切角与高差支托节点", "节点深化", "预埋与附属节点", "SS_CONN_BEAM_COPE", "edit",
+                    "GB 50017-2017", "16G519",
+                    "主次梁平顶单/双侧切角圆角过渡及高差支托加劲高强螺栓连接节点。",
+                    true, true, null, ConnectionType.BeamToBeamCopeSupport, "16G519"),
+
+                Entry("CONN_ECC_LINK", "偏心支撑耗能梁段节点", "节点深化", "支撑与斜撑节点", "SS_CONN_ECC_LINK", "xbrace",
+                    "GB 50011-2010", "16G519 / 23G518-1",
+                    "偏心支撑剪切/弯曲型耗能梁段腹板加劲肋与斜撑节点板高强螺栓连接。",
+                    true, true, null, ConnectionType.EccentricBraceLinkStiffener, "23G518-1"),
+
+                Entry("CONN_BEARING", "钢支座节点(平板/弧形/球/盆)", "节点深化", "预埋与附属节点", "SS_CONN_BEARING", "base",
+                    "GB 50017-2017", "第12.6节 / JTG D64",
+                    "平板、弧形、球型及盆式橡胶钢支座，含上下支座板、承压芯体与锚栓。",
+                    true, true, null, ConnectionType.SteelBearingPlateSupport, "GB 50017-2017"),
+
+                Entry("CONN_PURLIN_BRACKET", "檩托板与墙梁托板节点", "节点深化", "预埋与附属节点", "SS_CONN_PURLIN_BRACKET", "bracket",
+                    "GB 51022-2015", "23G518-1",
+                    "门刚屋面檩托板（带/不带加劲肋）与墙梁托板，含安装螺栓孔与斜拉条孔。",
+                    true, true, null, ConnectionType.PurlinGirtBracketPlate, "23G518-1"),
 
                 Entry("CMD_TRIM_MEMBER", "节点切平", "节点深化", "节点切平与向导", "SS_TRIM_MEMBER", "edit",
                     "GB 50205-2020", "第7.2节 / 16G519",
@@ -2151,6 +2327,11 @@ namespace SteelStructureSuite.Domain.Standards
                     "支持框选指定构件或直接回车统计全图，快速输出总重、按截面分类汇总及图面 BOM 表。",
                     true, false, null, null, "GB/T 11263-2017"),
 
+                Entry("CMD_DSTV_EXPORT", "DSTV数控导出", "算量出图报告", "出图与统计", "SS_DSTV_EXPORT", "bom",
+                    "DSTV-NC / GB 50205-2020", "数控下料接口 (.nc1)",
+                    "导出选中参数化型钢/钢板构件的 DSTV (.nc1) 数控加工下料文件及管相贯线展开曲线。",
+                    true, false, null, null, "GB 50205-2020"),
+
                 Entry("CMD_DRAWCFG", "出图配置", "算量出图报告", "出图配置", "SS_DRAWCFG", "settings",
                     "GB/T 50001-2017", "第3~8章 / 图幅比例图框",
                     "配置详图图幅（A1~A4）、视图比例、消隐精度、标题栏模板及材料表列项。",
@@ -2167,14 +2348,14 @@ namespace SteelStructureSuite.Domain.Standards
                     "打开参数化构件库并定位至【型钢绘制】分类。",
                     false, false, null, null),
 
-                Entry("CMD_CAT_FRAME", "厂房框架", "参数化构件", "行业入口", "SS_CAT_FRAME", "portal",
+                Entry("CMD_CAT_FRAME", "厂房框架与屋盖", "参数化构件", "行业入口", "SS_CAT_FRAME", "portal",
                     "GB 51022-2015", "门式刚架/多层框架/桁架",
-                    "打开参数化构件库并定位至【厂房框架】分类。",
+                    "打开参数化构件库并定位至【厂房框架与屋盖】分类。",
                     false, false, null, null),
 
-                Entry("CMD_CAT_PLATFORM", "平台梯道", "参数化构件", "行业入口", "SS_CAT_PLATFORM", "platform",
+                Entry("CMD_CAT_PLATFORM", "平台梯道与栏杆", "参数化构件", "行业入口", "SS_CAT_PLATFORM", "platform",
                     "GB 4053-2009", "工业平台/直梯/螺旋梯/护笼梯",
-                    "打开参数化构件库并定位至【平台梯道】分类。",
+                    "打开参数化构件库并定位至【平台梯道与栏杆】分类。",
                     false, false, null, null),
 
                 Entry("CMD_CAT_PIPE", "管道支吊架", "参数化构件", "行业入口", "SS_CAT_PIPE", "ps_portal",
@@ -2182,37 +2363,37 @@ namespace SteelStructureSuite.Domain.Standards
                     "打开参数化构件库并定位至【管道支吊架】分类。",
                     false, false, null, null),
 
-                Entry("CMD_CAT_CHEM", "化工设备", "参数化构件", "行业入口", "SS_CAT_CHEM", "tower",
+                Entry("CMD_CAT_CHEM", "化工与储运设备", "参数化构件", "行业入口", "SS_CAT_CHEM", "tower",
                     "HG/T 20582-2020", "塔器圆形平台/裙座/罐顶栏杆",
-                    "打开参数化构件库并定位至【化工设备】分类。",
+                    "打开参数化构件库并定位至【化工与储运设备】分类。",
                     false, false, null, null),
 
-                Entry("CMD_CAT_POWER", "电力冶金", "参数化构件", "行业入口", "SS_CAT_POWER", "gantry",
+                Entry("CMD_CAT_POWER", "电力冶金与新能源", "参数化构件", "行业入口", "SS_CAT_POWER", "gantry",
                     "DL/T 5218-2012", "变电构架/吊车梁/交叉支撑/电缆沟",
-                    "打开参数化构件库并定位至【电力冶金】分类。",
+                    "打开参数化构件库并定位至【电力冶金与新能源】分类。",
                     false, false, null, null),
 
-                Entry("CMD_CAT_SPECIAL", "特种构件", "参数化构件", "行业入口", "SS_CAT_SPECIAL", "space",
+                Entry("CMD_CAT_SPECIAL", "空间结构与特种构件", "参数化构件", "行业入口", "SS_CAT_SPECIAL", "space",
                     "JGJ 7-2010", "网架/箱形梁/格构柱/烟囱/料仓",
-                    "打开参数化构件库并定位至【特种构件】分类。",
+                    "打开参数化构件库并定位至【空间结构与特种构件】分类。",
                     false, false, null, null),
 
-                Entry("CMD_CAT_ZONE", "区域组合", "参数化构件", "行业入口", "SS_CAT_ZONE", "zoneplat",
+                Entry("CMD_CAT_ZONE", "区域组合体", "参数化构件", "行业入口", "SS_CAT_ZONE", "zoneplat",
                     "GB 50017-2017", "成套平台/管廊/厂房/栈桥/雨棚",
-                    "打开参数化构件库并定位至【区域组合】分类。",
+                    "打开参数化构件库并定位至【区域组合体】分类。",
                     false, false, null, null),
 
-                Entry("CMD_HELP", "帮助与规范", "帮助与规范", "帮助与规范", "SS_HELP", "help",
+                Entry("CMD_HELP", "用户帮助", "用户帮助", "用户帮助", "SS_HELP", "help",
                     "GB/T 50001-2017", "软件操作与制图工作流",
-                    "打开随包发布的离线用户手册（2.1 版单文件 HTML）；构件库/节点库内的“帮助与规范速查”仍可查看完整命令清单与规范索引。",
+                    "打开随包发布的离线用户手册（单文件 HTML），支持左侧目录、全部构件与节点图库检索及命令速查。",
                     false, false, null, null),
 
-                Entry("CMD_RESETSETTINGS", "重置设置", "帮助与规范", "帮助支持", "SS_RESETSETTINGS", "regen",
+                Entry("CMD_RESETSETTINGS", "重置设置", "用户帮助", "帮助支持", "SS_RESETSETTINGS", "regen",
                     "GB/T 50001-2017", "默认制图环境恢复",
                     "清除本地界面布局记忆与自定义配置，恢复符合国标默认值的图层与出图设置。",
                     false, false, null, null),
 
-                Entry("CMD_ABOUT", "关于", "帮助与规范", "帮助支持", "SS_ABOUT", "about",
+                Entry("CMD_ABOUT", "关于", "用户帮助", "帮助支持", "SS_ABOUT", "about",
                     "GB 50017-2017", "版本与规范体系声明",
                     "查看插件版本号、所支持的 AutoCAD/ZWCAD 平台、规范标准体系及开源许可证信息。",
                     false, false, null, null)

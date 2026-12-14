@@ -179,6 +179,7 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.ColumnBaseShearKey:
                 case ConnectionType.ColumnBaseEmbedded:
                 case ConnectionType.EmbeddedAnchorPlate:
+                case ConnectionType.SteelBearingPlateSupport:
                     return true;
                 default:
                     return false;
@@ -196,6 +197,11 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.BeamColumnFlushEndPlate:
                 case ConnectionType.BeamColumnFlangePlateMoment:
                 case ConnectionType.BeamColumnRbsDogbone:
+                case ConnectionType.BoxColumnThroughDiaphragm:
+                case ConnectionType.BoxColumnInternalDiaphragmESW:
+                case ConnectionType.BeamColumnWeakAxisMoment:
+                case ConnectionType.BeamColumnHaunchedMoment:
+                case ConnectionType.CfstColumnRingPlate:
                 case ConnectionType.CantileverCorbelBracket:
                     return true;
                 default:
@@ -216,6 +222,9 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.CraneBrakePlateConnection:
                 case ConnectionType.CraneRailClampStop:
                 case ConnectionType.WebStiffenerRibDetail:
+                case ConnectionType.BeamWebOpeningReinforced:
+                case ConnectionType.BeamToBeamCopeSupport:
+                case ConnectionType.PurlinGirtBracketPlate:
                     return true;
                 default:
                     return false;
@@ -231,6 +240,7 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.BracePinConnection:
                 case ConnectionType.BraceBrbConnection:
                 case ConnectionType.PurlinKneeBraceConnection:
+                case ConnectionType.EccentricBraceLinkStiffener:
                     return true;
                 default:
                     return false;
@@ -246,6 +256,9 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.TubularYXJointWelded:
                 case ConnectionType.SpaceGridSphereNode:
                 case ConnectionType.PipeFlangeBolted:
+                case ConnectionType.RhsDirectWeldedJoint:
+                case ConnectionType.SpaceGridWeldedHollowSphere:
+                case ConnectionType.SpaceGridBoltedSphere:
                     return true;
                 default:
                     return false;
@@ -492,7 +505,7 @@ namespace SteelStructureSuite.Domain.Connection
                 return SelectionValidationResult.Ok();
             }
 
-            if (type == ConnectionType.ColumnSpliceBolted)
+            if (type == ConnectionType.ColumnSpliceBolted || type == ConnectionType.ColumnSectionTransitionSplice)
             {
                 if (!isCol)
                     return SelectionValidationResult.Fail("柱拼接节点的主构件必须为竖向立柱，请重新选择。");
@@ -576,7 +589,7 @@ namespace SteelStructureSuite.Domain.Connection
                 return SelectionValidationResult.Ok();
             }
 
-            if (type == ConnectionType.ColumnSpliceBolted)
+            if (type == ConnectionType.ColumnSpliceBolted || type == ConnectionType.ColumnSectionTransitionSplice)
             {
                 if (!mainCol || !secCol)
                     return SelectionValidationResult.Fail("柱拼接节点的两段构件均必须为竖向立柱，请重新选择。");

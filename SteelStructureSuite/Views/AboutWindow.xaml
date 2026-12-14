@@ -105,7 +105,7 @@
                         </TextBlock>
                         <TextBlock TextWrapping="Wrap">
                             <Run Text="打赏鸣谢：" FontWeight="SemiBold" />
-                            <Run Text="爱发电用户_0bbb0、爱发电用户_6bc3e、E站环境工程（" />
+                            <Run Text="行走的猪头肉、爱发电用户_0bbb0、爱发电用户_6bc3e、爱发电用户_fcb42、E站环境工程（" />
                             <Hyperlink NavigateUri="https://github.com/zly258/SteelStructureSuite/blob/main/docs/SPONSORS.md" RequestNavigate="OnRequestNavigate">完整名单</Hyperlink>
                             <Run Text="）" />
                         </TextBlock>

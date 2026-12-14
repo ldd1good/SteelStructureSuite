@@ -46,6 +46,8 @@ namespace SteelStructureSuite.Services.Catalog
             SectionShapeType.WeldedCross,
             SectionShapeType.DoubleAngle,
             SectionShapeType.DoubleChannel,
+            SectionShapeType.CastellatedHBeam,
+            SectionShapeType.CorrugatedWebHBeam,
 
             // 3. 冷弯薄壁型钢
             SectionShapeType.ColdFormedC,
@@ -62,7 +64,8 @@ namespace SteelStructureSuite.Services.Catalog
             // 5. 实心型材与板材
             SectionShapeType.FlatBar,
             SectionShapeType.RoundBar,
-            SectionShapeType.SquareBar
+            SectionShapeType.SquareBar,
+            SectionShapeType.CraneRail
         };
 
         private static Dictionary<SectionShapeType, List<SectionProfile>> _tables = InitializeTables();
@@ -154,6 +157,34 @@ namespace SteelStructureSuite.Services.Catalog
                 tables[SectionShapeType.RectTube].Add(new SectionProfile("F200x100x8", SectionShapeType.RectTube, 200, 100, 8, 8));
             if (tables[SectionShapeType.PipeTube].Count == 0)
                 tables[SectionShapeType.PipeTube].Add(new SectionProfile("P114x6", SectionShapeType.PipeTube, 114, 114, 6, 6));
+
+            // 2.6.0 扩充截面：蜂窝梁、波纹腹板H型钢、吊车钢轨 (QU70~120 / P38~50) 与不等翼缘焊接H型钢
+            if (tables[SectionShapeType.CastellatedHBeam].Count == 0)
+            {
+                tables[SectionShapeType.CastellatedHBeam].Add(new SectionProfile("CH500x200x8x13", SectionShapeType.CastellatedHBeam, 500, 200, 8, 13));
+                tables[SectionShapeType.CastellatedHBeam].Add(new SectionProfile("CH600x220x10x15", SectionShapeType.CastellatedHBeam, 600, 220, 10, 15));
+                tables[SectionShapeType.CastellatedHBeam].Add(new SectionProfile("CH750x250x12x18", SectionShapeType.CastellatedHBeam, 750, 250, 12, 18));
+            }
+            if (tables[SectionShapeType.CorrugatedWebHBeam].Count == 0)
+            {
+                tables[SectionShapeType.CorrugatedWebHBeam].Add(new SectionProfile("CWH500x220x3x12", SectionShapeType.CorrugatedWebHBeam, 500, 220, 3, 12));
+                tables[SectionShapeType.CorrugatedWebHBeam].Add(new SectionProfile("CWH700x250x4x14", SectionShapeType.CorrugatedWebHBeam, 700, 250, 4, 14));
+                tables[SectionShapeType.CorrugatedWebHBeam].Add(new SectionProfile("CWH900x300x5x16", SectionShapeType.CorrugatedWebHBeam, 900, 300, 5, 16));
+            }
+            if (tables[SectionShapeType.CraneRail].Count == 0)
+            {
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("QU70", SectionShapeType.CraneRail, 120, 120, 28, 15).WithHandbookProps(67.3, 52.8, 0.56));
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("QU80", SectionShapeType.CraneRail, 130, 130, 32, 16).WithHandbookProps(81.1, 63.7, 0.62));
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("QU100", SectionShapeType.CraneRail, 150, 150, 38, 18).WithHandbookProps(113.3, 89.0, 0.72));
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("QU120", SectionShapeType.CraneRail, 170, 170, 44, 20).WithHandbookProps(150.4, 118.1, 0.82));
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("P38", SectionShapeType.CraneRail, 134, 114, 13, 12).WithHandbookProps(49.3, 38.7, 0.52));
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("P43", SectionShapeType.CraneRail, 140, 114, 14.5, 13).WithHandbookProps(57.0, 44.65, 0.54));
+                tables[SectionShapeType.CraneRail].Add(new SectionProfile("P50", SectionShapeType.CraneRail, 152, 132, 15.5, 14).WithHandbookProps(65.8, 51.51, 0.60));
+            }
+            if (!tables[SectionShapeType.WeldedHBeamUnequal].Any(s => s.Name == "BHU500x200/300x10x16/20"))
+            {
+                tables[SectionShapeType.WeldedHBeamUnequal].Add(new SectionProfile("BHU500x200/300x10x16/20", SectionShapeType.WeldedHBeamUnequal, 500, 200, 10, 16, b2: 300, tf2: 20));
+            }
 
             return tables;
         }
