@@ -477,7 +477,8 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Real, p.PlateWeirNotchDepth),
                 new TypedValue((int)DxfCode.Int32, p.PlateWeirNotchCount),
                 new TypedValue((int)DxfCode.Real, p.PlateBottomWidth),
-                new TypedValue((int)DxfCode.Real, p.PlateBottomLength)
+                new TypedValue((int)DxfCode.Real, p.PlateBottomLength),
+                new TypedValue((int)DxfCode.Int32, p.SkipStartPost ? 1 : 0)
             );
 
             xrec.Data = rb;
@@ -904,6 +905,8 @@ namespace SteelStructureSuite.Services.Modeling
                 p.PlateBottomWidth = Convert.ToDouble(vals[65].Value);
             if (vals.Length >= 67)
                 p.PlateBottomLength = Convert.ToDouble(vals[66].Value);
+            if (vals.Length >= 68)
+                p.SkipStartPost = Convert.ToInt32(vals[67].Value) != 0;
             return true;
         }
     }
