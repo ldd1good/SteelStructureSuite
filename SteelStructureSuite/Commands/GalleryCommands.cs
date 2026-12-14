@@ -36,6 +36,13 @@ namespace SteelStructureSuite.Commands
     public class GalleryCommands
     {
         private const string GalleryLayerName = "SS_GALLERY";
+
+        /// <summary>
+        /// 图库预览统一外形色：项目强调色 #2F6F9F（蓝色），
+        /// 固定不变，保证所有构件/节点预览图均为同一种蓝色着色外形。
+        /// </summary>
+        private static Autodesk.AutoCAD.Colors.Color GalleryBlue =>
+            Autodesk.AutoCAD.Colors.Color.FromRgb(0x2F, 0x6F, 0x9F);
         private const string DefaultOutputDirectory = @"D:\workspace\inventor\SteelStructureSuite\_gallery";
 
         private static string OutputDirectory =>
@@ -128,7 +135,7 @@ namespace SteelStructureSuite.Commands
                         Solid3d clone = (Solid3d)solid.Clone();
                         clone.SetDatabaseDefaults(doc.Database);
                         clone.Layer = GalleryLayerName;
-                        clone.ColorIndex = 4;
+                        clone.Color = GalleryBlue;
                         ms.AppendEntity(clone);
                         tr.AddNewlyCreatedDBObject(clone, true);
                     }
@@ -188,6 +195,111 @@ namespace SteelStructureSuite.Commands
                     Application.SetSystemVariable("VSBACKGROUNDS", _savedVsBg);
             }
             catch { }
+        }
+
+        /// <summary>
+        /// 对已截取的构件/节点预览图做「浅色背景 + 按模型范围裁剪」后处理，
+        /// 统一输出 960x640 浅底图片。
+        /// 该步骤原先由 PowerShell 脚本调用 Windows PowerShell 5.1 的 System.Drawing 完成，
+        /// 而本项目强制使用 PowerShell 7（无 System.Drawing），故改到插件内执行。
+        /// </summary>
+        [CommandMethod("SS_GALLERY_CROP_IMAGES", CommandFlags.Modal | CommandFlags.Session)]
+        public static void CropGalleryImages()
+        {
+            Document doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+
+            string imagesRoot = @"D:\workspace\inventor\SteelStructureSuite\docs\images";
+            int processed = 0;
+            foreach (string sub in new[] { "components", "connections" })
+            {
+                string dir = Path.Combine(imagesRoot, sub);
+                if (!Directory.Exists(dir)) continue;
+                foreach (string png in Directory.GetFiles(dir, "*.png"))
+                {
+                    try
+                    {
+                        if (ConvertToLightCropped(png)) processed++;
+                    }
+                    catch { }
+                }
+            }
+
+            doc.Editor.WriteMessage($"\n[SteelStructureSuite 图库] 已裁剪 {processed} 张预览图（浅色背景 960x640）。");
+        }
+
+        /// <summary>把深/浅色背景统一替换为 #F8FAFC，并按模型像素范围裁剪缩放到 960x640。</summary>
+        private static bool ConvertToLightCropped(string pngPath)
+        {
+            if (!File.Exists(pngPath)) return false;
+
+            byte[] bytes = File.ReadAllBytes(pngPath);
+            using (var ms = new MemoryStream(bytes))
+            using (var srcRaw = (Bitmap)System.Drawing.Image.FromStream(ms))
+            using (var src = srcRaw.PixelFormat == PixelFormat.Format32bppArgb
+                ? (Bitmap)srcRaw.Clone()
+                : srcRaw.Clone(new Rectangle(0, 0, srcRaw.Width, srcRaw.Height), PixelFormat.Format32bppArgb))
+            {
+                int w = src.Width, h = src.Height;
+                var rect = new Rectangle(0, 0, w, h);
+                BitmapData data = src.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+                int stride = Math.Abs(data.Stride);
+                byte[] buf = new byte[stride * h];
+                Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+
+                int minX = w, minY = h, maxX = -1, maxY = -1;
+                const int darkBgR = 33, darkBgG = 40, darkBgB = 48;
+                const int lightBgR = 248, lightBgG = 250, lightBgB = 252;
+                for (int y = 0; y < h; y++)
+                {
+                    int row = y * stride;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int idx = row + x * 4;
+                        byte b = buf[idx], g = buf[idx + 1], r = buf[idx + 2];
+                        bool isTopRightButtons = x > w - 70 && y < 32;
+                        bool isDarkBg = Math.Abs(r - darkBgR) <= 18 && Math.Abs(g - darkBgG) <= 18 && Math.Abs(b - darkBgB) <= 18;
+                        bool isLightBg = Math.Abs(r - lightBgR) <= 10 && Math.Abs(g - lightBgG) <= 10 && Math.Abs(b - lightBgB) <= 10;
+                        bool isBg = isDarkBg || isLightBg;
+                        if (isBg || isTopRightButtons)
+                        {
+                            buf[idx] = 252; buf[idx + 1] = 250; buf[idx + 2] = 248; buf[idx + 3] = 255;
+                        }
+                        else
+                        {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+                Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+                src.UnlockBits(data);
+
+                const int outW = 960, outH = 640;
+                using (var dst = new Bitmap(outW, outH, PixelFormat.Format32bppArgb))
+                using (var g = Graphics.FromImage(dst))
+                {
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    g.Clear(Color.FromArgb(248, 250, 252));
+                    if (maxX > minX && maxY > minY)
+                    {
+                        int bw = maxX - minX + 1, bh = maxY - minY + 1;
+                        int pad = (int)(Math.Max(bw, bh) * 0.12);
+                        int cx0 = Math.Max(0, minX - pad), cy0 = Math.Max(0, minY - pad);
+                        int cx1 = Math.Min(w - 1, maxX + pad), cy1 = Math.Min(h - 1, maxY + pad);
+                        int cw = cx1 - cx0 + 1, ch = cy1 - cy0 + 1;
+                        double scale = Math.Min((outW - 32.0) / cw, (outH - 32.0) / ch);
+                        int dw = Math.Max(1, (int)(cw * scale)), dh = Math.Max(1, (int)(ch * scale));
+                        int dx = (outW - dw) / 2, dy = (outH - dh) / 2;
+                        g.DrawImage(src, new Rectangle(dx, dy, dw, dh), new Rectangle(cx0, cy0, cw, ch), GraphicsUnit.Pixel);
+                    }
+                    dst.Save(pngPath, ImageFormat.Png);
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -256,7 +368,7 @@ namespace SteelStructureSuite.Commands
                                     if (tr.GetObject(id, OpenMode.ForWrite) is Entity ent)
                                     {
                                         ent.Layer = GalleryLayerName;
-                                        ent.ColorIndex = 4;
+                                        ent.Color = GalleryBlue;
                                         try { extents.AddExtents(ent.GeometricExtents); } catch { }
                                     }
                                 }
@@ -278,7 +390,7 @@ namespace SteelStructureSuite.Commands
                                     if (tr.GetObject(id, OpenMode.ForWrite) is Entity ent)
                                     {
                                         ent.Layer = GalleryLayerName;
-                                        ent.ColorIndex = 4;
+                                        ent.Color = GalleryBlue;
                                         try { extents.AddExtents(ent.GeometricExtents); } catch { }
                                     }
                                 }
@@ -298,7 +410,7 @@ namespace SteelStructureSuite.Commands
                             else
                             {
                                 solid.Layer = GalleryLayerName;
-                                solid.ColorIndex = 4;
+                                solid.Color = GalleryBlue;
                                 ms.AppendEntity(solid);
                                 tr.AddNewlyCreatedDBObject(solid, true);
                                 extents = solid.GeometricExtents;
@@ -390,7 +502,7 @@ namespace SteelStructureSuite.Commands
                         if (tr.GetObject(cid, OpenMode.ForWrite) is Entity cent)
                         {
                             cent.Layer = GalleryLayerName;
-                            cent.ColorIndex = 4;
+                            cent.Color = GalleryBlue;
                         }
                     }
 
@@ -793,13 +905,12 @@ namespace SteelStructureSuite.Commands
 
         private static void EnsureGalleryLayer(Database db, Transaction tr)
         {
-            var cyanColor = Autodesk.AutoCAD.Colors.Color.FromColorIndex(
-                Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 4);
+            var galleryColor = GalleryBlue;
             LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
             if (lt.Has(GalleryLayerName))
             {
                 var existing = (LayerTableRecord)tr.GetObject(lt[GalleryLayerName], OpenMode.ForWrite);
-                existing.Color = cyanColor;
+                existing.Color = galleryColor;
                 return;
             }
 
@@ -807,7 +918,7 @@ namespace SteelStructureSuite.Commands
             var layer = new LayerTableRecord
             {
                 Name = GalleryLayerName,
-                Color = cyanColor
+                Color = galleryColor
             };
             lt.Add(layer);
             tr.AddNewlyCreatedDBObject(layer, true);
