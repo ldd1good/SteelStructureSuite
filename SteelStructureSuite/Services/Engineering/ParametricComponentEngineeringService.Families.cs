@@ -58,6 +58,15 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
 
                 // 筒仓/储罐/烟囱/塔架/火炬塔/单管塔
                 case ParametricStructureType.SteelSiloHopper:
@@ -224,6 +233,15 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                     return CalculationFamily.PowerMetallurgy;
 
                 // 6. Zone（区域组合，共 10 类）
@@ -605,6 +623,24 @@ namespace SteelStructureSuite.Services.Engineering
                     return new FamilyComponentSpec { Name = "火电大型锅炉钢架", Code = "DL/T 5047 / DL/T 5094", Prefix = "GLGJ", SpanMm = 16000, WidthMm = 14000, HeightMm = 36000, SecH = 600, SecB = 600, Tw = 24, Tf = 24, ConcLoad = 3200.0, Wind = 0.75, GridX = 5, GridY = 3, PrimarySection = "□600×600×24 锅炉主柱", SecondarySection = "HN700×300 横梁 + 顶板悬吊大梁", ControlCase = "锅炉悬吊满水重量下压弯与地震" };
                 case ParametricStructureType.OffshoreJacketFoundation:
                     return new FamilyComponentSpec { Name = "海上风电导管架基础与过渡段", Code = "NB/T 10105-2018 / API RP 2A", Prefix = "DGJ", SpanMm = 14000, WidthMm = 14000, HeightMm = 26000, DiaMm = 900, WallMm = 25, SecH = 900, SecB = 900, Tw = 25, Tf = 25, ConcLoad = 2800.0, Wind = 1.20, GridX = 4, GridY = 2, PrimarySection = "Φ900×25 四桩倾斜导管腿柱", SecondarySection = "Φ508×16 X 型管撑 + 过渡段法兰", ControlCase = "风浪流联合作用与管节点疲劳" };
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                    return new FamilyComponentSpec { Name = "500kV双回路直线钢管塔", Code = "DL/T 5154-2012 / DL/T 5486-2020", Prefix = "ZG500", SpanMm = 10000, WidthMm = 9500, HeightMm = 48000, DiaMm = 480, WallMm = 12, SecH = 480, SecB = 480, Tw = 12, Tf = 12, ConcLoad = 320.0, Wind = 0.90, GridX = 6, GridY = 3, PrimarySection = "Φ480×12 Q420/Q355 四肢主材钢管", SecondarySection = "Φ219×8 三层鼓型导线横担 + Φ140×6 交叉斜材", ControlCase = "500kV大风覆冰/断线组合下钢管主材压稳与法兰螺栓抗拉" };
+                case ParametricStructureType.SubstationGantry500kV:
+                    return new FamilyComponentSpec { Name = "500kV变电站多跨联合构架", Code = "DL/T 5457-2012 / DL/T 5218-2012", Prefix = "GJ500", SpanMm = 26000, WidthMm = 5200, HeightMm = 24200, DiaMm = 426, WallMm = 12, SecH = 426, SecB = 426, Tw = 12, Tf = 12, ConcLoad = 260.0, Wind = 0.65, GridX = 2, GridY = 1, PrimarySection = "Φ426×12 GZ-1三肢端柱 / GZ-2人字中柱", SecondarySection = "Φ273×8 GL-1三角形格构横梁 + BLZ-1避雷针 + DZ-1避雷线柱", ControlCase = "500kV导线张力、短路电动力与大风组合下柱顶位移及弦杆稳定" };
+                case ParametricStructureType.GantryEndColumn500kV:
+                    return new FamilyComponentSpec { Name = "500kV构架三肢钢管端柱(GZ-1)", Code = "DL/T 5457-2012 / B7382S-T0302-03", Prefix = "GZ1", SpanMm = 5200, WidthMm = 2400, HeightMm = 24200, DiaMm = 480, WallMm = 12, SecH = 480, SecB = 480, Tw = 12, Tf = 12, ConcLoad = 320.0, Wind = 0.65, GridX = 6, GridY = 1, PrimarySection = "3×Φ480×12 空间三肢主钢管", SecondarySection = "Φ159×6 横隔 + Φ114×5 三面斜腹杆 + 柱脚法兰", ControlCase = "端跨单侧导线张力与风荷载组合下三肢压弯稳定" };
+                case ParametricStructureType.GantryMidColumn500kV:
+                    return new FamilyComponentSpec { Name = "500kV构架双肢人字中柱(GZ-2)", Code = "DL/T 5457-2012 / B7382S-T0302-04", Prefix = "GZ2", SpanMm = 5050, WidthMm = 1500, HeightMm = 24200, DiaMm = 480, WallMm = 12, SecH = 480, SecB = 480, Tw = 12, Tf = 12, ConcLoad = 280.0, Wind = 0.65, GridX = 6, GridY = 1, PrimarySection = "2×Φ480×12 人字双肢主钢管", SecondarySection = "Φ159×6 横隔 + Φ114×5 交叉斜腹杆 + 柱脚法兰", ControlCase = "顺线路方向导线张力与断线工况下人字柱面内稳定" };
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                    return new FamilyComponentSpec { Name = "500kV三角形格构挂线横梁(GL-1)", Code = "DL/T 5457-2012 / B7382S-T0302-05", Prefix = "GL1", SpanMm = 26000, WidthMm = 1550, HeightMm = 2100, DiaMm = 273, WallMm = 8, SecH = 273, SecB = 273, Tw = 8, Tf = 8, UniformLoad = 12.0, ConcLoad = 140.0, Wind = 0.60, GridX = 12, GridY = 1, PrimarySection = "Φ273×8 上弦 + 2×Φ219×8 下弦钢管", SecondarySection = "Φ114×5 三角形斜腹杆与底面平联", ControlCase = "挂线集中荷载与大风组合下格构梁挠度 L/400 及上弦稳定" };
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                    return new FamilyComponentSpec { Name = "构架梁上格栅检修走道(GDB)", Code = "YB/T 4001.1-2007 / B7382S-T0302-06", Prefix = "GDB", SpanMm = 6982, WidthMm = 400, HeightMm = 120, SecH = 50, SecB = 50, Tw = 5, Tf = 5, AreaLoad = 2.0, Wind = 0.45, GridX = 7, GridY = 1, PrimarySection = "2×L50×5 边角钢 + G203/40/50 钢格栅", SecondarySection = "Φ32×3 固定支腿管 + M12 连接螺栓", ControlCase = "检修活荷载下走道纵梁抗弯与挠度 L/250" };
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                    return new FamilyComponentSpec { Name = "500kV构架柱顶避雷线柱(DZ-1)", Code = "DL/T 5457-2012 / B7382S-T0302-07", Prefix = "DZ1", SpanMm = 1000, WidthMm = 1000, HeightMm = 7800, DiaMm = 480, WallMm = 12, SecH = 480, SecB = 480, Tw = 12, Tf = 12, ConcLoad = 45.0, Wind = 0.70, GridX = 1, GridY = 1, PrimarySection = "Φ480×12 悬臂圆钢管", SecondarySection = "顶部挂线耳板 + 底部加劲法兰盘(16×M27)", ControlCase = "避雷线张力与风载下根部悬臂弯矩及法兰螺栓抗拉" };
+                case ParametricStructureType.TaperedLightningRod500kV:
+                    return new FamilyComponentSpec { Name = "500kV多段变径法兰避雷针(BLZ-1)", Code = "DL/T 5457-2012 / B7382S-T0302-08", Prefix = "BLZ1", SpanMm = 1200, WidthMm = 1200, HeightMm = 25800, DiaMm = 480, WallMm = 12, SecH = 480, SecB = 480, Tw = 12, Tf = 12, ConcLoad = 20.0, Wind = 0.75, GridX = 6, GridY = 1, PrimarySection = "Φ480→Φ377→Φ299→Φ219→Φ121→Φ56 变径钢管", SecondarySection = "6段高强螺栓连接法兰盘 + 底座加劲肋", ControlCase = "风振/脉动风荷载下避雷针根部抗弯与顶部风致位移" };
+                case ParametricStructureType.GantryAccessLadder500kV:
+                    return new FamilyComponentSpec { Name = "500kV构架爬梯与防坠落装置(GT)", Code = "GB 4053.1-2009 / B7382S-T0302-09", Prefix = "GT", SpanMm = 800, WidthMm = 440, HeightMm = 12000, DiaMm = 42, WallMm = 4, SecH = 42, SecB = 42, Tw = 4, Tf = 4, ConcLoad = 12.0, Wind = 0.50, GridX = 5, GridY = 1, PrimarySection = "2×Φ42×4 梯边钢管 + Φ20 踏棍", SecondarySection = "中央防坠落导轨 + L70×6 抱箍支架 + 防攀爬安全门", ControlCase = "检修人员攀爬及防坠落冲击荷载下梯框与抱箍抗剪" };
 
                 default:
                     return new FamilyComponentSpec { Name = type.ToString(), Code = "GB 50017-2017《钢结构设计标准》", Prefix = "GJ", SpanMm = 6000, WidthMm = 3000, HeightMm = 3600, SecH = 300, SecB = 150, Tw = 8, Tf = 12, UniformLoad = 14.0, AreaLoad = 2.0, ConcLoad = 80, Wind = 0.50, GridX = 2, GridY = 1, PrimarySection = "HN300×150×8×12", SecondarySection = "配套连接件", ControlCase = "基本荷载组合" };

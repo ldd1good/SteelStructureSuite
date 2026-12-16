@@ -2,7 +2,7 @@
 ;  SteelStructureSuite（参数化钢结构套件）安装脚本（Inno Setup 6.x）
 ;    · 以 Autodesk Bundle 统一自适应应用包形式安装到受 SECURELOAD=1 信任的系统插件目录：
 ;      C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
-;    · 目标版本：AutoCAD / Plant 3D 2019 ~ 2026+ 全系列自适应，Windows 10/11 x64
+;    · 目标版本：AutoCAD / Plant 3D 2018 ~ 2026+ 全系列自适应，Windows 10/11 x64
 ;
 ;  编译方式：
 ;    1) 先用 pwsh tools\Publish.ps1 生成统一 Bundle 与各版本编译产物
@@ -12,7 +12,7 @@
 #define AppName "参数化钢结构套件"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "2.3.1"
+  #define AppVersion "2.3.2"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"
@@ -61,10 +61,10 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 Name: "{#BundleDir}"; Permissions: users-readexec
 
 [Files]
-; 统一 Bundle 自动加载清单（内含 2019~2026 对应 Components 配置，根据 CAD 运行时版本自动匹配加载）
+; 统一 Bundle 自动加载清单（内含 2018~2026 对应 Components 配置，根据 CAD 运行时版本自动匹配加载）
 Source: "PackageContents.xml"; DestDir: "{#BundleDir}"; Flags: ignoreversion
 
-; 2019~2020 模块 (.NET 4.8)
+; 2018~2020 模块 (.NET 4.8)
 Source: "{#RuntimeDirR23}\SteelStructureSuite.dll"; DestDir: "{#BundleDir}\Contents\2019"; Flags: ignoreversion
 Source: "{#RuntimeDirR23}\SteelStructureSuite.pdb"; DestDir: "{#BundleDir}\Contents\2019"; Flags: ignoreversion skipifsourcedoesntexist
 

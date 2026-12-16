@@ -71,7 +71,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             int code = (int)type;
             return code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                && code <= (int)ParametricStructureType.OffshoreJacketFoundation;
+                && code <= (int)ParametricStructureType.GantryAccessLadder500kV;
         }
 
         /// <summary>
@@ -6376,6 +6376,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var s in eSegs)
@@ -6664,12 +6673,116 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var s in eSegs)
                     {
                         SectionProfile prof = s.ProfileRole == 0 ? colProf : (s.ProfileRole == 1 ? beamProf : braceProf);
                         AddMember(parts, s.Name, prof, new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
+                    }
+
+                    // 为 500kV 电力构件补充真实柱脚法兰底板、柱顶节点板、分段法兰、走道格栅板与安全门实体
+                    if (p.StructureType == ParametricStructureType.TubularTransmissionTower500kV)
+                    {
+                        double baseW = Math.Max(4000.0, sp);
+                        double hBase = baseW * 0.5;
+                        double footW = Math.Max(780.0, colProf.H + 300.0);
+                        foreach (double sx in new[] { -1.0, 1.0 })
+                            foreach (double sy in new[] { -1.0, 1.0 })
+                                AddBasePlate(parts, "塔脚法兰底板", new Point3d(sx * hBase, sy * hBase, 0), footW, footW, 36.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.SubstationGantry500kV)
+                    {
+                        double baySpan = Math.Max(12000.0, sp);
+                        double baseHalfY = Math.Max(1600.0, wd * 0.5);
+                        double colH = Math.Max(14000.0, ht);
+                        int nBays = Math.Max(1, Math.Min(8, p.BayCount));
+                        double endOutX = Math.Max(1800.0, wd * 0.45);
+                        double footW = Math.Max(680.0, colProf.H + 240.0);
+
+                        for (int i = 0; i <= nBays; i++)
+                        {
+                            double xCol = i * baySpan;
+                            bool isEndCol = (i == 0 || i == nBays);
+                            double outDir = (i == 0) ? -1.0 : 1.0;
+
+                            AddBasePlate(parts, "构架柱脚法兰底板", new Point3d(xCol, -baseHalfY, 0), footW, footW, 32.0);
+                            AddBasePlate(parts, "构架柱脚法兰底板", new Point3d(xCol, baseHalfY, 0), footW, footW, 32.0);
+                            if (isEndCol)
+                                AddBasePlate(parts, "GZ-1端柱外肢底板", new Point3d(xCol + outDir * endOutX, 0, 0), footW, footW, 32.0);
+
+                            // 构架柱顶刚性法兰节点板
+                            AddBasePlate(parts, "构架柱顶节点板", new Point3d(xCol, 0, colH - 20.0), 1100.0, 1100.0, 40.0);
+                        }
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryEndColumn500kV)
+                    {
+                        double baseHalfY = Math.Max(1400.0, sp * 0.5);
+                        double outX = Math.Max(1600.0, wd);
+                        double colH = Math.Max(10000.0, ht);
+                        double footW = Math.Max(680.0, colProf.H + 240.0);
+                        AddBasePlate(parts, "GZ-1柱脚法兰底板", new Point3d(0, -baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-1柱脚法兰底板", new Point3d(0, baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-1外肢法兰底板", new Point3d(-outX, 0, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-1柱顶刚性节点板", new Point3d(-120.0, 0, colH - 20.0), 1150.0, 1150.0, 40.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryMidColumn500kV)
+                    {
+                        double baseHalfY = Math.Max(1400.0, sp * 0.5);
+                        double colH = Math.Max(10000.0, ht);
+                        double footW = Math.Max(680.0, colProf.H + 240.0);
+                        AddBasePlate(parts, "GZ-2柱脚法兰底板", new Point3d(0, -baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-2柱脚法兰底板", new Point3d(0, baseHalfY, 0), footW, footW, 32.0);
+                        AddBasePlate(parts, "GZ-2柱顶连接封板", new Point3d(0, 0, colH - 20.0), 700.0, 1440.0, 36.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryLatticeBeam500kV)
+                    {
+                        double beamSpan = Math.Max(8000.0, sp);
+                        double halfW = Math.Max(550.0, wd * 0.5);
+                        double beamH = Math.Max(1200.0, ht);
+                        AddBasePlate(parts, "GL-1端头法兰连接板", new Point3d(0, 0, beamH), 420.0, 420.0, 24.0);
+                        AddBasePlate(parts, "GL-1端头法兰连接板", new Point3d(beamSpan, 0, beamH), 420.0, 420.0, 24.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(0, -halfW, 0), 340.0, 340.0, 20.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(0, halfW, 0), 340.0, 340.0, 20.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(beamSpan, -halfW, 0), 340.0, 340.0, 20.0);
+                        AddBasePlate(parts, "GL-1下弦端板", new Point3d(beamSpan, halfW, 0), 340.0, 340.0, 20.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryBeamWalkway500kV)
+                    {
+                        double walkLen = Math.Max(2000.0, sp);
+                        double deckW = Math.Max(340.0, wd - 22.0);
+                        AddBasePlate(parts, "GDB钢格栅走道板", new Point3d(walkLen * 0.5, 0, -10.0), walkLen, deckW, 20.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryGroundWirePost500kV)
+                    {
+                        double postH = Math.Max(3000.0, ht);
+                        double flgW = Math.Max(680.0, colProf.H + 200.0);
+                        AddBasePlate(parts, "DZ-1底部加劲法兰盘", new Point3d(0, 0, 0), flgW, flgW, 28.0);
+                        AddBasePlate(parts, "DZ-1顶部封板", new Point3d(0, 0, postH), colProf.H + 60.0, colProf.H + 60.0, 20.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.TaperedLightningRod500kV)
+                    {
+                        double rodH = Math.Max(10000.0, ht);
+                        double flgBase = Math.Max(680.0, colProf.H + 200.0);
+                        AddBasePlate(parts, "BLZ-1底座法兰盘", new Point3d(0, 0, 0), flgBase, flgBase, 28.0);
+                        double[] flgRates = { 0.31, 0.56, 0.76, 0.93 };
+                        double[] flgSizes = { flgBase * 0.92, flgBase * 0.76, flgBase * 0.62, flgBase * 0.48 };
+                        for (int f = 0; f < flgRates.Length; f++)
+                            AddBasePlate(parts, "BLZ-1分段连接法兰", new Point3d(0, 0, rodH * flgRates[f]), flgSizes[f], flgSizes[f], 22.0);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryAccessLadder500kV)
+                    {
+                        double doorW = Math.Max(420.0, wd + 20.0);
+                        AddBasePlate(parts, "GT防攀爬安全门板", new Point3d(30.0, 0, 1800.0), 16.0, doorW, 900.0);
                     }
                     break;
                 }
@@ -6839,6 +6952,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var g in eSegs.GroupBy(s => new { s.Name, s.ProfileRole }))
@@ -6846,6 +6968,44 @@ namespace SteelStructureSuite.Services.Modeling
                         SectionProfile prof = g.Key.ProfileRole == 0 ? col : (g.Key.ProfileRole == 1 ? beam : brace);
                         double avgLen = g.Average(s => Math.Sqrt(Math.Pow(s.X1 - s.X0, 2) + Math.Pow(s.Y1 - s.Y0, 2) + Math.Pow(s.Z1 - s.Z0, 2)));
                         addRow(g.Key.Name, prof, g.Count(), Math.Max(100.0, avgLen));
+                    }
+                    if (p.StructureType == ParametricStructureType.TubularTransmissionTower500kV)
+                        addPlate("塔脚法兰底板与加劲肋", 36, Math.Max(780.0, col.H + 300.0), Math.Max(780.0, col.H + 300.0), 4);
+                    else if (p.StructureType == ParametricStructureType.SubstationGantry500kV)
+                    {
+                        int nBays = Math.Max(1, Math.Min(8, bays));
+                        addPlate("构架柱脚法兰底板", 32, Math.Max(680.0, col.H + 240.0), Math.Max(680.0, col.H + 240.0), (nBays + 1) * 2 + 2);
+                        addPlate("构架柱顶节点板", 40, 1100.0, 1100.0, nBays + 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryEndColumn500kV)
+                    {
+                        addPlate("GZ-1柱脚法兰底板", 32, Math.Max(680.0, col.H + 240.0), Math.Max(680.0, col.H + 240.0), 3);
+                        addPlate("GZ-1柱顶刚性节点板", 40, 1150.0, 1150.0, 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryMidColumn500kV)
+                    {
+                        addPlate("GZ-2柱脚法兰底板", 32, Math.Max(680.0, col.H + 240.0), Math.Max(680.0, col.H + 240.0), 2);
+                        addPlate("GZ-2柱顶连接封板", 36, 700.0, 1440.0, 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryLatticeBeam500kV)
+                    {
+                        addPlate("GL-1端部连接法兰与耳板", 24, 420.0, 420.0, 6);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryBeamWalkway500kV)
+                    {
+                        addPlate("GDB钢格栅板(G203/40/50)", 20, Math.Max(2000.0, sp), Math.Max(340.0, wd - 22.0), 1);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryGroundWirePost500kV)
+                    {
+                        addPlate("DZ-1底部加劲法兰与顶封板", 28, Math.Max(680.0, col.H + 200.0), Math.Max(680.0, col.H + 200.0), 2);
+                    }
+                    else if (p.StructureType == ParametricStructureType.TaperedLightningRod500kV)
+                    {
+                        addPlate("BLZ-1底座与分段连接法兰盘", 24, Math.Max(520.0, col.H + 120.0), Math.Max(520.0, col.H + 120.0), 5);
+                    }
+                    else if (p.StructureType == ParametricStructureType.GantryAccessLadder500kV)
+                    {
+                        addPlate("GT防攀爬安全门", 16, Math.Max(420.0, wd + 20.0), 900.0, 1);
                     }
                     break;
                 }

@@ -328,6 +328,42 @@ namespace SteelStructureSuite.Services.Modeling
                     input.Span = 12000.0; input.Length = 6000.0; input.Height = 6000.0; input.BayCount = 6;
                     input.ColH = 350.0; input.ColB = 350.0; input.BeamH = 350.0; input.BeamB = 180.0; input.BraceH = 180.0; input.BraceB = 180.0;
                     break;
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                    input.Span = 10000.0; input.Length = 9500.0; input.Height = 48000.0; input.BayCount = 6;
+                    input.ColH = 480.0; input.ColB = 480.0; input.BeamH = 219.0; input.BeamB = 219.0; input.BraceH = 140.0; input.BraceB = 140.0;
+                    break;
+                case ParametricStructureType.SubstationGantry500kV:
+                    input.Span = 26000.0; input.Length = 5200.0; input.Height = 24200.0; input.BayCount = 2;
+                    input.ColH = 426.0; input.ColB = 426.0; input.BeamH = 273.0; input.BeamB = 273.0; input.BraceH = 114.0; input.BraceB = 114.0;
+                    break;
+                case ParametricStructureType.GantryEndColumn500kV:
+                    input.Span = 5200.0; input.Length = 2400.0; input.Height = 24200.0; input.BayCount = 6;
+                    input.ColH = 480.0; input.ColB = 480.0; input.BeamH = 159.0; input.BeamB = 159.0; input.BraceH = 114.0; input.BraceB = 114.0;
+                    break;
+                case ParametricStructureType.GantryMidColumn500kV:
+                    input.Span = 5050.0; input.Length = 1500.0; input.Height = 24200.0; input.BayCount = 6;
+                    input.ColH = 480.0; input.ColB = 480.0; input.BeamH = 159.0; input.BeamB = 159.0; input.BraceH = 114.0; input.BraceB = 114.0;
+                    break;
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                    input.Span = 26000.0; input.Length = 1550.0; input.Height = 2100.0; input.BayCount = 12;
+                    input.ColH = 273.0; input.ColB = 273.0; input.BeamH = 219.0; input.BeamB = 219.0; input.BraceH = 114.0; input.BraceB = 114.0;
+                    break;
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                    input.Span = 6982.0; input.Length = 400.0; input.Height = 120.0; input.BayCount = 7;
+                    input.ColH = 50.0; input.ColB = 50.0; input.BeamH = 50.0; input.BeamB = 50.0; input.BraceH = 32.0; input.BraceB = 32.0;
+                    break;
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                    input.Span = 1000.0; input.Length = 1000.0; input.Height = 7800.0; input.BayCount = 1;
+                    input.ColH = 480.0; input.ColB = 480.0; input.BeamH = 120.0; input.BeamB = 120.0; input.BraceH = 89.0; input.BraceB = 89.0;
+                    break;
+                case ParametricStructureType.TaperedLightningRod500kV:
+                    input.Span = 1200.0; input.Length = 1200.0; input.Height = 25800.0; input.BayCount = 6;
+                    input.ColH = 480.0; input.ColB = 480.0; input.BeamH = 299.0; input.BeamB = 299.0; input.BraceH = 127.0; input.BraceB = 127.0;
+                    break;
+                case ParametricStructureType.GantryAccessLadder500kV:
+                    input.Span = 800.0; input.Length = 440.0; input.Height = 12000.0; input.BayCount = 5;
+                    input.ColH = 60.0; input.ColB = 60.0; input.BeamH = 42.0; input.BeamB = 42.0; input.BraceH = 25.0; input.BraceB = 25.0;
+                    break;
 
                 // 门架与大跨厂房
                 case ParametricStructureType.PortalFrame:
@@ -495,6 +531,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                     return true;
 
                 default:
@@ -539,6 +584,15 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.BulkTransferStationFrame:
                 case ParametricStructureType.BoilerSteelFrame:
                 case ParametricStructureType.OffshoreJacketFoundation:
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                case ParametricStructureType.SubstationGantry500kV:
+                case ParametricStructureType.GantryEndColumn500kV:
+                case ParametricStructureType.GantryMidColumn500kV:
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                case ParametricStructureType.TaperedLightningRod500kV:
+                case ParametricStructureType.GantryAccessLadder500kV:
                     BuildExtendedComponentSegmentsFamily(ctx);
                     break;
 

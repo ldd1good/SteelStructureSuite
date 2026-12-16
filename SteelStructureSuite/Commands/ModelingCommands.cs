@@ -1396,6 +1396,33 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_OFFSHORE_JACKET", CommandFlags.Modal)]
         public void CreateOffshoreJacketFoundation() => RunCommandSafely("SS_OFFSHORE_JACKET", () => CreateStructureInteractive(ParametricStructureType.OffshoreJacketFoundation));
 
+        [CommandMethod("SS_TOWER_500KV", CommandFlags.Modal)]
+        public void CreateTubularTransmissionTower500kV() => RunCommandSafely("SS_TOWER_500KV", () => CreateStructureInteractive(ParametricStructureType.TubularTransmissionTower500kV));
+
+        [CommandMethod("SS_GANTRY_500KV", CommandFlags.Modal)]
+        public void CreateSubstationGantry500kV() => RunCommandSafely("SS_GANTRY_500KV", () => CreateStructureInteractive(ParametricStructureType.SubstationGantry500kV));
+
+        [CommandMethod("SS_GANTRY_GZ1", CommandFlags.Modal)]
+        public void CreateGantryEndColumn500kV() => RunCommandSafely("SS_GANTRY_GZ1", () => CreateStructureInteractive(ParametricStructureType.GantryEndColumn500kV));
+
+        [CommandMethod("SS_GANTRY_GZ2", CommandFlags.Modal)]
+        public void CreateGantryMidColumn500kV() => RunCommandSafely("SS_GANTRY_GZ2", () => CreateStructureInteractive(ParametricStructureType.GantryMidColumn500kV));
+
+        [CommandMethod("SS_GANTRY_GL1", CommandFlags.Modal)]
+        public void CreateGantryLatticeBeam500kV() => RunCommandSafely("SS_GANTRY_GL1", () => CreateStructureInteractive(ParametricStructureType.GantryLatticeBeam500kV));
+
+        [CommandMethod("SS_GANTRY_GDB", CommandFlags.Modal)]
+        public void CreateGantryBeamWalkway500kV() => RunCommandSafely("SS_GANTRY_GDB", () => CreateStructureInteractive(ParametricStructureType.GantryBeamWalkway500kV));
+
+        [CommandMethod("SS_GANTRY_DZ1", CommandFlags.Modal)]
+        public void CreateGantryGroundWirePost500kV() => RunCommandSafely("SS_GANTRY_DZ1", () => CreateStructureInteractive(ParametricStructureType.GantryGroundWirePost500kV));
+
+        [CommandMethod("SS_GANTRY_BLZ1", CommandFlags.Modal)]
+        public void CreateTaperedLightningRod500kV() => RunCommandSafely("SS_GANTRY_BLZ1", () => CreateStructureInteractive(ParametricStructureType.TaperedLightningRod500kV));
+
+        [CommandMethod("SS_GANTRY_GT", CommandFlags.Modal)]
+        public void CreateGantryAccessLadder500kV() => RunCommandSafely("SS_GANTRY_GT", () => CreateStructureInteractive(ParametricStructureType.GantryAccessLadder500kV));
+
         [CommandMethod("SS_DSTV_EXPORT", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void ExportDstvNc1()
         {
@@ -6097,6 +6124,51 @@ namespace SteelStructureSuite.Commands
                     p.Span = 14000; p.Length = 14000; p.Height = 26000; p.BayCount = 4;
                     p.ColumnSection = "P426x12"; p.BeamSection = "P325x10"; p.BraceSection = "P273x8";
                     if (!queryExistingTags) p.Tag = "DGJ-101";
+                    break;
+                case ParametricStructureType.TubularTransmissionTower500kV:
+                    p.Span = 10000; p.Length = 9500; p.Height = 48000; p.BayCount = 6;
+                    p.ColumnSection = "P480x12"; p.BeamSection = "P219x8"; p.BraceSection = "P140x6";
+                    if (!queryExistingTags) p.Tag = "ZG500-101";
+                    break;
+                case ParametricStructureType.SubstationGantry500kV:
+                    p.Span = 26000; p.Length = 5200; p.Height = 24200; p.BayCount = 2;
+                    p.ColumnSection = "P426x12"; p.BeamSection = "P273x8"; p.BraceSection = "P114x5";
+                    if (!queryExistingTags) p.Tag = "GJ500-101";
+                    break;
+                case ParametricStructureType.GantryEndColumn500kV:
+                    p.Span = 5200; p.Length = 2400; p.Height = 24200; p.BayCount = 6;
+                    p.ColumnSection = "P480x12"; p.BeamSection = "P159x6"; p.BraceSection = "P114x5";
+                    if (!queryExistingTags) p.Tag = "GZ1-101";
+                    break;
+                case ParametricStructureType.GantryMidColumn500kV:
+                    p.Span = 5050; p.Length = 1500; p.Height = 24200; p.BayCount = 6;
+                    p.ColumnSection = "P480x12"; p.BeamSection = "P159x6"; p.BraceSection = "P114x5";
+                    if (!queryExistingTags) p.Tag = "GZ2-101";
+                    break;
+                case ParametricStructureType.GantryLatticeBeam500kV:
+                    p.Span = 26000; p.Length = 1550; p.Height = 2100; p.BayCount = 12;
+                    p.ColumnSection = "P273x8"; p.BeamSection = "P219x8"; p.BraceSection = "P114x5";
+                    if (!queryExistingTags) p.Tag = "GL1-101";
+                    break;
+                case ParametricStructureType.GantryBeamWalkway500kV:
+                    p.Span = 6982; p.Length = 400; p.Height = 120; p.BayCount = 7;
+                    p.ColumnSection = "L50x50x5"; p.BeamSection = "L50x50x5"; p.BraceSection = "P32x3.2";
+                    if (!queryExistingTags) p.Tag = "GDB-101";
+                    break;
+                case ParametricStructureType.GantryGroundWirePost500kV:
+                    p.Span = 1000; p.Length = 1000; p.Height = 7800; p.BayCount = 1;
+                    p.ColumnSection = "P480x12"; p.BeamSection = "P114x5"; p.BraceSection = "P89x4";
+                    if (!queryExistingTags) p.Tag = "DZ1-101";
+                    break;
+                case ParametricStructureType.TaperedLightningRod500kV:
+                    p.Span = 1200; p.Length = 1200; p.Height = 25800; p.BayCount = 6;
+                    p.ColumnSection = "P480x12"; p.BeamSection = "P299x10"; p.BraceSection = "P127x5";
+                    if (!queryExistingTags) p.Tag = "BLZ1-101";
+                    break;
+                case ParametricStructureType.GantryAccessLadder500kV:
+                    p.Span = 800; p.Length = 440; p.Height = 12000; p.BayCount = 5;
+                    p.ColumnSection = "L70x70x6"; p.BeamSection = "P42x3.5"; p.BraceSection = "P25x2.5";
+                    if (!queryExistingTags) p.Tag = "GT-101";
                     break;
             }
 

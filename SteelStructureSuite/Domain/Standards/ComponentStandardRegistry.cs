@@ -410,6 +410,15 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.WindTurbineTower),
                                 RequireStruct(ParametricStructureType.EnergyStoragePlatform),
                                 RequireStruct(ParametricStructureType.TransmissionLineTower),
+                                RequireStruct(ParametricStructureType.TubularTransmissionTower500kV),
+                                RequireStruct(ParametricStructureType.SubstationGantry500kV),
+                                RequireStruct(ParametricStructureType.GantryEndColumn500kV),
+                                RequireStruct(ParametricStructureType.GantryMidColumn500kV),
+                                RequireStruct(ParametricStructureType.GantryLatticeBeam500kV),
+                                RequireStruct(ParametricStructureType.GantryBeamWalkway500kV),
+                                RequireStruct(ParametricStructureType.GantryGroundWirePost500kV),
+                                RequireStruct(ParametricStructureType.TaperedLightningRod500kV),
+                                RequireStruct(ParametricStructureType.GantryAccessLadder500kV),
                                 RequireStruct(ParametricStructureType.BulkTransferStationFrame),
                                 RequireStruct(ParametricStructureType.BoilerSteelFrame),
                                 RequireStruct(ParametricStructureType.OffshoreJacketFoundation)
@@ -1862,6 +1871,51 @@ namespace SteelStructureSuite.Domain.Standards
                     "NB/T 10105-2018", "API RP 2A",
                     "四桩倾斜导管腿柱、多层X型管撑、泥面桩套筒与上部风电过渡段。",
                     true, true, ParametricStructureType.OffshoreJacketFoundation, null, "API RP 2A"),
+
+                Entry("STRUCT_TOWER_500KV", "500kV双回路直线钢管塔", "参数化构件", "电力冶金与新能源", "SS_TOWER_500KV", "tower",
+                    "DL/T 5154-2012", "DL/T 5486-2020 / V3-5G2W9A-ZG6",
+                    "500kV双回路直线钢管塔，含四肢大口径钢管主材、折线收分塔身、三层鼓型空间导线横担、顶部地线支架与塔脚法兰底板。",
+                    true, true, ParametricStructureType.TubularTransmissionTower500kV, null, "DL/T 5486-2020"),
+
+                Entry("STRUCT_GANTRY_500KV", "500kV变电站多跨联合构架", "参数化构件", "电力冶金与新能源", "SS_GANTRY_500KV", "gantry",
+                    "DL/T 5457-2012", "DL/T 5218-2012 / B7382S-T0302",
+                    "500kV变电站多跨联合构架，含GZ-1三肢钢管端柱、GZ-2双肢人字中柱、GL-1三角形空间格构挂线横梁、GDB梁上检修走道、BLZ-1避雷针与DZ-1避雷线柱。",
+                    true, true, ParametricStructureType.SubstationGantry500kV, null, "DL/T 5218-2012"),
+
+                Entry("STRUCT_GANTRY_GZ1_500KV", "500kV构架三肢钢管端柱(GZ-1)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_GZ1", "gantry",
+                    "DL/T 5457-2012", "B7382S-T0302-03 / DL/T 5218-2012",
+                    "500kV构架独立三肢空间钢管格构端柱(GZ-1)，底面三角形三肢布置，含水平横隔、三面交叉斜腹杆、柱脚法兰底板与柱顶刚性节点板。",
+                    true, true, ParametricStructureType.GantryEndColumn500kV, null, "DL/T 5218-2012"),
+
+                Entry("STRUCT_GANTRY_GZ2_500KV", "500kV构架双肢人字中柱(GZ-2)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_GZ2", "gantry",
+                    "DL/T 5457-2012", "B7382S-T0302-04 / DL/T 5218-2012",
+                    "500kV构架独立双肢钢管人字格构中柱(GZ-2)，含双主钢管、分段水平横隔与交叉腹杆、柱脚法兰底板与柱顶连接封板。",
+                    true, true, ParametricStructureType.GantryMidColumn500kV, null, "DL/T 5218-2012"),
+
+                Entry("STRUCT_GANTRY_GL1_500KV", "500kV三角形格构挂线横梁(GL-1)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_GL1", "truss",
+                    "DL/T 5457-2012", "B7382S-T0302-05 / DL/T 5218-2012",
+                    "500kV变电站正三角形空间格构挂线横梁(GL-1)，含1上弦2下弦钢管、两侧斜腹杆、底面平联及端部法兰连接板。",
+                    true, true, ParametricStructureType.GantryLatticeBeam500kV, null, "DL/T 5218-2012"),
+
+                Entry("STRUCT_GANTRY_GDB_500KV", "构架梁上格栅检修走道(GDB)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_GDB", "platform",
+                    "YB/T 4001.1-2007", "B7382S-T0302-06 / DL/T 5457-2012",
+                    "500kV构架格构横梁内部检修走道(GDB-1/GDB-2)，含L50×5边角钢纵梁、G203热镀锌钢格栅板及底部固定连接管。",
+                    true, true, ParametricStructureType.GantryBeamWalkway500kV, null, "DL/T 5457-2012"),
+
+                Entry("STRUCT_GANTRY_DZ1_500KV", "500kV构架柱顶避雷线柱(DZ-1)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_DZ1", "tower",
+                    "DL/T 5457-2012", "B7382S-T0302-07 / DL/T 5218-2012",
+                    "500kV构架柱顶独立圆形钢管避雷线柱(DZ-1)，含Φ480主钢管、底部加劲法兰盘、顶封板与避雷线挂线耳板。",
+                    true, true, ParametricStructureType.GantryGroundWirePost500kV, null, "DL/T 5218-2012"),
+
+                Entry("STRUCT_GANTRY_BLZ1_500KV", "500kV多段变径法兰避雷针(BLZ-1)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_BLZ1", "tower",
+                    "DL/T 5457-2012", "B7382S-T0302-08 / DL/T 5218-2012",
+                    "500kV构架柱顶6段变径圆管避雷针(BLZ-1)，从Φ480逐级变径至Φ56针尖，配底座与各分段连接法兰盘。",
+                    true, true, ParametricStructureType.TaperedLightningRod500kV, null, "DL/T 5218-2012"),
+
+                Entry("STRUCT_GANTRY_GT_500KV", "500kV构架爬梯与防坠落装置(GT)", "参数化构件", "电力冶金与新能源", "SS_GANTRY_GT", "stair",
+                    "GB 4053.1-2009", "B7382S-T0302-09/10 / DL/T 5457-2012",
+                    "500kV构架柱身专用直爬梯(GT-1/GT-2)，含双立管踏棍、中央防坠落导轨、柱身固定抱箍支架及底部防攀爬安全门。",
+                    true, true, ParametricStructureType.GantryAccessLadder500kV, null, "DL/T 5457-2012"),
 
                 // ==================== 九、节点深化（12 类国标深化节点 + 5 项节点辅助命令） ====================
                 Entry("CMD_CONN_CATALOG", "节点库", "节点深化", "节点库", "SS_CONN_CATALOG", "catalog",

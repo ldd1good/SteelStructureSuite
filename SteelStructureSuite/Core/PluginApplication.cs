@@ -29,13 +29,49 @@ namespace SteelStructureSuite.Core
         private static bool _ribbonAutoLoaded;
         private static readonly System.Collections.Generic.HashSet<Document> CacheHookedDocs =
             new System.Collections.Generic.HashSet<Document>();
+        private static bool _hostResolverRegistered;
 
         public static bool IsOverruleEnabled => _overrulesRegistered;
+
+        /// <summary>
+        /// 兼容 AutoCAD 2018 (R22.0) 等低版本宿主：将 AcDbMgd/AcCoreMgd/AcMgd/AdWindows
+        /// 按短名转发至当前进程已加载的宿主程序集，避免主版本号差异导致加载失败。
+        /// </summary>
+        private static void EnsureHostAssemblyResolver()
+        {
+            if (_hostResolverRegistered) return;
+            _hostResolverRegistered = true;
+            AppDomain.CurrentDomain.AssemblyResolve += OnResolveHostAssembly;
+        }
+
+        private static System.Reflection.Assembly OnResolveHostAssembly(object sender, ResolveEventArgs args)
+        {
+            try
+            {
+                string reqName = new System.Reflection.AssemblyName(args.Name).Name;
+                if (string.IsNullOrEmpty(reqName)) return null;
+                if (string.Equals(reqName, "acdbmgd", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(reqName, "accoremgd", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(reqName, "acmgd", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(reqName, "adwindows", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(reqName, "acdbmgdbrep", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (System.Reflection.Assembly loaded in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        if (string.Equals(loaded.GetName().Name, reqName, StringComparison.OrdinalIgnoreCase))
+                            return loaded;
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
 
         public void Initialize()
         {
             try
             {
+                EnsureHostAssemblyResolver();
                 EnableOverrules();
                 SteelContextMenu.RegisterContextMenu();
                 BindDoubleClickEditHandler();

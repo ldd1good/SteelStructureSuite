@@ -25,7 +25,7 @@ namespace SteelStructureSuite.Tests
                 .Cast<ParametricStructureType>()
                 .ToList();
 
-            Assert.Equal(137, allValues.Count);
+            Assert.Equal(146, allValues.Count);
             Assert.Equal(ParametricStructureType.SingleSlopePortalFrame, (ParametricStructureType)79);
             Assert.Equal(ParametricStructureType.BillboardTrafficPole, (ParametricStructureType)115);
             Assert.Equal(ParametricStructureType.SteelBoxGirderBridge, (ParametricStructureType)116);

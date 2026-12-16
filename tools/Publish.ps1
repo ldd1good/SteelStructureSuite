@@ -36,7 +36,7 @@ if (-not $msbuild -or -not (Test-Path $msbuild)) { throw '找不到 MSBuild.exe�
 
 # 各大版本编译目标
 $targets = @(
-    @{ Key = 'R23'; SubDir = '2019'; Series = 'AutoCAD 2019~2020 (R23)'; AutoCADDir = 'C:\Program Files\Autodesk\AutoCAD 2019'; TargetFramework = 'net48' },
+    @{ Key = 'R23'; SubDir = '2019'; Series = 'AutoCAD 2018~2020 (R22~R23)'; AutoCADDir = 'C:\Program Files\Autodesk\AutoCAD 2019'; TargetFramework = 'net48' },
     @{ Key = 'R24'; SubDir = '2021'; Series = 'AutoCAD 2021~2024 (R24)'; AutoCADDir = 'C:\Program Files\Autodesk\AutoCAD 2021'; TargetFramework = 'net48' },
     @{ Key = 'R25'; SubDir = '2026'; Series = 'AutoCAD 2025~2026 (R25)'; AutoCADDir = 'C:\Program Files\Autodesk\AutoCAD 2026'; TargetFramework = 'net8.0-windows' }
 )
@@ -189,11 +189,11 @@ if ($Install) {
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
     Copy-Item $contents (Join-Path $dest 'Contents') -Recurse -Force
     Copy-Item (Join-Path $bundleDir 'PackageContents.xml') $dest -Force
-    Write-Host "已安装到 $dest (自适应支持 2019~2026)" -ForegroundColor Green
+    Write-Host "已安装到 $dest (自适应支持 2018~2026)" -ForegroundColor Green
 }
 
 # 4. 打包绿色 zip 包（仅包含统一的 SteelStructureSuite.bundle）
-$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.3.1.zip'
+$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.3.2.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $bundleDir -DestinationPath $zip -Force
 Write-Host "已打包绿色分发包 $zip" -ForegroundColor Green

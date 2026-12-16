@@ -165,7 +165,18 @@ namespace SteelStructureSuite.Domain.Enums
         SteelBridgePierCapBeam = 133,           // 134. 独柱/门式钢桥墩与钢盖梁 (JTG D64)
         BulkTransferStationFrame = 134,         // 135. 散料输送转运站钢结构框架 (GB 50017)
         BoilerSteelFrame = 135,                 // 136. 火电大型锅炉钢架 (DL/T 5047 / DL/T 5094)
-        OffshoreJacketFoundation = 136          // 137. 海上风电导管架基础与过渡段 (NB/T 10105)
+        OffshoreJacketFoundation = 136,         // 137. 海上风电导管架基础与过渡段 (NB/T 10105)
+
+        // 十四、500kV 电力特高压专项参数化构件 (IDs 137..145，含 2 类整装组合 + 7 类单体构件，总计 146 类)
+        TubularTransmissionTower500kV = 137,    // 138. 500kV双回路直线钢管塔 (V3-5G2W9A-ZG6 / DL/T 5154 / DL/T 5486)
+        SubstationGantry500kV = 138,            // 139. 500kV变电站多跨联合构架 (B7382S-T0302 / DL/T 5457 / DL/T 5218)
+        GantryEndColumn500kV = 139,             // 140. 500kV构架三肢钢管格构端柱 GZ-1 (B7382S-T0302-03)
+        GantryMidColumn500kV = 140,             // 141. 500kV构架双肢人字格构中柱 GZ-2 (B7382S-T0302-04)
+        GantryLatticeBeam500kV = 141,           // 142. 500kV三角形空间格构挂线横梁 GL-1 (B7382S-T0302-05)
+        GantryBeamWalkway500kV = 142,           // 143. 构架梁上格栅检修走道 GDB (B7382S-T0302-06)
+        GantryGroundWirePost500kV = 143,        // 144. 500kV构架柱顶避雷线柱 DZ-1 (B7382S-T0302-07)
+        TaperedLightningRod500kV = 144,         // 145. 500kV多段变径法兰避雷针 BLZ-1 (B7382S-T0302-08)
+        GantryAccessLadder500kV = 145           // 146. 500kV构架爬梯与防坠落装置 GT (B7382S-T0302-09/10)
     }
 
     /// <summary>钢板轮廓形态</summary>

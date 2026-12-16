@@ -81,6 +81,15 @@ namespace SteelStructureSuite.Tests
         [InlineData(ParametricStructureType.BulkTransferStationFrame)]
         [InlineData(ParametricStructureType.BoilerSteelFrame)]
         [InlineData(ParametricStructureType.OffshoreJacketFoundation)]
+        [InlineData(ParametricStructureType.TubularTransmissionTower500kV)]
+        [InlineData(ParametricStructureType.SubstationGantry500kV)]
+        [InlineData(ParametricStructureType.GantryEndColumn500kV)]
+        [InlineData(ParametricStructureType.GantryMidColumn500kV)]
+        [InlineData(ParametricStructureType.GantryLatticeBeam500kV)]
+        [InlineData(ParametricStructureType.GantryBeamWalkway500kV)]
+        [InlineData(ParametricStructureType.GantryGroundWirePost500kV)]
+        [InlineData(ParametricStructureType.TaperedLightningRod500kV)]
+        [InlineData(ParametricStructureType.GantryAccessLadder500kV)]
         public void Extended15Structures_GeometryAndCalculation_Valid(ParametricStructureType type)
         {
             var segs = ExtendedComponentGeometryHelper.BuildComponentMemberSegments(type, 12000, 6000, 6000, 6);

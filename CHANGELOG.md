@@ -2,6 +2,22 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.3.2] - 2026-12-17
+
+### 新增
+- **500kV 电力特高压参数化构件（9 类：2 套整装组合 + 7 类独立单体，构件总数 137 → 146）**：
+  - 整装组合：**500kV双回路直线钢管塔**（`SS_TOWER_500KV`，参考 `V3-5G2W9A-ZG6` 放样图，含四肢折线收分钢管主材、四面交叉斜材/横隔、三层鼓型双侧空间导线横担、顶部双侧地线支架与塔脚法兰底板）与 **500kV变电站多跨联合构架**（`SS_GANTRY_500KV`，参考 `B7382S-T0302` 构架加工图，支持 1~8 跨连续布置）。
+  - 独立单体：**500kV构架三肢钢管端柱(GZ-1)**（`SS_GANTRY_GZ1`）、**500kV构架双肢人字中柱(GZ-2)**（`SS_GANTRY_GZ2`）、**500kV三角形格构挂线横梁(GL-1)**（`SS_GANTRY_GL1`）、**构架梁上格栅检修走道(GDB)**（`SS_GANTRY_GDB`）、**500kV构架柱顶避雷线柱(DZ-1)**（`SS_GANTRY_DZ1`）、**500kV多段变径法兰避雷针(BLZ-1)**（`SS_GANTRY_BLZ1`）、**500kV构架爬梯与防坠落装置(GT)**（`SS_GANTRY_GT`）。
+  - 全部 9 类构件均已完成真实三维实体建模、工程量统计、DL/T 规范验算与 AutoCAD 2021 真实渲染卡片预览图生成。
+- **支持 AutoCAD 2018（`R22.0`）**：`PackageContents.xml` 下限放宽至 `SeriesMin="R22.0"`，并在 `PluginApplication` 增加托管宿主程序集短名转发解析，现自适应覆盖 **AutoCAD / Plant 3D 2018 ~ 2026+** 全系列。
+
+### 修复
+- **修复 ZWCAD 无法加载 Ribbon 问题**：ZWCAD 版引入 `ZcWindows.dll` 的 `RibbonServices.RibbonPaletteSet`，同时监听 `RibbonPaletteSetCreated`、`WorkspaceLoaded`、`VisibleChanged` 与 `Application.Idle`（等待工作空间选项卡就绪后再挂载，不再被启动后的 CUIX 重载冲掉），并补充 `SS_RIBBON` 在经典界面下自动唤醒 `_RIBBON` 与异常隔离诊断。
+
+### 质量校验
+- R23（AutoCAD 2018–2020）/ R24（2021–2024）/ R25（2025–2026）及 ZWCAD 2026 编译 **0 error**；36 个 XAML 资源检查通过。
+- 参数化构件 **146 类**、深化节点 **46 类**、国标型钢规格 **544 条**。
+
 ## [2.3.1] - 2026-12-15
 
 ### 新增
