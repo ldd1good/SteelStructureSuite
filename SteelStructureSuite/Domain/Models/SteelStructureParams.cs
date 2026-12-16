@@ -114,6 +114,13 @@ namespace SteelStructureSuite.Domain.Models
         /// <summary>所属组合体独立编号/名称（如 ZH-001）。</summary>
         public string AssemblyGroupName { get; set; } = string.Empty;
 
+        /// <summary>楼梯成套布置形式（单跑 / 一字单跑带中间平台 / 双跑平行折返 / 双跑L形转角）。</summary>
+        public StairLayoutMode StairLayout { get; set; } = StairLayoutMode.SingleFlight;
+        /// <summary>双跑楼梯折返/转角方向：false=向右(顺时针)，true=向左(逆时针镜像)。</summary>
+        public bool StairTurnLeft { get; set; } = false;
+        /// <summary>双跑平行折返楼梯梯井净距 (mm)，0 表示按梯宽×0.18自动取值(150~300mm)。</summary>
+        public double StairWellGap { get; set; } = 0.0;
+
         // ---- 参数化钢板专属属性 ----
         /// <summary>钢板轮廓形态（矩形 / 异形多边形）。</summary>
         public SteelPlateShapeMode PlateShapeMode { get; set; } = SteelPlateShapeMode.Rectangle;
@@ -947,6 +954,9 @@ namespace SteelStructureSuite.Domain.Models
             SectionOrientation = source.SectionOrientation;
             PlanAlign = source.PlanAlign;
             SkipStartPost = source.SkipStartPost;
+            StairLayout = source.StairLayout;
+            StairTurnLeft = source.StairTurnLeft;
+            StairWellGap = source.StairWellGap;
             BaseType = source.BaseType;
             BasePlateThickness = source.BasePlateThickness;
             BasePlateMargin = source.BasePlateMargin;
@@ -1025,6 +1035,9 @@ namespace SteelStructureSuite.Domain.Models
                 SectionOrientation = SectionOrientation,
                 PlanAlign = PlanAlign,
                 SkipStartPost = SkipStartPost,
+                StairLayout = StairLayout,
+                StairTurnLeft = StairTurnLeft,
+                StairWellGap = StairWellGap,
                 BaseType = BaseType,
                 BasePlateThickness = BasePlateThickness,
                 BasePlateMargin = BasePlateMargin,

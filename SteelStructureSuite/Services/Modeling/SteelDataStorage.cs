@@ -478,7 +478,10 @@ namespace SteelStructureSuite.Services.Modeling
                 new TypedValue((int)DxfCode.Int32, p.PlateWeirNotchCount),
                 new TypedValue((int)DxfCode.Real, p.PlateBottomWidth),
                 new TypedValue((int)DxfCode.Real, p.PlateBottomLength),
-                new TypedValue((int)DxfCode.Int32, p.SkipStartPost ? 1 : 0)
+                new TypedValue((int)DxfCode.Int32, p.SkipStartPost ? 1 : 0),
+                new TypedValue((int)DxfCode.Int32, (int)p.StairLayout),
+                new TypedValue((int)DxfCode.Int32, p.StairTurnLeft ? 1 : 0),
+                new TypedValue((int)DxfCode.Real, p.StairWellGap)
             );
 
             xrec.Data = rb;
@@ -907,6 +910,12 @@ namespace SteelStructureSuite.Services.Modeling
                 p.PlateBottomLength = Convert.ToDouble(vals[66].Value);
             if (vals.Length >= 68)
                 p.SkipStartPost = Convert.ToInt32(vals[67].Value) != 0;
+            if (vals.Length >= 69)
+                p.StairLayout = (StairLayoutMode)Convert.ToInt32(vals[68].Value);
+            if (vals.Length >= 70)
+                p.StairTurnLeft = Convert.ToInt32(vals[69].Value) != 0;
+            if (vals.Length >= 71)
+                p.StairWellGap = Convert.ToDouble(vals[70].Value);
             return true;
         }
     }

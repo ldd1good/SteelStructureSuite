@@ -202,4 +202,17 @@ namespace SteelStructureSuite.Domain.Enums
         /// <summary>花纹钢板 (GB/T 3277)</summary>
         Checkered = 1
     }
+
+    /// <summary>楼梯成套布置形式（单跑 / 一字单跑带中间平台 / 双跑平行折返 / 双跑L形转角）</summary>
+    public enum StairLayoutMode
+    {
+        /// <summary>单跑钢楼梯（带顶部落地休息平台）</summary>
+        SingleFlight = 0,
+        /// <summary>双跑平行折返钢楼梯（U形180°双跑）</summary>
+        DoubleFlightParallel = 1,
+        /// <summary>双跑转角钢楼梯（L形90°双跑）</summary>
+        DoubleFlightLTurn = 2,
+        /// <summary>一字单跑钢楼梯（带中间休息平台，适用于大层高）</summary>
+        SingleFlightMidLanding = 3
+    }
 }

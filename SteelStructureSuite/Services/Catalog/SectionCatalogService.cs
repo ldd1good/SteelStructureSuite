@@ -78,7 +78,13 @@ namespace SteelStructureSuite.Services.Catalog
                 string savedPath = GetLocalCatalogCsvPath();
                 if (File.Exists(savedPath))
                 {
-                    ImportFromCsvInto(tables, savedPath);
+                    int savedCount = ImportFromCsvInto(tables, savedPath);
+                    int mergedTotal = tables.Values.Sum(l => l.Count);
+                    // 若随新版本分发的默认国标规格多于老用户本地缓存，自动把合并结果增量写回本地（同时保留用户自定义项）
+                    if (mergedTotal > savedCount)
+                    {
+                        ExportTablesToCsv(tables, savedPath);
+                    }
                 }
                 else
                 {

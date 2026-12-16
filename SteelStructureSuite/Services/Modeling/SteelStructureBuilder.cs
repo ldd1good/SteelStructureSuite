@@ -1336,22 +1336,93 @@ namespace SteelStructureSuite.Services.Modeling
                     double w = Math.Max(len, 700.0);
                     double rH = Math.Max(h, 800.0);
                     double railH = Math.Max(subH, 1000.0);
-                    double hw = w * 0.5;
-                    double pDepth = Math.Max(w, 1000.0);
-                    addSeg(new Point3d(-hw, 0, 0), new Point3d(-hw, runL, rH));
-                    addSeg(new Point3d(hw, 0, 0), new Point3d(hw, runL, rH));
-                    addSeg(new Point3d(-hw, 0, railH), new Point3d(-hw, runL, rH + railH));
-                    addSeg(new Point3d(hw, 0, railH), new Point3d(hw, runL, rH + railH));
-                    // 顶部休息平台 + 4 根落地柱
-                    double y0 = runL, y1 = runL + pDepth;
-                    addSeg(new Point3d(-hw, y0, 0), new Point3d(-hw, y0, rH));
-                    addSeg(new Point3d(hw, y0, 0), new Point3d(hw, y0, rH));
-                    addSeg(new Point3d(-hw, y1, 0), new Point3d(-hw, y1, rH));
-                    addSeg(new Point3d(hw, y1, 0), new Point3d(hw, y1, rH));
-                    addSeg(new Point3d(-hw, y0, rH), new Point3d(hw, y0, rH));
-                    addSeg(new Point3d(-hw, y1, rH), new Point3d(hw, y1, rH));
-                    addSeg(new Point3d(-hw, y0, rH), new Point3d(-hw, y1, rH));
-                    addSeg(new Point3d(hw, y0, rH), new Point3d(hw, y1, rH));
+                    if (p.StairLayout == StairLayoutMode.SingleFlightMidLanding)
+                    {
+                        double fRun = Math.Max(runL * 0.5, 1400.0);
+                        double hw = Math.Max(w, 800.0) * 0.5;
+                        double pD = Math.Max(w, 1100.0);
+                        double midH = Math.Max(rH, 2000.0) * 0.5;
+                        double totH = midH * 2.0;
+                        double py0 = fRun, py1 = fRun + pD, y2End = py1 + fRun;
+                        addSeg(new Point3d(-hw, 0, 0), new Point3d(-hw, fRun, midH));
+                        addSeg(new Point3d(hw, 0, 0), new Point3d(hw, fRun, midH));
+                        addSeg(new Point3d(-hw, py1, midH), new Point3d(-hw, y2End, totH));
+                        addSeg(new Point3d(hw, py1, midH), new Point3d(hw, y2End, totH));
+                        addSeg(new Point3d(-hw, py0, 0), new Point3d(-hw, py0, midH));
+                        addSeg(new Point3d(hw, py0, 0), new Point3d(hw, py0, midH));
+                        addSeg(new Point3d(-hw, py1, 0), new Point3d(-hw, py1, midH));
+                        addSeg(new Point3d(hw, py1, 0), new Point3d(hw, py1, midH));
+                        addSeg(new Point3d(-hw, py0, midH), new Point3d(hw, py0, midH));
+                        addSeg(new Point3d(-hw, py1, midH), new Point3d(hw, py1, midH));
+                        addSeg(new Point3d(-hw, py0, midH), new Point3d(-hw, py1, midH));
+                        addSeg(new Point3d(hw, py0, midH), new Point3d(hw, py1, midH));
+                    }
+                    else if (p.StairLayout == StairLayoutMode.DoubleFlightParallel)
+                    {
+                        double fRun = Math.Max(runL, 1500.0);
+                        double fW = Math.Max(w, 800.0);
+                        double gap = p.StairWellGap > 10.0 ? Math.Min(1200.0, p.StairWellGap) : Math.Max(150.0, Math.Min(300.0, fW * 0.18));
+                        double totW = fW * 2.0 + gap;
+                        double midH = Math.Max(rH, 1600.0) * 0.5;
+                        double totH = midH * 2.0;
+                        double pD = Math.Max(fW + 100.0, 1200.0);
+                        double py0 = fRun, py1 = fRun + pD;
+                        double x2L = fW + gap, x2R = totW;
+                        double mx(double x) => p.StairTurnLeft ? (fW - x) : x;
+                        addSeg(new Point3d(mx(0), 0, 0), new Point3d(mx(0), fRun, midH));
+                        addSeg(new Point3d(mx(fW), 0, 0), new Point3d(mx(fW), fRun, midH));
+                        addSeg(new Point3d(mx(x2L), fRun, midH), new Point3d(mx(x2L), 0, totH));
+                        addSeg(new Point3d(mx(x2R), fRun, midH), new Point3d(mx(x2R), 0, totH));
+                        addSeg(new Point3d(mx(0), py0, 0), new Point3d(mx(0), py0, midH));
+                        addSeg(new Point3d(mx(totW), py0, 0), new Point3d(mx(totW), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, 0), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(totW), py1, 0), new Point3d(mx(totW), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(totW), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, midH), new Point3d(mx(totW), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(totW), py0, midH), new Point3d(mx(totW), py1, midH));
+                    }
+                    else if (p.StairLayout == StairLayoutMode.DoubleFlightLTurn)
+                    {
+                        double fRun = Math.Max(runL, 1500.0);
+                        double fW = Math.Max(w, 800.0);
+                        double pSz = Math.Max(fW + 100.0, 1200.0);
+                        double midH = Math.Max(rH, 1600.0) * 0.5;
+                        double totH = midH * 2.0;
+                        double py0 = fRun, py1 = fRun + pSz;
+                        double mx(double x) => p.StairTurnLeft ? (fW - x) : x;
+                        addSeg(new Point3d(mx(0), 0, 0), new Point3d(mx(0), fRun, midH));
+                        addSeg(new Point3d(mx(fW), 0, 0), new Point3d(mx(fW), fRun, midH));
+                        addSeg(new Point3d(mx(pSz), py0, midH), new Point3d(mx(pSz + fRun), py0, totH));
+                        addSeg(new Point3d(mx(pSz), py0 + fW, midH), new Point3d(mx(pSz + fRun), py0 + fW, totH));
+                        addSeg(new Point3d(mx(0), py0, 0), new Point3d(mx(0), py0, midH));
+                        addSeg(new Point3d(mx(pSz), py0, 0), new Point3d(mx(pSz), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, 0), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(pSz), py1, 0), new Point3d(mx(pSz), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(pSz), py0, midH));
+                        addSeg(new Point3d(mx(0), py1, midH), new Point3d(mx(pSz), py1, midH));
+                        addSeg(new Point3d(mx(0), py0, midH), new Point3d(mx(0), py1, midH));
+                        addSeg(new Point3d(mx(pSz), py0, midH), new Point3d(mx(pSz), py1, midH));
+                    }
+                    else
+                    {
+                        double hw = w * 0.5;
+                        double pDepth = Math.Max(w, 1000.0);
+                        addSeg(new Point3d(-hw, 0, 0), new Point3d(-hw, runL, rH));
+                        addSeg(new Point3d(hw, 0, 0), new Point3d(hw, runL, rH));
+                        addSeg(new Point3d(-hw, 0, railH), new Point3d(-hw, runL, rH + railH));
+                        addSeg(new Point3d(hw, 0, railH), new Point3d(hw, runL, rH + railH));
+                        // 顶部休息平台 + 4 根落地柱
+                        double y0 = runL, y1 = runL + pDepth;
+                        addSeg(new Point3d(-hw, y0, 0), new Point3d(-hw, y0, rH));
+                        addSeg(new Point3d(hw, y0, 0), new Point3d(hw, y0, rH));
+                        addSeg(new Point3d(-hw, y1, 0), new Point3d(-hw, y1, rH));
+                        addSeg(new Point3d(hw, y1, 0), new Point3d(hw, y1, rH));
+                        addSeg(new Point3d(-hw, y0, rH), new Point3d(hw, y0, rH));
+                        addSeg(new Point3d(-hw, y1, rH), new Point3d(hw, y1, rH));
+                        addSeg(new Point3d(-hw, y0, rH), new Point3d(-hw, y1, rH));
+                        addSeg(new Point3d(hw, y0, rH), new Point3d(hw, y1, rH));
+                    }
                     break;
                 }
                 case ParametricStructureType.PortalHallAssembly:
@@ -1855,7 +1926,8 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.StairAssembly:
                     ZoneAssemblyBuilder.BuildStairAssembly(parts, colProf, braceProf,
                         SectionCatalogService.GetByName("P42x3.5"),
-                        span, len, h, Math.Max(p.SubHeight, 900.0), p.BayCount);
+                        span, len, h, Math.Max(p.SubHeight, 900.0), p.BayCount,
+                        p.StairLayout, p.StairTurnLeft, p.StairWellGap);
                     break;
                 case ParametricStructureType.PortalHallAssembly:
                     ZoneAssemblyBuilder.BuildPortalHallAssembly(parts, colProf, beamProf, braceProf,
@@ -5874,32 +5946,91 @@ namespace SteelStructureSuite.Services.Modeling
                     double width = Math.Max(len, 700.0);
                     double riseHeight = Math.Max(h, 800.0);
                     double railH = Math.Max(subH, 1000.0);
-                    int steps = p.BayCount > 1 ? Math.Min(40, p.BayCount) : Math.Max(4, (int)Math.Round(riseHeight / 180.0));
-                    double slopeLen = Math.Sqrt(runLength * runLength + riseHeight * riseHeight);
-
-                    addRow("左梯梁", col, 1, slopeLen);
-                    addRow("右梯梁", col, 1, slopeLen);
-                    addPlate("梯脚底板", 14, 160, 180, 2);
-                    addPlate("踏步板", 8, width, 240.0, Math.Max(1, steps - 1));
-                    addRow("梯扶手", pipe, 2, slopeLen);
-                    addRow("梯中横杆", pipe, 2, slopeLen);
-                    addRow("扶手立柱", pipe, stepCountToPosts(steps) * 2, railH);
-
-                    double platformDepth = Math.Max(width, 1000.0);
                     SectionProfile landingCol = SectionCatalogService.TryFindByName("F100x100x6")
                         ?? SectionCatalogService.TryFindByName("HW150x150x7x10")
                         ?? col;
                     double beamH = Math.Max(80.0, col.H);
-                    double landingColTop = Math.Max(200.0, riseHeight - beamH);
-                    addRow("平台支撑柱", landingCol, 4, landingColTop);
-                    addPlate("平台柱脚底板", 16, landingCol.H + 80, landingCol.B + 80, 4);
-                    addRow("平台边梁", col, 2, width);
-                    addRow("平台边梁", col, 2, platformDepth);
-                    addPlate("休息平台板", 8, width, platformDepth, 1);
-                    double platRailLen = width + platformDepth * 2.0;
-                    addRow("平台扶手", pipe, 1, platRailLen);
-                    addRow("平台中横杆", pipe, 1, platRailLen);
-                    addRow("平台护栏立柱", pipe, 2, railH);
+
+                    if (p.StairLayout == StairLayoutMode.DoubleFlightParallel ||
+                        p.StairLayout == StairLayoutMode.DoubleFlightLTurn ||
+                        p.StairLayout == StairLayoutMode.SingleFlightMidLanding)
+                    {
+                        double fW = Math.Max(width, 800.0);
+                        double fRun = p.StairLayout == StairLayoutMode.SingleFlightMidLanding
+                            ? Math.Max(runLength * 0.5, 1400.0)
+                            : Math.Max(runLength, 1500.0);
+                        double totRise = Math.Max(riseHeight, p.StairLayout == StairLayoutMode.SingleFlightMidLanding ? 2000.0 : 1600.0);
+                        double midH = totRise * 0.5;
+                        int halfSteps = p.BayCount > 2
+                            ? Math.Max(4, Math.Min(20, p.BayCount / 2))
+                            : Math.Max(4, Math.Min(18, (int)Math.Round(midH / 175.0)));
+                        double halfSlope = Math.Sqrt(fRun * fRun + midH * midH);
+                        double landingColTop = Math.Max(200.0, midH - beamH);
+
+                        addRow("双跑梯梁", col, 4, halfSlope);
+                        addPlate("梯脚底板", 14, 160, 180, 2);
+                        addPlate("踏步板", 8, fW, 240.0, Math.Max(2, (halfSteps - 1) * 2));
+                        addRow("梯扶手", pipe, 4, halfSlope);
+                        addRow("梯中横杆", pipe, 4, halfSlope);
+                        addRow("扶手立柱", pipe, stepCountToPosts(halfSteps) * 4, railH);
+                        addRow("顶层收口边梁", col, 1, fW);
+
+                        double platW, platD;
+                        if (p.StairLayout == StairLayoutMode.DoubleFlightParallel)
+                        {
+                            double gap = p.StairWellGap > 10.0 ? Math.Min(1200.0, p.StairWellGap) : Math.Max(150.0, Math.Min(300.0, fW * 0.18));
+                            platW = fW * 2.0 + gap;
+                            platD = Math.Max(fW + 100.0, 1200.0);
+                        }
+                        else if (p.StairLayout == StairLayoutMode.DoubleFlightLTurn)
+                        {
+                            platW = Math.Max(fW + 100.0, 1200.0);
+                            platD = platW;
+                        }
+                        else
+                        {
+                            platW = fW;
+                            platD = Math.Max(fW, 1100.0);
+                        }
+
+                        addRow("中间平台支撑柱", landingCol, 4, landingColTop);
+                        addPlate("平台柱脚底板", 16, landingCol.H + 80, landingCol.B + 80, 4);
+                        addRow("中间平台边梁", col, 2, platW);
+                        addRow("中间平台边梁", col, p.StairLayout == StairLayoutMode.DoubleFlightParallel ? 3 : 2, platD);
+                        addPlate("中间休息平台板", 8, platW, platD, 1);
+
+                        double platRailLen = p.StairLayout == StairLayoutMode.DoubleFlightParallel
+                            ? (platW + platD * 2.0)
+                            : (p.StairLayout == StairLayoutMode.DoubleFlightLTurn ? (platW + platD) : (platD * 2.0));
+                        addRow("平台扶手", pipe, 1, platRailLen);
+                        addRow("平台中横杆", pipe, 1, platRailLen);
+                        addRow("平台护栏立柱", pipe, p.StairLayout == StairLayoutMode.DoubleFlightParallel ? 3 : 2, railH);
+                    }
+                    else
+                    {
+                        int steps = p.BayCount > 1 ? Math.Min(40, p.BayCount) : Math.Max(4, (int)Math.Round(riseHeight / 180.0));
+                        double slopeLen = Math.Sqrt(runLength * runLength + riseHeight * riseHeight);
+
+                        addRow("左梯梁", col, 1, slopeLen);
+                        addRow("右梯梁", col, 1, slopeLen);
+                        addPlate("梯脚底板", 14, 160, 180, 2);
+                        addPlate("踏步板", 8, width, 240.0, Math.Max(1, steps - 1));
+                        addRow("梯扶手", pipe, 2, slopeLen);
+                        addRow("梯中横杆", pipe, 2, slopeLen);
+                        addRow("扶手立柱", pipe, stepCountToPosts(steps) * 2, railH);
+
+                        double platformDepth = Math.Max(width, 1000.0);
+                        double landingColTop = Math.Max(200.0, riseHeight - beamH);
+                        addRow("平台支撑柱", landingCol, 4, landingColTop);
+                        addPlate("平台柱脚底板", 16, landingCol.H + 80, landingCol.B + 80, 4);
+                        addRow("平台边梁", col, 2, width);
+                        addRow("平台边梁", col, 2, platformDepth);
+                        addPlate("休息平台板", 8, width, platformDepth, 1);
+                        double platRailLen = width + platformDepth * 2.0;
+                        addRow("平台扶手", pipe, 1, platRailLen);
+                        addRow("平台中横杆", pipe, 1, platRailLen);
+                        addRow("平台护栏立柱", pipe, 2, railH);
+                    }
                     break;
                 }
                 case ParametricStructureType.PortalHallAssembly:

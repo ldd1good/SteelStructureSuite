@@ -372,6 +372,37 @@ namespace SteelStructureSuite.Views.Controls
         }
     }
 
+    /// <summary>楼梯成套布置形式中文下拉转换器。</summary>
+    public sealed class StairLayoutModeConverter : EnumConverter
+    {
+        public StairLayoutModeConverter() : base(typeof(StairLayoutMode)) { }
+
+        public static string ToDisplayName(StairLayoutMode m) =>
+            m == StairLayoutMode.DoubleFlightParallel ? "双跑平行折返（U形180°）" :
+            m == StairLayoutMode.DoubleFlightLTurn ? "双跑转角（L形90°）" :
+            m == StairLayoutMode.SingleFlightMidLanding ? "一字单跑（带中间平台）" :
+            "单跑（带顶部平台）";
+
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType) =>
+            destinationType == typeof(string) && value is StairLayoutMode m
+                ? ToDisplayName(m)
+                : base.ConvertTo(context, culture, value, destinationType);
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string s)
+            {
+                foreach (StairLayoutMode m in Enum.GetValues(typeof(StairLayoutMode)))
+                {
+                    if (string.Equals(ToDisplayName(m), s, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(m.ToString(), s, StringComparison.OrdinalIgnoreCase))
+                        return m;
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
+    }
+
     /// <summary>钢板轮廓形态中文下拉转换器。</summary>
     public sealed class SteelPlateShapeModeConverter : EnumConverter
     {

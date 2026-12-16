@@ -288,7 +288,8 @@ namespace SteelStructureSuite.Views
             _isInitializing = false;
 
             if (changedLabel == "柱脚类型" || changedLabel == "配套管卡" ||
-                changedLabel == "附加参数化螺栓" || changedLabel == "螺栓规格")
+                changedLabel == "附加参数化螺栓" || changedLabel == "螺栓规格" ||
+                changedLabel == "楼梯形式")
             {
                 RefreshParamGrid();
             }
@@ -454,6 +455,37 @@ namespace SteelStructureSuite.Views
                     Visible = IsShown(BraceTypePicker), Get = () => Data.BraceSection, Set = v => Data.BraceSection = (v as string) ?? Data.BraceSection
                 }
             };
+
+            if (Data.StructureType == ParametricStructureType.StairAssembly)
+            {
+                bool isDoubleFlight = Data.StairLayout == StairLayoutMode.DoubleFlightParallel ||
+                                      Data.StairLayout == StairLayoutMode.DoubleFlightLTurn;
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "楼梯形式", Category = catGeo, ValueType = typeof(StairLayoutMode),
+                    ConverterType = typeof(StairLayoutModeConverter),
+                    Description = "支持单跑（带顶部平台）、一字单跑（带中间平台）、双跑平行折返（U形180°）与双跑转角（L形90°）。",
+                    Visible = true,
+                    Get = () => Data.StairLayout,
+                    Set = v => Data.StairLayout = v is StairLayoutMode m ? m : StairLayoutMode.SingleFlight
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "向左折返/转角", Category = catGeo, ValueType = typeof(bool),
+                    Description = "默认向右（顺时针）折返/转角；勾选后镜像为向左（逆时针）折返/转角。",
+                    Visible = isDoubleFlight,
+                    Get = () => Data.StairTurnLeft,
+                    Set = v => Data.StairTurnLeft = v is bool b && b
+                });
+                list.Add(new StructureParameterModel.FieldSpec
+                {
+                    Label = "梯井间隙 (mm)", Category = catGeo, ValueType = typeof(double),
+                    Description = "双跑平行折返两梯段之间的净距；0 表示按梯宽×0.18 自动取值（150~300mm）。",
+                    Visible = Data.StairLayout == StairLayoutMode.DoubleFlightParallel,
+                    Get = () => Data.StairWellGap,
+                    Set = v => Data.StairWellGap = Math.Max(0.0, Math.Min(1200.0, Convert.ToDouble(v)))
+                });
+            }
 
             if (Data.StructureType == ParametricStructureType.SteelPlate)
             {

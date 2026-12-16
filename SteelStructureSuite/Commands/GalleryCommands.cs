@@ -401,6 +401,10 @@ namespace SteelStructureSuite.Commands
                             SteelStructureParams p = ModelingCommands.CreateDefaultParamsForType(type);
                             p.Origin = Point3d.Origin;
                             p.RotationRad = 0.0;
+                            if (type == ParametricStructureType.StairAssembly)
+                            {
+                                p.StairLayout = StairLayoutMode.DoubleFlightParallel;
+                            }
 
                             Solid3d solid = SteelStructureBuilder.BuildCombinedSolid(p);
                             if (solid == null)

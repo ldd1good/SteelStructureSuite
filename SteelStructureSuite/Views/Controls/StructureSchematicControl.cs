@@ -248,7 +248,10 @@ namespace SteelStructureSuite.Views.Controls
             string linearKey = p.StructureType == ParametricStructureType.LinearSteelMember
                 ? $"|{(int)p.SectionAlign}|{(int)p.SectionOrientation}|{(int)p.PlanAlign}"
                 : "";
-            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{mainSpec}|{p.Material}{plateKey}{linearKey}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
+            string stairKey = p.StructureType == ParametricStructureType.StairAssembly
+                ? $"|{(int)p.StairLayout}|{p.StairTurnLeft}|{p.StairWellGap:F0}"
+                : "";
+            string renderKey = $"{(int)p.StructureType}|{p.Span:F1}|{p.Length:F1}|{p.Height:F1}|{p.SubHeight:F1}|{p.BayCount}|{(int)p.BaseType}|{mainSpec}|{p.Material}{plateKey}{linearKey}{stairKey}|{w:F0}x{h:F0}|{FocusOnColumnBase}|{ShowBadge}";
             if (string.Equals(_lastRenderKey, renderKey, StringComparison.Ordinal))
                 return;
             _lastRenderKey = renderKey;
@@ -2217,29 +2220,131 @@ namespace SteelStructureSuite.Views.Controls
                     break;
                 }
 
-                // ==================== 30. 楼梯成套（区域组合） ====================
+                // ==================== 30. 楼梯成套（区域组合，支持单跑/中间平台/U形双跑/L形双跑） ====================
                 case ParametricStructureType.StairAssembly:
                 {
-                    double len = 1.9;
-                    double wid = 0.72;
-                    double hSt = 1.35;
-                    double railH = 0.40;
-                    double platL = 0.72;
-                    DrawStairFlight3D(s, 0, 0, 0, len, wid, hSt, railH);
-                    // 顶部休息平台 + 平台栏杆
-                    s.Primary(len, 0, hSt, len + platL, 0, hSt, 2.6);
-                    s.Primary(len, wid, hSt, len + platL, wid, hSt, 2.6);
-                    s.Primary(len + platL, 0, hSt, len + platL, wid, hSt, 2.6);
-                    s.Primary(len + platL, 0, 0, len + platL, 0, hSt, 2.4);
-                    s.Primary(len + platL, wid, 0, len + platL, wid, hSt, 2.4);
-                    s.Sub(len, 0, hSt + railH, len + platL, 0, hSt + railH, 1.8);
-                    s.Sub(len + platL, 0, hSt + railH, len + platL, wid, hSt + railH, 1.8);
-                    s.Sub(len, wid, hSt + railH, len + platL, wid, hSt + railH, 1.8);
-                    s.Sub(len + platL, 0, hSt, len + platL, 0, hSt + railH, 1.5);
-                    s.Sub(len + platL, wid, hSt, len + platL, wid, hSt + railH, 1.5);
-                    s.Dim(0, 0, 0, len + platL, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
-                    s.Dim(len + platL, 0, 0, len + platL, wid, 0, 0.30, 0, 0, $"W={p.Length:0}");
-                    s.Dim(len + platL, wid, 0, len + platL, wid, hSt, 0.30, 0, 0, $"H={p.Height:0}");
+                    double railH = 0.36;
+                    if (p.StairLayout == StairLayoutMode.SingleFlightMidLanding)
+                    {
+                        double run1 = 1.05, wid = 0.65, midH = 0.72, totH = 1.44, platL = 0.68;
+                        DrawStairFlight3D(s, 0, 0, 0, run1, wid, midH, railH);
+                        // 中间休息平台
+                        s.Primary(run1, 0, midH, run1 + platL, 0, midH, 2.4);
+                        s.Primary(run1, wid, midH, run1 + platL, wid, midH, 2.4);
+                        s.Primary(run1, 0, midH, run1, wid, midH, 2.2);
+                        s.Primary(run1 + platL, 0, midH, run1 + platL, wid, midH, 2.2);
+                        s.Primary(run1, 0, 0, run1, 0, midH, 2.2);
+                        s.Primary(run1, wid, 0, run1, wid, midH, 2.2);
+                        s.Primary(run1 + platL, 0, 0, run1 + platL, 0, midH, 2.2);
+                        s.Primary(run1 + platL, wid, 0, run1 + platL, wid, midH, 2.2);
+                        s.Sub(run1, 0, midH + railH, run1 + platL, 0, midH + railH, 1.6);
+                        s.Sub(run1, wid, midH + railH, run1 + platL, wid, midH + railH, 1.6);
+                        // 同向第二跑
+                        DrawStairFlight3D(s, run1 + platL, 0, midH, run1, wid, midH, railH);
+                        s.Dim(0, 0, 0, run1 * 2 + platL, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                        s.Dim(run1 * 2 + platL, 0, 0, run1 * 2 + platL, wid, 0, 0.30, 0, 0, $"W={p.Length:0}");
+                        s.Dim(run1 * 2 + platL, wid, 0, run1 * 2 + platL, wid, totH, 0.30, 0, 0, $"H={p.Height:0}");
+                    }
+                    else if (p.StairLayout == StairLayoutMode.DoubleFlightParallel)
+                    {
+                        double run1 = 1.45, wid = 0.62, gap = 0.22, midH = 0.72, totH = 1.44, platL = 0.72;
+                        double totW = wid * 2.0 + gap;
+                        double sign = p.StairTurnLeft ? -1.0 : 1.0;
+                        double y1a = 0, y1b = wid;
+                        double y2a = p.StairTurnLeft ? -(gap + wid) : (wid + gap);
+                        double y2b = y2a + wid;
+                        double yMin = Math.Min(y1a, y2a), yMax = Math.Max(y1b, y2b);
+                        // 第一跑（+X 上升至 midH）
+                        DrawStairFlight3D(s, 0, y1a, 0, run1, wid, midH, railH);
+                        // 中间转向休息平台（X: run1 -> run1+platL, Y: yMin -> yMax）
+                        s.Primary(run1, yMin, midH, run1 + platL, yMin, midH, 2.4);
+                        s.Primary(run1, yMax, midH, run1 + platL, yMax, midH, 2.4);
+                        s.Primary(run1, yMin, midH, run1, yMax, midH, 2.4);
+                        s.Primary(run1 + platL, yMin, midH, run1 + platL, yMax, midH, 2.4);
+                        s.Primary(run1, yMin, 0, run1, yMin, midH, 2.2);
+                        s.Primary(run1, yMax, 0, run1, yMax, midH, 2.2);
+                        s.Primary(run1 + platL, yMin, 0, run1 + platL, yMin, midH, 2.2);
+                        s.Primary(run1 + platL, yMax, 0, run1 + platL, yMax, midH, 2.2);
+                        s.Sub(run1, yMin, midH + railH, run1 + platL, yMin, midH + railH, 1.6);
+                        s.Sub(run1, yMax, midH + railH, run1 + platL, yMax, midH + railH, 1.6);
+                        s.Sub(run1 + platL, yMin, midH + railH, run1 + platL, yMax, midH + railH, 1.6);
+                        // 第二跑（180°折返，沿 -X 从 run1 上升至 0）
+                        s.Primary(run1, y2a, midH, 0, y2a, totH, 2.6);
+                        s.Primary(run1, y2b, midH, 0, y2b, totH, 2.6);
+                        s.Primary(0, y2a, totH, 0, y2b, totH, 2.2);
+                        for (int k = 1; k <= 5; k++)
+                        {
+                            double t = k / 6.0;
+                            double xk = run1 * (1.0 - t), zk = midH + midH * t;
+                            s.Sub(xk, y2a, zk, xk, y2b, zk, 1.2);
+                        }
+                        s.Sub(run1, y2a, midH + railH, 0, y2a, totH + railH, 1.7);
+                        s.Sub(run1, y2b, midH + railH, 0, y2b, totH + railH, 1.7);
+                        s.Sub(0, y2a, totH, 0, y2a, totH + railH, 1.4);
+                        s.Sub(0, y2b, totH, 0, y2b, totH + railH, 1.4);
+                        s.Dim(0, yMin, 0, run1 + platL, yMin, 0, 0, -0.34 * sign, 0, $"L={p.Span:0}");
+                        s.Dim(run1 + platL, yMin, 0, run1 + platL, yMax, 0, 0.30, 0, 0, $"2W+g={p.Length:0}");
+                        s.Dim(0, y2b, 0, 0, y2b, totH, -0.30, 0, 0, $"H={p.Height:0}");
+                    }
+                    else if (p.StairLayout == StairLayoutMode.DoubleFlightLTurn)
+                    {
+                        double run1 = 1.25, wid = 0.62, platS = 0.72, midH = 0.72, totH = 1.44;
+                        double dir = p.StairTurnLeft ? -1.0 : 1.0;
+                        // 第一跑沿 +X
+                        DrawStairFlight3D(s, 0, 0, 0, run1, wid, midH, railH);
+                        // 转角平台
+                        double py0 = p.StairTurnLeft ? (wid - platS) : 0.0;
+                        double py1 = py0 + platS;
+                        s.Primary(run1, py0, midH, run1 + platS, py0, midH, 2.4);
+                        s.Primary(run1, py1, midH, run1 + platS, py1, midH, 2.4);
+                        s.Primary(run1, py0, midH, run1, py1, midH, 2.4);
+                        s.Primary(run1 + platS, py0, midH, run1 + platS, py1, midH, 2.4);
+                        s.Primary(run1, py0, 0, run1, py0, midH, 2.2);
+                        s.Primary(run1, py1, 0, run1, py1, midH, 2.2);
+                        s.Primary(run1 + platS, py0, 0, run1 + platS, py0, midH, 2.2);
+                        s.Primary(run1 + platS, py1, 0, run1 + platS, py1, midH, 2.2);
+                        // 第二跑沿 +Y 或 -Y（90°转角）
+                        double yStart = p.StairTurnLeft ? py0 : py1;
+                        double yEnd = yStart + dir * run1;
+                        double x2a = run1, x2b = run1 + wid;
+                        s.Primary(x2a, yStart, midH, x2a, yEnd, totH, 2.6);
+                        s.Primary(x2b, yStart, midH, x2b, yEnd, totH, 2.6);
+                        s.Primary(x2a, yEnd, totH, x2b, yEnd, totH, 2.2);
+                        for (int k = 1; k <= 5; k++)
+                        {
+                            double t = k / 6.0;
+                            double yk = yStart + dir * run1 * t, zk = midH + midH * t;
+                            s.Sub(x2a, yk, zk, x2b, yk, zk, 1.2);
+                        }
+                        s.Sub(x2a, yStart, midH + railH, x2a, yEnd, totH + railH, 1.7);
+                        s.Sub(x2b, yStart, midH + railH, x2b, yEnd, totH + railH, 1.7);
+                        s.Sub(x2a, yEnd, totH, x2a, yEnd, totH + railH, 1.4);
+                        s.Sub(x2b, yEnd, totH, x2b, yEnd, totH + railH, 1.4);
+                        s.Dim(0, 0, 0, run1 + platS, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                        s.Dim(x2b, yEnd, 0, x2b, yEnd, totH, 0.30, 0, 0, $"H={p.Height:0}");
+                    }
+                    else
+                    {
+                        double len = 1.9;
+                        double wid = 0.72;
+                        double hSt = 1.35;
+                        double platL = 0.72;
+                        DrawStairFlight3D(s, 0, 0, 0, len, wid, hSt, 0.40);
+                        // 顶部休息平台 + 平台栏杆
+                        s.Primary(len, 0, hSt, len + platL, 0, hSt, 2.6);
+                        s.Primary(len, wid, hSt, len + platL, wid, hSt, 2.6);
+                        s.Primary(len + platL, 0, hSt, len + platL, wid, hSt, 2.6);
+                        s.Primary(len + platL, 0, 0, len + platL, 0, hSt, 2.4);
+                        s.Primary(len + platL, wid, 0, len + platL, wid, hSt, 2.4);
+                        s.Sub(len, 0, hSt + 0.40, len + platL, 0, hSt + 0.40, 1.8);
+                        s.Sub(len + platL, 0, hSt + 0.40, len + platL, wid, hSt + 0.40, 1.8);
+                        s.Sub(len, wid, hSt + 0.40, len + platL, wid, hSt + 0.40, 1.8);
+                        s.Sub(len + platL, 0, hSt, len + platL, 0, hSt + 0.40, 1.5);
+                        s.Sub(len + platL, wid, hSt, len + platL, wid, hSt + 0.40, 1.5);
+                        s.Dim(0, 0, 0, len + platL, 0, 0, 0, -0.34, 0, $"L={p.Span:0}");
+                        s.Dim(len + platL, 0, 0, len + platL, wid, 0, 0.30, 0, 0, $"W={p.Length:0}");
+                        s.Dim(len + platL, wid, 0, len + platL, wid, hSt, 0.30, 0, 0, $"H={p.Height:0}");
+                    }
                     break;
                 }
 

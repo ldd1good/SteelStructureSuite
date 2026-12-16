@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.Geometry;
+using SteelStructureSuite.Domain.Enums;
 using SteelStructureSuite.Domain.Models;
 using SteelStructureSuite.Services.Catalog;
 
@@ -492,9 +493,34 @@ namespace SteelStructureSuite.Services.Modeling
             double width,
             double riseHeight,
             double railH,
-            int stepCount)
+            int stepCount,
+            StairLayoutMode layoutMode = StairLayoutMode.SingleFlight,
+            bool turnLeft = false,
+            double wellGapMm = 0.0)
         {
             if (parts == null) return;
+
+            if (layoutMode == StairLayoutMode.SingleFlightMidLanding)
+            {
+                BuildSingleFlightMidLandingStairAssembly(parts, stringerProf, railProf, runLength, width, riseHeight, railH, stepCount);
+                return;
+            }
+            if (layoutMode == StairLayoutMode.DoubleFlightParallel)
+            {
+                int startIdx = parts.Count;
+                double fW = Math.Max(width, 800.0);
+                BuildDoubleFlightParallelStairAssembly(parts, stringerProf, railProf, runLength, fW, riseHeight, railH, stepCount, wellGapMm);
+                if (turnLeft) MirrorPartsAcrossX(parts, startIdx, fW * 0.5);
+                return;
+            }
+            if (layoutMode == StairLayoutMode.DoubleFlightLTurn)
+            {
+                int startIdx = parts.Count;
+                double fW = Math.Max(width, 800.0);
+                BuildDoubleFlightLTurnStairAssembly(parts, stringerProf, railProf, runLength, fW, riseHeight, railH, stepCount);
+                if (turnLeft) MirrorPartsAcrossX(parts, startIdx, fW * 0.5);
+                return;
+            }
 
             runLength = Math.Max(runLength, 1200.0);
             width = Math.Max(width, 700.0);
@@ -651,6 +677,546 @@ namespace SteelStructureSuite.Services.Modeling
                     new Point3d(-halfW, (y0 + y1) * 0.5, railBaseZ), 6.0, platformDepth, 100.0);
                 SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板",
                     new Point3d(halfW, (y0 + y1) * 0.5, railBaseZ), 6.0, platformDepth, 100.0);
+            }
+        }
+
+        /// <summary>沿 X = mirrorX 平面镜像指定范围的三维实体（用于双跑楼梯左折/左转镜像）。</summary>
+        private static void MirrorPartsAcrossX(
+            List<SteelStructureBuilder.SolidMemberPart> parts,
+            int startIndex,
+            double mirrorX)
+        {
+            if (parts == null || startIndex >= parts.Count) return;
+            Matrix3d mat = Matrix3d.Mirroring(new Plane(new Point3d(mirrorX, 0, 0), Vector3d.XAxis));
+            for (int i = startIndex; i < parts.Count; i++)
+            {
+                try
+                {
+                    parts[i]?.Solid?.TransformBy(mat);
+                }
+                catch
+                {
+                    // 单个实体镜像失败时跳过，避免中断整梯构建
+                }
+            }
+        }
+
+        /// <summary>一字单跑钢楼梯（带中间落地休息平台：第一跑 + 中间平台 + 同向第二跑，适用于大层高）</summary>
+        private static void BuildSingleFlightMidLandingStairAssembly(
+            List<SteelStructureBuilder.SolidMemberPart> parts,
+            SectionProfile stringerProf,
+            SectionProfile railProf,
+            double runLength,
+            double width,
+            double riseHeight,
+            double railH,
+            int stepCount)
+        {
+            double flightRun = Math.Max(runLength * 0.5, 1400.0);
+            double w = Math.Max(width, 800.0);
+            double halfW = w * 0.5;
+            double rise = Math.Max(riseHeight, 2000.0);
+            double midH = rise * 0.5;
+            double platDepth = Math.Max(w, 1100.0);
+            railH = Math.Max(railH, 1000.0);
+
+            int halfSteps = stepCount > 2
+                ? Math.Max(4, Math.Min(20, stepCount / 2))
+                : Math.Max(4, Math.Min(18, (int)Math.Round(midH / 175.0)));
+
+            double basePlateT = 14.0;
+            double plateT = 8.0;
+            double treadW = Math.Max(300.0, w - stringerProf.B * 0.5);
+            SectionProfile pipeProf = railProf ?? SectionCatalogService.GetByName("P42x3.5");
+            SectionProfile landingColProf = SectionCatalogService.TryFindByName("F100x100x6")
+                ?? SectionCatalogService.TryFindByName("HW150x150x7x10")
+                ?? stringerProf;
+
+            double topOff = railH + plateT;
+            double midOff = topOff * 0.52;
+            int stride = Math.Max(1, halfSteps / 3);
+            double beamH = Math.Max(80.0, stringerProf.H);
+
+            // ---- 1) 第一跑（Y: 0 -> flightRun, Z: 0 -> midH） ----
+            int f1L = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第一跑左梯梁", stringerProf,
+                new Point3d(-halfW, 0, 0), new Point3d(-halfW, flightRun, midH), 45.0);
+            if (parts.Count > f1L)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f1L], new Point3d(0, 0, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f1L], new Point3d(0, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            int f1R = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第一跑右梯梁", stringerProf,
+                new Point3d(halfW, 0, 0), new Point3d(halfW, flightRun, midH), 45.0);
+            if (parts.Count > f1R)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f1R], new Point3d(0, 0, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f1R], new Point3d(0, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            SteelStructureBuilder.AddBasePlate(parts, "梯脚底板", new Point3d(-halfW, 0, 0), 160, 180, basePlateT);
+            SteelStructureBuilder.AddBasePlate(parts, "梯脚底板", new Point3d(halfW, 0, 0), 160, 180, basePlateT);
+
+            for (int i = 1; i < halfSteps; i++)
+            {
+                double t = (double)i / halfSteps;
+                SteelStructureBuilder.AddRotatedPlate(parts, "第一跑踏步板",
+                    new Point3d(0, flightRun * t, midH * t), treadW, 240.0, plateT, 0.0);
+            }
+
+            if (pipeProf != null)
+            {
+                SteelStructureBuilder.AddMember(parts, "第一跑扶手", pipeProf, new Point3d(-halfW, 0, topOff), new Point3d(-halfW, flightRun, midH + topOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑扶手", pipeProf, new Point3d(halfW, 0, topOff), new Point3d(halfW, flightRun, midH + topOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑中横杆", pipeProf, new Point3d(-halfW, 0, midOff), new Point3d(-halfW, flightRun, midH + midOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑中横杆", pipeProf, new Point3d(halfW, 0, midOff), new Point3d(halfW, flightRun, midH + midOff));
+                for (int i = 0; i <= halfSteps; i++)
+                {
+                    if (i != 0 && i != halfSteps && i % stride != 0) continue;
+                    double t = (double)i / halfSteps;
+                    double y = flightRun * t;
+                    double z = midH * t;
+                    double botZ = (i == halfSteps) ? (midH + plateT) : z;
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(-halfW, y, botZ), new Point3d(-halfW, y, z + topOff));
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(halfW, y, botZ), new Point3d(halfW, y, z + topOff));
+                }
+            }
+
+            // ---- 2) 中间落地休息平台（Y: flightRun -> flightRun + platDepth, Z = midH） ----
+            double py0 = flightRun;
+            double py1 = flightRun + platDepth;
+            double platBeamZ = midH - beamH * 0.5;
+            double landingBaseT = 16.0;
+            double colTopZ = Math.Max(200.0, midH - beamH + 2.0);
+            foreach (Point3d c in new[] { new Point3d(-halfW, py0, 0), new Point3d(halfW, py0, 0), new Point3d(-halfW, py1, 0), new Point3d(halfW, py1, 0) })
+            {
+                SteelStructureBuilder.AddMember(parts, "中间平台支撑柱", landingColProf,
+                    new Point3d(c.X, c.Y, landingBaseT), new Point3d(c.X, c.Y, colTopZ));
+                SteelStructureBuilder.AddBasePlate(parts, "平台柱脚底板",
+                    c, landingColProf.H + 80, landingColProf.B + 80, landingBaseT);
+            }
+
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(-halfW, py0, platBeamZ), new Point3d(halfW, py0, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(-halfW, py1, platBeamZ), new Point3d(halfW, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(-halfW, py0, platBeamZ), new Point3d(-halfW, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(halfW, py0, platBeamZ), new Point3d(halfW, py1, platBeamZ));
+            SteelStructureBuilder.AddBasePlate(parts, "中间休息平台板",
+                new Point3d(0, (py0 + py1) * 0.5, midH), w, platDepth, plateT);
+
+            if (pipeProf != null)
+            {
+                double pBaseZ = midH + plateT;
+                double pTopZ = midH + topOff;
+                double pMidZ = midH + midOff;
+                SteelStructureBuilder.AddMember(parts, "平台扶手", pipeProf, new Point3d(-halfW, py0, pTopZ), new Point3d(-halfW, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台扶手", pipeProf, new Point3d(halfW, py0, pTopZ), new Point3d(halfW, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台中横杆", pipeProf, new Point3d(-halfW, py0, pMidZ), new Point3d(-halfW, py1, pMidZ));
+                SteelStructureBuilder.AddMember(parts, "平台中横杆", pipeProf, new Point3d(halfW, py0, pMidZ), new Point3d(halfW, py1, pMidZ));
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(-halfW, (py0 + py1) * 0.5, pBaseZ), 6.0, platDepth, 100.0);
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(halfW, (py0 + py1) * 0.5, pBaseZ), 6.0, platDepth, 100.0);
+            }
+
+            // ---- 3) 第二跑（同向沿 +Y，Y: py1 -> py1 + flightRun, Z: midH -> rise） ----
+            double y2Start = py1;
+            double y2End = py1 + flightRun;
+            int f2L = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第二跑左梯梁", stringerProf,
+                new Point3d(-halfW, y2Start, midH), new Point3d(-halfW, y2End, rise), 45.0);
+            if (parts.Count > f2L)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f2L], new Point3d(0, y2Start, midH), Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f2L], new Point3d(0, y2End, rise), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            int f2R = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第二跑右梯梁", stringerProf,
+                new Point3d(halfW, y2Start, midH), new Point3d(halfW, y2End, rise), 45.0);
+            if (parts.Count > f2R)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f2R], new Point3d(0, y2Start, midH), Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f2R], new Point3d(0, y2End, rise), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+
+            for (int i = 1; i < halfSteps; i++)
+            {
+                double t = (double)i / halfSteps;
+                SteelStructureBuilder.AddRotatedPlate(parts, "第二跑踏步板",
+                    new Point3d(0, y2Start + flightRun * t, midH + midH * t), treadW, 240.0, plateT, 0.0);
+            }
+
+            SteelStructureBuilder.AddMember(parts, "顶层收口边梁", stringerProf,
+                new Point3d(-halfW, y2End, rise - beamH * 0.5), new Point3d(halfW, y2End, rise - beamH * 0.5));
+
+            if (pipeProf != null)
+            {
+                SteelStructureBuilder.AddMember(parts, "第二跑扶手", pipeProf, new Point3d(-halfW, y2Start, midH + topOff), new Point3d(-halfW, y2End, rise + topOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑扶手", pipeProf, new Point3d(halfW, y2Start, midH + topOff), new Point3d(halfW, y2End, rise + topOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑中横杆", pipeProf, new Point3d(-halfW, y2Start, midH + midOff), new Point3d(-halfW, y2End, rise + midOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑中横杆", pipeProf, new Point3d(halfW, y2Start, midH + midOff), new Point3d(halfW, y2End, rise + midOff));
+                for (int i = 0; i <= halfSteps; i++)
+                {
+                    if (i != 0 && i != halfSteps && i % stride != 0) continue;
+                    double t = (double)i / halfSteps;
+                    double y = y2Start + flightRun * t;
+                    double z = midH + midH * t;
+                    double botZ = (i == 0) ? (midH + plateT) : z;
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(-halfW, y, botZ), new Point3d(-halfW, y, z + topOff));
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(halfW, y, botZ), new Point3d(halfW, y, z + topOff));
+                }
+            }
+        }
+
+        /// <summary>双跑平行折返钢楼梯（U形180°双跑：第一跑 + 4柱落地中间转向休息平台 + 梯井间隙 + 180°折返第二跑）</summary>
+        private static void BuildDoubleFlightParallelStairAssembly(
+            List<SteelStructureBuilder.SolidMemberPart> parts,
+            SectionProfile stringerProf,
+            SectionProfile railProf,
+            double runLength,
+            double width,
+            double riseHeight,
+            double railH,
+            int stepCount,
+            double wellGapMm = 0.0)
+        {
+            double flightRun = Math.Max(runLength, 1500.0);
+            double flightW = Math.Max(width, 800.0);
+            double wellGap = wellGapMm > 10.0 ? Math.Min(1200.0, wellGapMm) : Math.Max(150.0, Math.Min(300.0, flightW * 0.18));
+            double totalW = flightW * 2.0 + wellGap;
+            double rise = Math.Max(riseHeight, 1600.0);
+            double midH = rise * 0.5;
+            double platDepth = Math.Max(flightW + 100.0, 1200.0);
+            railH = Math.Max(railH, 1000.0);
+
+            int halfSteps = stepCount > 2
+                ? Math.Max(4, Math.Min(20, stepCount / 2))
+                : Math.Max(4, Math.Min(18, (int)Math.Round(midH / 175.0)));
+
+            double basePlateT = 14.0;
+            double plateT = 8.0;
+            double treadW = Math.Max(300.0, flightW - stringerProf.B * 0.5);
+            SectionProfile pipeProf = railProf ?? SectionCatalogService.GetByName("P42x3.5");
+            SectionProfile landingColProf = SectionCatalogService.TryFindByName("F100x100x6")
+                ?? SectionCatalogService.TryFindByName("HW150x150x7x10")
+                ?? stringerProf;
+
+            double topOff = railH + plateT;
+            double midOff = topOff * 0.52;
+            int stride = Math.Max(1, halfSteps / 3);
+
+            // ---- 1) 第一跑（左侧，沿 +Y 从 Z=0 上升至 Z=midH） ----
+            int f1L = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第一跑外梯梁", stringerProf,
+                new Point3d(0, 0, 0), new Point3d(0, flightRun, midH), 45.0);
+            if (parts.Count > f1L)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f1L], new Point3d(0, 0, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f1L], new Point3d(0, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            int f1R = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第一跑内梯梁", stringerProf,
+                new Point3d(flightW, 0, 0), new Point3d(flightW, flightRun, midH), 45.0);
+            if (parts.Count > f1R)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f1R], new Point3d(0, 0, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f1R], new Point3d(flightW, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            SteelStructureBuilder.AddBasePlate(parts, "第一跑梯脚底板", new Point3d(0, 0, 0), 160, 180, basePlateT);
+            SteelStructureBuilder.AddBasePlate(parts, "第一跑梯脚底板", new Point3d(flightW, 0, 0), 160, 180, basePlateT);
+
+            for (int i = 1; i < halfSteps; i++)
+            {
+                double t = (double)i / halfSteps;
+                SteelStructureBuilder.AddRotatedPlate(parts, "第一跑踏步板",
+                    new Point3d(flightW * 0.5, flightRun * t, midH * t), treadW, 240.0, plateT, 0.0);
+            }
+
+            if (pipeProf != null)
+            {
+                SteelStructureBuilder.AddMember(parts, "第一跑外扶手", pipeProf, new Point3d(0, 0, topOff), new Point3d(0, flightRun, midH + topOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑内扶手", pipeProf, new Point3d(flightW, 0, topOff), new Point3d(flightW, flightRun, midH + topOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑中横杆", pipeProf, new Point3d(0, 0, midOff), new Point3d(0, flightRun, midH + midOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑中横杆", pipeProf, new Point3d(flightW, 0, midOff), new Point3d(flightW, flightRun, midH + midOff));
+                for (int i = 0; i <= halfSteps; i++)
+                {
+                    if (i != 0 && i != halfSteps && i % stride != 0) continue;
+                    double t = (double)i / halfSteps;
+                    double y = flightRun * t;
+                    double z = midH * t;
+                    double botZ = (i == halfSteps) ? (midH + plateT) : z;
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(0, y, botZ), new Point3d(0, y, z + topOff));
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(flightW, y, botZ), new Point3d(flightW, y, z + topOff));
+                }
+            }
+
+            // ---- 2) 中间转向休息平台（4 根落地支撑柱 + 柱脚底板 + 平台梁 + 平台花纹板 + 三面护栏） ----
+            double py0 = flightRun;
+            double py1 = flightRun + platDepth;
+            double beamH = Math.Max(80.0, stringerProf.H);
+            double platBeamZ = midH - beamH * 0.5;
+            double landingBaseT = 16.0;
+            double colTopZ = Math.Max(200.0, midH - beamH + 2.0);
+            foreach (Point3d c in new[] { new Point3d(0, py0, 0), new Point3d(totalW, py0, 0), new Point3d(0, py1, 0), new Point3d(totalW, py1, 0) })
+            {
+                SteelStructureBuilder.AddMember(parts, "中间平台支撑柱", landingColProf,
+                    new Point3d(c.X, c.Y, landingBaseT), new Point3d(c.X, c.Y, colTopZ));
+                SteelStructureBuilder.AddBasePlate(parts, "平台柱脚底板",
+                    c, landingColProf.H + 80, landingColProf.B + 80, landingBaseT);
+            }
+
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(0, py0, platBeamZ), new Point3d(totalW, py0, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(0, py1, platBeamZ), new Point3d(totalW, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(0, py0, platBeamZ), new Point3d(0, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台边梁", stringerProf, new Point3d(totalW, py0, platBeamZ), new Point3d(totalW, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "中间平台加劲梁", stringerProf, new Point3d(totalW * 0.5, py0, platBeamZ), new Point3d(totalW * 0.5, py1, platBeamZ));
+
+            SteelStructureBuilder.AddBasePlate(parts, "中间休息平台板",
+                new Point3d(totalW * 0.5, (py0 + py1) * 0.5, midH), totalW, platDepth, plateT);
+
+            double x2L = flightW + wellGap;
+            double x2R = totalW;
+            if (pipeProf != null)
+            {
+                double pBaseZ = midH + plateT;
+                double pTopZ = midH + topOff;
+                double pMidZ = midH + midOff;
+                SteelStructureBuilder.AddMember(parts, "平台护栏立柱", pipeProf, new Point3d(0, py1, pBaseZ), new Point3d(0, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台护栏立柱", pipeProf, new Point3d(totalW * 0.5, py1, pBaseZ), new Point3d(totalW * 0.5, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台护栏立柱", pipeProf, new Point3d(totalW, py1, pBaseZ), new Point3d(totalW, py1, pTopZ));
+
+                SteelStructureBuilder.AddMember(parts, "平台扶手", pipeProf, new Point3d(0, py0, pTopZ), new Point3d(0, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台扶手", pipeProf, new Point3d(0, py1, pTopZ), new Point3d(totalW, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台扶手", pipeProf, new Point3d(totalW, py0, pTopZ), new Point3d(totalW, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台中横杆", pipeProf, new Point3d(0, py0, pMidZ), new Point3d(0, py1, pMidZ));
+                SteelStructureBuilder.AddMember(parts, "平台中横杆", pipeProf, new Point3d(0, py1, pMidZ), new Point3d(totalW, py1, pMidZ));
+                SteelStructureBuilder.AddMember(parts, "平台中横杆", pipeProf, new Point3d(totalW, py0, pMidZ), new Point3d(totalW, py1, pMidZ));
+
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(totalW * 0.5, py1, pBaseZ), totalW, 6.0, 100.0);
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(0, (py0 + py1) * 0.5, pBaseZ), 6.0, platDepth, 100.0);
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(totalW, (py0 + py1) * 0.5, pBaseZ), 6.0, platDepth, 100.0);
+
+                SteelStructureBuilder.AddMember(parts, "梯井转角连杆", pipeProf, new Point3d(flightW, py0, pTopZ), new Point3d(x2L, py0, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "梯井转角连杆", pipeProf, new Point3d(flightW, py0, pMidZ), new Point3d(x2L, py0, pMidZ));
+            }
+
+            // ---- 3) 第二跑（右侧，180°折返沿 -Y 从 Z=midH 上升至 Z=rise） ----
+            int f2L = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第二跑内梯梁", stringerProf,
+                new Point3d(x2L, flightRun, midH), new Point3d(x2L, 0, rise), 45.0);
+            if (parts.Count > f2L)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f2L], new Point3d(x2L, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f2L], new Point3d(x2L, 0, rise), Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            int f2R = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第二跑外梯梁", stringerProf,
+                new Point3d(x2R, flightRun, midH), new Point3d(x2R, 0, rise), 45.0);
+            if (parts.Count > f2R)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f2R], new Point3d(x2R, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f2R], new Point3d(x2R, 0, rise), Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+
+            for (int i = 1; i < halfSteps; i++)
+            {
+                double t = (double)i / halfSteps;
+                SteelStructureBuilder.AddRotatedPlate(parts, "第二跑踏步板",
+                    new Point3d((x2L + x2R) * 0.5, flightRun * (1.0 - t), midH + midH * t), treadW, 240.0, plateT, 0.0);
+            }
+
+            SteelStructureBuilder.AddMember(parts, "顶层收口边梁", stringerProf,
+                new Point3d(x2L, 0, rise - beamH * 0.5), new Point3d(x2R, 0, rise - beamH * 0.5));
+
+            if (pipeProf != null)
+            {
+                SteelStructureBuilder.AddMember(parts, "第二跑内扶手", pipeProf, new Point3d(x2L, flightRun, midH + topOff), new Point3d(x2L, 0, rise + topOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑外扶手", pipeProf, new Point3d(x2R, flightRun, midH + topOff), new Point3d(x2R, 0, rise + topOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑中横杆", pipeProf, new Point3d(x2L, flightRun, midH + midOff), new Point3d(x2L, 0, rise + midOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑中横杆", pipeProf, new Point3d(x2R, flightRun, midH + midOff), new Point3d(x2R, 0, rise + midOff));
+                for (int i = 0; i <= halfSteps; i++)
+                {
+                    if (i != 0 && i != halfSteps && i % stride != 0) continue;
+                    double t = (double)i / halfSteps;
+                    double y = flightRun * (1.0 - t);
+                    double z = midH + midH * t;
+                    double botZ = (i == 0) ? (midH + plateT) : z;
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(x2L, y, botZ), new Point3d(x2L, y, z + topOff));
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(x2R, y, botZ), new Point3d(x2R, y, z + topOff));
+                }
+            }
+        }
+
+        /// <summary>双跑转角钢楼梯（L形90°双跑：第一跑沿+Y + 4柱落地转角休息平台 + 第二跑90°右转沿+X）</summary>
+        private static void BuildDoubleFlightLTurnStairAssembly(
+            List<SteelStructureBuilder.SolidMemberPart> parts,
+            SectionProfile stringerProf,
+            SectionProfile railProf,
+            double runLength,
+            double width,
+            double riseHeight,
+            double railH,
+            int stepCount)
+        {
+            double flightRun = Math.Max(runLength, 1500.0);
+            double flightW = Math.Max(width, 800.0);
+            double platSize = Math.Max(flightW + 100.0, 1200.0);
+            double rise = Math.Max(riseHeight, 1600.0);
+            double midH = rise * 0.5;
+            railH = Math.Max(railH, 1000.0);
+
+            int halfSteps = stepCount > 2
+                ? Math.Max(4, Math.Min(20, stepCount / 2))
+                : Math.Max(4, Math.Min(18, (int)Math.Round(midH / 175.0)));
+
+            double basePlateT = 14.0;
+            double plateT = 8.0;
+            double treadW = Math.Max(300.0, flightW - stringerProf.B * 0.5);
+            SectionProfile pipeProf = railProf ?? SectionCatalogService.GetByName("P42x3.5");
+            SectionProfile landingColProf = SectionCatalogService.TryFindByName("F100x100x6")
+                ?? SectionCatalogService.TryFindByName("HW150x150x7x10")
+                ?? stringerProf;
+
+            double topOff = railH + plateT;
+            double midOff = topOff * 0.52;
+            int stride = Math.Max(1, halfSteps / 3);
+
+            // ---- 1) 第一跑（沿 +Y 从 Z=0 上升至 Z=midH） ----
+            int f1L = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第一跑外梯梁", stringerProf,
+                new Point3d(0, 0, 0), new Point3d(0, flightRun, midH), 45.0);
+            if (parts.Count > f1L)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f1L], new Point3d(0, 0, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f1L], new Point3d(0, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            int f1R = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第一跑内梯梁", stringerProf,
+                new Point3d(flightW, 0, 0), new Point3d(flightW, flightRun, midH), 45.0);
+            if (parts.Count > f1R)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f1R], new Point3d(0, 0, basePlateT), Vector3d.ZAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f1R], new Point3d(flightW, flightRun, midH), -Vector3d.YAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            SteelStructureBuilder.AddBasePlate(parts, "第一跑梯脚底板", new Point3d(0, 0, 0), 160, 180, basePlateT);
+            SteelStructureBuilder.AddBasePlate(parts, "第一跑梯脚底板", new Point3d(flightW, 0, 0), 160, 180, basePlateT);
+
+            for (int i = 1; i < halfSteps; i++)
+            {
+                double t = (double)i / halfSteps;
+                SteelStructureBuilder.AddRotatedPlate(parts, "第一跑踏步板",
+                    new Point3d(flightW * 0.5, flightRun * t, midH * t), treadW, 240.0, plateT, 0.0);
+            }
+
+            if (pipeProf != null)
+            {
+                SteelStructureBuilder.AddMember(parts, "第一跑外扶手", pipeProf, new Point3d(0, 0, topOff), new Point3d(0, flightRun, midH + topOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑内扶手", pipeProf, new Point3d(flightW, 0, topOff), new Point3d(flightW, flightRun, midH + topOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑中横杆", pipeProf, new Point3d(0, 0, midOff), new Point3d(0, flightRun, midH + midOff));
+                SteelStructureBuilder.AddMember(parts, "第一跑中横杆", pipeProf, new Point3d(flightW, 0, midOff), new Point3d(flightW, flightRun, midH + midOff));
+                for (int i = 0; i <= halfSteps; i++)
+                {
+                    if (i != 0 && i != halfSteps && i % stride != 0) continue;
+                    double t = (double)i / halfSteps;
+                    double y = flightRun * t;
+                    double z = midH * t;
+                    double botZ = (i == halfSteps) ? (midH + plateT) : z;
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(0, y, botZ), new Point3d(0, y, z + topOff));
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(flightW, y, botZ), new Point3d(flightW, y, z + topOff));
+                }
+            }
+
+            // ---- 2) 转角休息平台（Z = midH） ----
+            double py0 = flightRun;
+            double py1 = flightRun + platSize;
+            double beamH = Math.Max(80.0, stringerProf.H);
+            double platBeamZ = midH - beamH * 0.5;
+            double landingBaseT = 16.0;
+            double colTopZ = Math.Max(200.0, midH - beamH + 2.0);
+            foreach (Point3d c in new[] { new Point3d(0, py0, 0), new Point3d(platSize, py0, 0), new Point3d(0, py1, 0), new Point3d(platSize, py1, 0) })
+            {
+                SteelStructureBuilder.AddMember(parts, "转角平台支撑柱", landingColProf,
+                    new Point3d(c.X, c.Y, landingBaseT), new Point3d(c.X, c.Y, colTopZ));
+                SteelStructureBuilder.AddBasePlate(parts, "平台柱脚底板",
+                    c, landingColProf.H + 80, landingColProf.B + 80, landingBaseT);
+            }
+
+            SteelStructureBuilder.AddMember(parts, "转角平台边梁", stringerProf, new Point3d(0, py0, platBeamZ), new Point3d(platSize, py0, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "转角平台边梁", stringerProf, new Point3d(0, py1, platBeamZ), new Point3d(platSize, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "转角平台边梁", stringerProf, new Point3d(0, py0, platBeamZ), new Point3d(0, py1, platBeamZ));
+            SteelStructureBuilder.AddMember(parts, "转角平台边梁", stringerProf, new Point3d(platSize, py0, platBeamZ), new Point3d(platSize, py1, platBeamZ));
+
+            SteelStructureBuilder.AddBasePlate(parts, "转角休息平台板",
+                new Point3d(platSize * 0.5, (py0 + py1) * 0.5, midH), platSize, platSize, plateT);
+
+            if (pipeProf != null)
+            {
+                double pBaseZ = midH + plateT;
+                double pTopZ = midH + topOff;
+                double pMidZ = midH + midOff;
+                SteelStructureBuilder.AddMember(parts, "平台护栏立柱", pipeProf, new Point3d(0, py1, pBaseZ), new Point3d(0, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "平台护栏立柱", pipeProf, new Point3d(platSize, py1, pBaseZ), new Point3d(platSize, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "转角平台扶手", pipeProf, new Point3d(0, py0, pTopZ), new Point3d(0, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "转角平台扶手", pipeProf, new Point3d(0, py1, pTopZ), new Point3d(platSize, py1, pTopZ));
+                SteelStructureBuilder.AddMember(parts, "转角平台中横杆", pipeProf, new Point3d(0, py0, pMidZ), new Point3d(0, py1, pMidZ));
+                SteelStructureBuilder.AddMember(parts, "转角平台中横杆", pipeProf, new Point3d(0, py1, pMidZ), new Point3d(platSize, py1, pMidZ));
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(0, (py0 + py1) * 0.5, pBaseZ), 6.0, platSize, 100.0);
+                SteelStructureBuilder.AddBasePlate(parts, "平台踢脚板", new Point3d(platSize * 0.5, py1, pBaseZ), platSize, 6.0, 100.0);
+
+                if (platSize > flightW + 10.0)
+                {
+                    SteelStructureBuilder.AddMember(parts, "内转角连杆", pipeProf, new Point3d(flightW, py0, pTopZ), new Point3d(platSize, py0, pTopZ));
+                    SteelStructureBuilder.AddMember(parts, "内转角连杆", pipeProf, new Point3d(flightW, py0, pMidZ), new Point3d(platSize, py0, pMidZ));
+                    SteelStructureBuilder.AddMember(parts, "外转角连杆", pipeProf, new Point3d(platSize, py0 + flightW, pTopZ), new Point3d(platSize, py1, pTopZ));
+                    SteelStructureBuilder.AddMember(parts, "外转角连杆", pipeProf, new Point3d(platSize, py0 + flightW, pMidZ), new Point3d(platSize, py1, pMidZ));
+                }
+            }
+
+            // ---- 3) 第二跑（90°右转沿 +X 从 Z=midH 上升至 Z=rise） ----
+            double x2Start = platSize;
+            double x2End = platSize + flightRun;
+            double y2Back = py0 + flightW;
+
+            int f2Front = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第二跑内梯梁", stringerProf,
+                new Point3d(x2Start, py0, midH), new Point3d(x2End, py0, rise), 45.0);
+            if (parts.Count > f2Front)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f2Front], new Point3d(x2Start, py0, midH), Vector3d.XAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f2Front], new Point3d(x2End, py0, rise), -Vector3d.XAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+            int f2Back = parts.Count;
+            SteelStructureBuilder.AddMemberExtended(parts, "第二跑外梯梁", stringerProf,
+                new Point3d(x2Start, y2Back, midH), new Point3d(x2End, y2Back, rise), 45.0);
+            if (parts.Count > f2Back)
+            {
+                SteelJointService.TrimMemberToPlane(parts[f2Back], new Point3d(x2Start, y2Back, midH), Vector3d.XAxis, SteelStructureBuilder.LastBuildWarnings);
+                SteelJointService.TrimMemberToPlane(parts[f2Back], new Point3d(x2End, y2Back, rise), -Vector3d.XAxis, SteelStructureBuilder.LastBuildWarnings);
+            }
+
+            for (int i = 1; i < halfSteps; i++)
+            {
+                double t = (double)i / halfSteps;
+                SteelStructureBuilder.AddRotatedPlate(parts, "第二跑踏步板",
+                    new Point3d(x2Start + flightRun * t, py0 + flightW * 0.5, midH + midH * t), 240.0, treadW, plateT, 0.0);
+            }
+
+            SteelStructureBuilder.AddMember(parts, "顶层收口边梁", stringerProf,
+                new Point3d(x2End, py0, rise - beamH * 0.5), new Point3d(x2End, y2Back, rise - beamH * 0.5));
+
+            if (pipeProf != null)
+            {
+                SteelStructureBuilder.AddMember(parts, "第二跑内扶手", pipeProf, new Point3d(x2Start, py0, midH + topOff), new Point3d(x2End, py0, rise + topOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑外扶手", pipeProf, new Point3d(x2Start, y2Back, midH + topOff), new Point3d(x2End, y2Back, rise + topOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑中横杆", pipeProf, new Point3d(x2Start, py0, midH + midOff), new Point3d(x2End, py0, rise + midOff));
+                SteelStructureBuilder.AddMember(parts, "第二跑中横杆", pipeProf, new Point3d(x2Start, y2Back, midH + midOff), new Point3d(x2End, y2Back, rise + midOff));
+                for (int i = 0; i <= halfSteps; i++)
+                {
+                    if (i != 0 && i != halfSteps && i % stride != 0) continue;
+                    double t = (double)i / halfSteps;
+                    double x = x2Start + flightRun * t;
+                    double z = midH + midH * t;
+                    double botZ = (i == 0) ? (midH + plateT) : z;
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(x, py0, botZ), new Point3d(x, py0, z + topOff));
+                    SteelStructureBuilder.AddMember(parts, "扶手立柱", pipeProf, new Point3d(x, y2Back, botZ), new Point3d(x, y2Back, z + topOff));
+                }
             }
         }
 
