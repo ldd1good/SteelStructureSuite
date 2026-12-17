@@ -193,7 +193,7 @@ if ($Install) {
 }
 
 # 4. 打包绿色 zip 包（仅包含统一的 SteelStructureSuite.bundle）
-$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.3.2.zip'
+$zip = Join-Path $root 'dist\SteelStructureSuite-bundle-2.3.3.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $bundleDir -DestinationPath $zip -Force
 Write-Host "已打包绿色分发包 $zip" -ForegroundColor Green

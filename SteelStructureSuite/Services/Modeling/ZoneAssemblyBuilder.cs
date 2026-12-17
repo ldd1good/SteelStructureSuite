@@ -401,7 +401,7 @@ namespace SteelStructureSuite.Services.Modeling
             if (parts == null) return;
 
             int bays = Math.Max(1, Math.Min(20, bayCount));
-            rackWidth = Math.Max(rackWidth, 1800.0);
+            rackWidth = Math.Max(rackWidth, 400.0);
             double bayPitch = totalLength > 1500.0 ? totalLength / bays : 4000.0;
             bayPitch = Math.Max(bayPitch, 1800.0);
 

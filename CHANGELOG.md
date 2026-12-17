@@ -2,6 +2,18 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.3.3] - 2026-12-17
+
+### 修复
+- **成套管廊宽度下限放宽（`1800 → 400 mm`）**：解除 `PipeRackAssembly` 在三维建模、动态预览线框与 BOM 统计中的 `1800 mm` 硬编码宽度限制，现支持 `600 / 800 / 1000 / 1200 / 1500 mm` 等窄管廊自由建模。
+- **成套结构「独立构件」模式底板建模修复**：修复 `DecomposeZoneAssemblyToParams` 未区分 `IsPlate` 板件导致柱脚底板与加劲肋被误拆为默认 H 型钢矮柱的问题；矩形底板、平台花纹钢板、休息平台板、梯脚底板、踢脚板与节点板现正确生成独立水平参数化 `SteelPlate` 实体，跳过附属梯形加劲肋/加腋板，并保留立柱 `PreferredXDir` 强轴朝向。
+
+### 文档
+- 更新 [docs/FEEDBACK.md](docs/FEEDBACK.md)，按时间倒序补充 `v2.3.1`–`v2.3.3` 社区与工程实测反馈处理记录（含构件库图标重生成核验）。
+
+### 质量校验
+- R23（AutoCAD 2018–2020）/ R24（2021–2024）/ R25（2025–2026）及 ZWCAD 2026 编译 **0 error**；36 个 XAML 资源检查通过。
+
 ## [2.3.2] - 2026-12-17
 
 ### 新增

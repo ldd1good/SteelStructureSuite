@@ -1304,7 +1304,7 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeRackAssembly:
                 {
                     int bays = Math.Max(1, Math.Min(20, Math.Max(2, p.BayCount)));
-                    double rw = Math.Max(span, 1800.0);
+                    double rw = Math.Max(span, 400.0);
                     double pitch = Math.Max(1800.0, len > 1500.0 ? len / bays : 4000.0);
                     double topH = Math.Max(h, 2400.0);
                     double gap = subH > 800.0 && subH < topH * 0.75 ? subH : topH * 0.42;
@@ -5916,7 +5916,7 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeRackAssembly:
                 {
                     int bays = Math.Max(1, Math.Min(20, Math.Max(2, p.BayCount)));
-                    double rackWidth = Math.Max(span, 1800.0);
+                    double rackWidth = Math.Max(span, 400.0);
                     double bayPitch = Math.Max(1800.0, len > 1500.0 ? len / bays : 4000.0);
                     double topH = Math.Max(h, 2400.0);
                     double gap = subH > 800.0 && subH < topH * 0.75 ? subH : topH * 0.42;
@@ -7147,6 +7147,39 @@ namespace SteelStructureSuite.Services.Modeling
                     double len3d = p0.DistanceTo(p1);
                     if (len3d < 1.0) continue;
 
+                    // 钢板类子件（柱脚底板、平台板、踢脚板、节点板等）不得误拆为型钢立柱或直梁
+                    if (part.IsPlate)
+                    {
+                        string role = part.RoleName ?? string.Empty;
+                        // 附属梯形加劲肋/三角形加腋板不单独拆为矩板，避免与柱脚底板重叠或错位
+                        if (role.Contains("加劲肋") || role.Contains("加腋板"))
+                            continue;
+
+                        if (TryParsePlateDimensions(part.SectionName, out double plateT, out double sizeX, out double sizeY))
+                        {
+                            var plateMember = new SteelStructureParams
+                            {
+                                Tag = $"{baseTag}-{seq:D2}",
+                                Material = string.IsNullOrWhiteSpace(zoneParams.Material) ? "Q355B" : zoneParams.Material,
+                                StructureType = ParametricStructureType.SteelPlate,
+                                PlateShapeMode = SteelPlateShapeMode.Rectangle,
+                                PlateOrientation = SteelPlateOrientation.Horizontal,
+                                PlateSurfaceType = role.Contains("花纹")
+                                    ? SteelPlateSurfaceType.Checkered
+                                    : SteelPlateSurfaceType.Plain,
+                                Origin = p0,
+                                Span = Math.Round(sizeX, 2),
+                                Length = Math.Round(sizeY, 2),
+                                PlateThickness = Math.Round(plateT, 2),
+                                RotationRad = zoneParams.RotationRad,
+                                BaseType = ColumnBaseType.None
+                            };
+                            result.Add(plateMember);
+                            seq++;
+                        }
+                        continue;
+                    }
+
                     double dx = p1.X - p0.X;
                     double dy = p1.Y - p0.Y;
                     double dz = p1.Z - p0.Z;
@@ -7167,10 +7200,15 @@ namespace SteelStructureSuite.Services.Modeling
 
                     if (horizDist < 5.0 && Math.Abs(dz) >= 10.0)
                     {
+                        double extraRot = 0.0;
+                        if (part.PreferredXDir.HasValue && part.PreferredXDir.Value.Length > 1e-6)
+                        {
+                            extraRot = Math.Atan2(part.PreferredXDir.Value.Y, part.PreferredXDir.Value.X);
+                        }
                         member.StructureType = ParametricStructureType.SteelColumn;
                         member.Origin = new Point3d(p0.X, p0.Y, Math.Min(p0.Z, p1.Z));
                         member.Height = Math.Round(Math.Abs(dz), 2);
-                        member.RotationRad = zoneParams.RotationRad;
+                        member.RotationRad = zoneParams.RotationRad + extraRot;
                     }
                     else
                     {
@@ -7195,6 +7233,33 @@ namespace SteelStructureSuite.Services.Modeling
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// 解析 AddBasePlate 生成的钢板规格字符串（格式如 PL22x320x320），提取板厚与平面尺寸。
+        /// </summary>
+        private static bool TryParsePlateDimensions(string sectionName, out double thicknessZ, out double sizeX, out double sizeY)
+        {
+            thicknessZ = 0;
+            sizeX = 0;
+            sizeY = 0;
+            if (string.IsNullOrWhiteSpace(sectionName)) return false;
+
+            string raw = sectionName.Trim();
+            if (raw.StartsWith("PL", StringComparison.OrdinalIgnoreCase))
+                raw = raw.Substring(2);
+            else if (raw.StartsWith("花纹钢板", StringComparison.Ordinal))
+                raw = raw.Substring(4);
+            else
+                return false;
+
+            string[] tokens = raw.Split(new[] { 'x', 'X', '×' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length != 3) return false;
+
+            return double.TryParse(tokens[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out thicknessZ)
+                && double.TryParse(tokens[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sizeX)
+                && double.TryParse(tokens[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sizeY)
+                && thicknessZ >= 2.0 && sizeX >= 10.0 && sizeY >= 10.0;
         }
 
         /// <summary>
