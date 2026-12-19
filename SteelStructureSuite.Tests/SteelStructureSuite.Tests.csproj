@@ -63,6 +63,26 @@
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSelectionRules.cs" Link="Linked\Connection\ConnectionSelectionRules.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSchematicGeometry.cs" Link="Linked\Connection\ConnectionSchematicGeometry.cs" />
     <Compile Include="..\SteelStructureSuite\Domain\Models\HandrailChainMath.cs" Link="Linked\HandrailChainMath.cs" />
+
+    <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
+    <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocument.cs" Link="Linked\Dsl\DslDocument.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocumentParser.cs" Link="Linked\Dsl\DslDocumentParser.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslJsonCodec.cs" Link="Linked\Dsl\DslJsonCodec.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslPlacementResolver.cs" Link="Linked\Dsl\DslPlacementResolver.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDefaultHydrator.cs" Link="Linked\Dsl\DslDefaultHydrator.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSemanticValidator.cs" Link="Linked\Dsl\DslSemanticValidator.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\IModelingIrOp.cs" Link="Linked\Dsl\IModelingIrOp.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\ModelingExecutionPlan.cs" Link="Linked\Dsl\ModelingExecutionPlan.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslIrCompiler.cs" Link="Linked\Dsl\DslIrCompiler.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <None Include="..\SteelStructureSuite\Data\DefaultSectionCatalog.csv" Link="Data\DefaultSectionCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SteelStructureSuite\Data\DefaultBoltCatalog.csv" Link="Data\DefaultBoltCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

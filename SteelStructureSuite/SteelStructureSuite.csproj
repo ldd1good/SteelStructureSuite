@@ -162,6 +162,20 @@
     <Compile Include="Services\Drawing\DxfOutOfProcessConverter.cs" />
     <Compile Include="Services\Drawing\AxisGridDetailService.cs" />
 
+    <!-- AI Modeling DSL Phase 1 (Headless Core Engine) -->
+    <Compile Include="Domain\Dsl\DslDocument.cs" />
+    <Compile Include="Domain\Dsl\DslDocumentParser.cs" />
+    <Compile Include="Services\Dsl\DslJsonCodec.cs" />
+    <Compile Include="Services\Dsl\DslPlacementResolver.cs" />
+    <Compile Include="Services\Dsl\DslDefaultHydrator.cs" />
+    <Compile Include="Services\Dsl\DslSemanticValidator.cs" />
+    <Compile Include="Services\Dsl\IModelingIrOp.cs" />
+    <Compile Include="Services\Dsl\ModelingExecutionPlan.cs" />
+    <Compile Include="Services\Dsl\DslIrCompiler.cs" />
+    <Compile Include="Services\Dsl\DslValidationReport.cs" />
+    <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
+    <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
+
     <!-- 5. Ribbon (顶部功能区构建器) -->
     <Compile Include="Ribbon\SteelRibbonBuilder.cs" />
     <Compile Include="Ribbon\RibbonIconFactory.cs" />
