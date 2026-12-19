@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>SteelStructureSuite.DslCli</AssemblyName>
+    <RootNamespace>SteelStructureSuite.DslCli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionShapeType.cs" Link="Linked\SectionShapeType.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\SectionCutPlaneKind.cs" Link="Linked\SectionCutPlaneKind.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\SectionProfile.cs" Link="Linked\SectionProfile.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyBoundingCalculator.cs" Link="Linked\AssemblyBoundingCalculator.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\MemberPartBillItem.cs" Link="Linked\MemberPartBillItem.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\DrawingGenerationOptions.cs" Link="Linked\DrawingGenerationOptions.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridParams.cs" Link="Linked\AxisGridParams.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridDetailPlan.cs" Link="Linked\AxisGridDetailPlan.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AxisGridLinkageModels.cs" Link="Linked\AxisGridLinkageModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Takeoff\CuttingStockOptimizer.cs" Link="Linked\CuttingStockOptimizer.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Takeoff\ConnectionBomTakeoffAggregator.cs" Link="Linked\ConnectionBomTakeoffAggregator.cs" />
+
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionEnums.cs" Link="Linked\Connection\ConnectionEnums.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionModels.cs" Link="Linked\Connection\ConnectionModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Catalog\BoltCatalogService.cs" Link="Linked\Connection\BoltCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Catalog\MaterialCatalogService.cs" Link="Linked\Catalog\MaterialCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Catalog\SectionCatalogService.cs" Link="Linked\Catalog\SectionCatalogService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\CornerJointMode.cs" Link="Linked\CornerJointMode.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\SteelMaterialTable.cs" Link="Linked\Connection\SteelMaterialTable.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionCalculationService.cs" Link="Linked\Connection\ConnectionCalculationService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionReviewService.cs" Link="Linked\Connection\ConnectionReviewService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionReportService.cs" Link="Linked\Connection\ConnectionReportService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\ConnectionDetailDrawingBuilder.cs" Link="Linked\Connection\ConnectionDetailDrawingBuilder.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\ConnectionDxfExporter.cs" Link="Linked\Connection\ConnectionDxfExporter.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionDetailingPipeline.cs" Link="Linked\Connection\ConnectionDetailingPipeline.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ConnectionLinkageAndNumberingService.cs" Link="Linked\Connection\ConnectionLinkageAndNumberingService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\ParametricStructureType.cs" Link="Linked\ParametricStructureType.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ExtendedConnectionCalculationService.cs" Link="Linked\Connection\ExtendedConnectionCalculationService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Connection\ExtendedConnectionReviewService.cs" Link="Linked\Connection\ExtendedConnectionReviewService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\ExtendedConnectionDrawingBuilder.cs" Link="Linked\Connection\ExtendedConnectionDrawingBuilder.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\PipeSupportModels.cs" Link="Linked\Engineering\PipeSupportModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Engineering\PipeSupportEngineeringService.cs" Link="Linked\Engineering\PipeSupportEngineeringService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\ParametricComponentModels.cs" Link="Linked\Engineering\ParametricComponentModels.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\SteelBridgeGeometryHelper.cs" Link="Linked\Engineering\SteelBridgeGeometryHelper.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Engineering\ExtendedComponentGeometryHelper.cs" Link="Linked\Engineering\ExtendedComponentGeometryHelper.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Export\DstvNcExportService.cs" Link="Linked\Export\DstvNcExportService.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Enums\CalculationFamily.cs" Link="Linked\CalculationFamily.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\AssemblyPlacementMath.cs" Link="Linked\AssemblyPlacementMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\SheetSizeResolver.cs" Link="Linked\Drawing\SheetSizeResolver.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Drawing\CalculationSheetLayout.cs" Link="Linked\Drawing\CalculationSheetLayout.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Engineering\ParametricComponentEngineeringService.cs" Link="Linked\Engineering\ParametricComponentEngineeringService.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Engineering\ParametricComponentEngineeringService.Families.cs" Link="Linked\Engineering\ParametricComponentEngineeringService.Families.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Standards\ComponentStandardRegistry.cs" Link="Linked\Standards\ComponentStandardRegistry.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Settings\PlacementMemoryStore.cs" Link="Linked\Settings\PlacementMemoryStore.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\SectionOrientationMath.cs" Link="Linked\Models\SectionOrientationMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Modeling\StructureSkeletonBuilder.cs" Link="Linked\Modeling\StructureSkeletonBuilder.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionFrameMath.cs" Link="Linked\Connection\ConnectionFrameMath.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSelectionRules.cs" Link="Linked\Connection\ConnectionSelectionRules.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Connection\ConnectionSchematicGeometry.cs" Link="Linked\Connection\ConnectionSchematicGeometry.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Models\HandrailChainMath.cs" Link="Linked\HandrailChainMath.cs" />
+
+    <!-- AI Modeling DSL Phase 1-3 Headless Engine -->
+    <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocument.cs" Link="Linked\Dsl\DslDocument.cs" />
+    <Compile Include="..\SteelStructureSuite\Domain\Dsl\DslDocumentParser.cs" Link="Linked\Dsl\DslDocumentParser.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslJsonCodec.cs" Link="Linked\Dsl\DslJsonCodec.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslPlacementResolver.cs" Link="Linked\Dsl\DslPlacementResolver.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDefaultHydrator.cs" Link="Linked\Dsl\DslDefaultHydrator.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslSemanticValidator.cs" Link="Linked\Dsl\DslSemanticValidator.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\IModelingIrOp.cs" Link="Linked\Dsl\IModelingIrOp.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\ModelingExecutionPlan.cs" Link="Linked\Dsl\ModelingExecutionPlan.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslIrCompiler.cs" Link="Linked\Dsl\DslIrCompiler.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslExecutionContext.cs" Link="Linked\Dsl\DslExecutionContext.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDocumentDiffer.cs" Link="Linked\Dsl\DslDocumentDiffer.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslRoundTripVerifier.cs" Link="Linked\Dsl\DslRoundTripVerifier.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslAutoRepairAdvisor.cs" Link="Linked\Dsl\DslAutoRepairAdvisor.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\SteelStructureSuite\Data\DefaultSectionCatalog.csv" Link="Data\DefaultSectionCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SteelStructureSuite\Data\DefaultBoltCatalog.csv" Link="Data\DefaultBoltCatalog.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -179,6 +179,13 @@
     <Compile Include="Services\Dsl\DslExecutionContext.cs" />
     <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
     <Compile Include="Commands\DslCommands.cs" />
+    <!-- AI Modeling DSL Phase 3 (Incremental Update, Reverse Export & Auto-Repair Advisor) -->
+    <Compile Include="Services\Dsl\DslDocumentDiffer.cs" />
+    <Compile Include="Services\Dsl\DslRoundTripVerifier.cs" />
+    <Compile Include="Services\Dsl\DslAutoRepairAdvisor.cs" />
+    <Compile Include="Services\Dsl\Cad\DslIncrementalCadExecutor.cs" />
+    <Compile Include="Services\Dsl\Cad\DslSelectionExporter.cs" />
+    <Compile Include="Commands\DslExportCommands.cs" />
 
     <!-- 5. Ribbon (顶部功能区构建器) -->
     <Compile Include="Ribbon\SteelRibbonBuilder.cs" />

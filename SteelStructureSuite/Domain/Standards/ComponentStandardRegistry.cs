@@ -879,6 +879,18 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_DSL_DRYRUN"),
                                 RequireCmd("SS_DSL_EXPORT_CAP")
                             }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_HELP_DSL_REVERSE",
+                            Title = "DSL 反向导出",
+                            Glyph = "tplsave",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 1,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_DSL_EXPORT_SELECTION")
+                            }
                         }
                     }
                 }
@@ -2622,6 +2634,11 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_DSL_EXPORT_CAP", "导出能力清单", "用户帮助", "AI 建模 DSL", "SS_DSL_EXPORT_CAP", "dxf",
                     "GB 50017-2017 / SteelStructureDSL v1.0", "AI 建模 DSL 能力清单与 Schema 导出",
                     "将全量构件/节点能力索引、型钢库、螺栓库及 JSON Schema 导出至指定目录供 AI 模型调用。",
+                    false, false, null, null),
+
+                Entry("CMD_DSL_EXPORT_SELECTION", "选区导出 DSL", "用户帮助", "AI 建模 DSL", "SS_DSL_EXPORT_SELECTION", "tplsave",
+                    "GB 50017-2017 / SteelStructureDSL v1.0", "CAD 选区反向导出 SteelStructureDSL v1.0 JSON",
+                    "读取选中轴网、参数化构件与深化节点的既有 XData（零修改图元），导出为标准 DSL JSON 并自动运行 Round-Trip 一致性校验。",
                     false, false, null, null),
 
                 Entry("CMD_RESETSETTINGS", "重置设置", "用户帮助", "帮助支持", "SS_RESETSETTINGS", "regen",

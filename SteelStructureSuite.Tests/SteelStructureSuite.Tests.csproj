@@ -79,6 +79,10 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
     <!-- AI Modeling DSL Phase 2 (Headless Execution Context) -->
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslExecutionContext.cs" Link="Linked\Dsl\DslExecutionContext.cs" />
+    <!-- AI Modeling DSL Phase 3 (Incremental Diff, Round-Trip & Auto-Repair Advisor) -->
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslDocumentDiffer.cs" Link="Linked\Dsl\DslDocumentDiffer.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslRoundTripVerifier.cs" Link="Linked\Dsl\DslRoundTripVerifier.cs" />
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslAutoRepairAdvisor.cs" Link="Linked\Dsl\DslAutoRepairAdvisor.cs" />
   </ItemGroup>
 
 
