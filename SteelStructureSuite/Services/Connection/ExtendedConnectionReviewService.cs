@@ -45,7 +45,10 @@ namespace SteelStructureSuite.Services.Connection
                 || input.ConnectionType == ConnectionType.TubularYXJointWelded
                 || input.ConnectionType == ConnectionType.SpaceGridSphereNode
                 || input.ConnectionType == ConnectionType.WebStiffenerRibDetail
-                || input.ConnectionType == ConnectionType.BracePinConnection;
+                || input.ConnectionType == ConnectionType.BracePinConnection
+                || input.ConnectionType == ConnectionType.CastSteelMultiLegJoint
+                || input.ConnectionType == ConnectionType.TubularKKJointWelded
+                || input.ConnectionType == ConnectionType.OrthotropicDeckURibDiaphragmCutout;
             bool isAnchor = isEmbeddedBase || input.BoltKind == BoltConnectionKind.AnchorBolt;
             int activeBoltDia = isEmbeddedBase ? input.AnchorBoltDiameterMm : input.BoltDiameterMm;
             BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Max(12, activeBoltDia), isAnchor);
@@ -207,6 +210,19 @@ namespace SteelStructureSuite.Services.Connection
                     break;
                 case ConnectionType.PurlinGirtBracketPlate:
                     ReviewPurlinSystemDetailing(input, sec, findings);
+                    break;
+                case ConnectionType.CastSteelMultiLegJoint:
+                    ReviewSpaceGridSphereDetailing(input, sec, findings);
+                    break;
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                case ConnectionType.XBraceCrossingGussetNode:
+                    ReviewBracePinOrBrbDetailing(input, findings);
+                    break;
+                case ConnectionType.TubularKKJointWelded:
+                    ReviewTubularKTJointDetailing(input, main, sec, findings);
+                    break;
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
+                    ReviewWebStiffenerDetailing(input, main, findings);
                     break;
             }
         }

@@ -450,6 +450,21 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_CONN_PURLIN_BRACKET", CommandFlags.Modal)]
         public void RunConnPurlinBracket() => ExecuteConnectionCommand("PURLIN_BRACKET");
 
+        [CommandMethod("SS_CONN_CAST_HUB", CommandFlags.Modal)]
+        public void RunConnCastHub() => ExecuteConnectionCommand("CAST_HUB");
+
+        [CommandMethod("SS_CONN_DAMPER_EAR", CommandFlags.Modal)]
+        public void RunConnDamperEar() => ExecuteConnectionCommand("DAMPER_EAR");
+
+        [CommandMethod("SS_CONN_TUBE_KK", CommandFlags.Modal)]
+        public void RunConnTubeKK() => ExecuteConnectionCommand("TUBE_KK");
+
+        [CommandMethod("SS_CONN_URIB_CUTOUT", CommandFlags.Modal)]
+        public void RunConnURibCutout() => ExecuteConnectionCommand("URIB_CUTOUT");
+
+        [CommandMethod("SS_CONN_XBRACE_CROSS", CommandFlags.Modal)]
+        public void RunConnXBraceCross() => ExecuteConnectionCommand("XBRACE_CROSS");
+
         private void ExecuteConnectionCommand(string key, PickedMemberInfo prePickedMain = null, PickedMemberInfo prePickedSec = null)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
@@ -3412,6 +3427,74 @@ namespace SteelStructureSuite.Commands
                         PurlinBracketWithStiffener = true,
                         PlateThicknessMm = 8, PlateWidthMm = 140, PlateHeightMm = 180,
                         BoltDiameterMm = 12, BoltRows = 2, BoltColumns = 1, BoltPitchMm = 80
+                    };
+
+                case "CAST_HUB":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-CSH{seqSuffix}",
+                        NodeLabel = "铸钢多肢汇交节点",
+                        ConnectionType = ConnectionType.CastSteelMultiLegJoint,
+                        MainSection = new SectionProfile { Name = "P426x16", Shape = SectionShapeType.PipeTube, H = 426, B = 426, Tw = 16, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "P273x12", Shape = SectionShapeType.PipeTube, H = 273, B = 273, Tw = 12, Tf = 12 },
+                        AxialKn = 680, ShearKn = 140, MomentKnM = 120,
+                        CastLegCount = 4, CastTransitionRadiusMm = 80, CastWallThicknessMm = 24, CastBevelNeckLengthMm = 160,
+                        PlateThicknessMm = 24
+                    };
+
+                case "DAMPER_EAR":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-VDE{seqSuffix}",
+                        NodeLabel = "粘滞阻尼器双耳板销轴连接节点",
+                        ConnectionType = ConnectionType.ViscousDamperDoubleEarPlate,
+                        MainSection = new SectionProfile { Name = "HW350x350x12x19", Shape = SectionShapeType.HBeam, H = 350, B = 350, Tw = 12, Tf = 19 },
+                        SecondarySection = new SectionProfile { Name = "P219x10", Shape = SectionShapeType.PipeTube, H = 219, B = 219, Tw = 10, Tf = 10 },
+                        AxialKn = 450, ShearKn = 80, MomentKnM = 20,
+                        DamperPinDiameterMm = 70, DamperPinHoleDiameterMm = 70.8, DamperEarThicknessMm = 28,
+                        DamperEarEndDistMm = 110, DamperEarEdgeDistMm = 85, DamperHoleReinforceThicknessMm = 12,
+                        PlateThicknessMm = 28, BoltDiameterMm = 22, BoltRows = 2, BoltColumns = 2, BoltPitchMm = 90, BoltGaugeMm = 140
+                    };
+
+                case "TUBE_KK":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-TKK{seqSuffix}",
+                        NodeLabel = "圆管空间KK型多平面相贯焊接节点",
+                        ConnectionType = ConnectionType.TubularKKJointWelded,
+                        MainSection = new SectionProfile { Name = "P356x14", Shape = SectionShapeType.PipeTube, H = 356, B = 356, Tw = 14, Tf = 14 },
+                        SecondarySection = new SectionProfile { Name = "P168x8", Shape = SectionShapeType.PipeTube, H = 168, B = 168, Tw = 8, Tf = 8 },
+                        AxialKn = 320, ShearKn = 65, MomentKnM = 35,
+                        IntersectionAngleDeg = 55.0, KkOutOfPlaneAngleDeg = 60.0, KkLongitudinalGapMm = 50.0, KkTransverseGapMm = 35.0,
+                        PlateThicknessMm = 14
+                    };
+
+                case "URIB_CUTOUT":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-URC{seqSuffix}",
+                        NodeLabel = "钢桥正交异性桥面板U肋过横隔板切口节点",
+                        ConnectionType = ConnectionType.OrthotropicDeckURibDiaphragmCutout,
+                        MainSection = new SectionProfile { Name = "HN500x200x10x16", Shape = SectionShapeType.HBeam, H = 500, B = 200, Tw = 10, Tf = 16 },
+                        SecondarySection = new SectionProfile { Name = "HN300x150x6.5x9", Shape = SectionShapeType.HBeam, H = 300, B = 150, Tw = 6.5, Tf = 9 },
+                        ShearKn = 140, AxialKn = 40, MomentKnM = 30,
+                        URibCutoutKind = URibCutoutKind.Apple, DeckPlateThicknessMm = 16, URibHeightMm = 280,
+                        URibTopWidthMm = 300, URibBottomWidthMm = 170, URibWallThicknessMm = 8, URibCutoutRadiusMm = 30,
+                        PlateThicknessMm = 14
+                    };
+
+                case "XBRACE_CROSS":
+                    return new ConnectionDesignInput
+                    {
+                        ConnectionId = $"JD-XBC{seqSuffix}",
+                        NodeLabel = "X形交叉支撑中心过板节点",
+                        ConnectionType = ConnectionType.XBraceCrossingGussetNode,
+                        MainSection = new SectionProfile { Name = "L140x140x12", Shape = SectionShapeType.Angle, H = 140, B = 140, Tw = 12, Tf = 12 },
+                        SecondarySection = new SectionProfile { Name = "L140x140x12", Shape = SectionShapeType.Angle, H = 140, B = 140, Tw = 12, Tf = 12 },
+                        AxialKn = 260, ShearKn = 40, MomentKnM = 0,
+                        XBraceCrossingClearanceMm = 20.0, XBraceCrossingAngleDeg = 45.0,
+                        PlateThicknessMm = 14, PlateWidthMm = 360, PlateHeightMm = 360,
+                        BoltDiameterMm = 20, BoltRows = 2, BoltColumns = 2, BoltPitchMm = 70, BoltGaugeMm = 80
                     };
 
                 default: // "EP"

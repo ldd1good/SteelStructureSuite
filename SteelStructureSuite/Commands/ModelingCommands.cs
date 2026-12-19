@@ -1423,6 +1423,36 @@ namespace SteelStructureSuite.Commands
         [CommandMethod("SS_GANTRY_GT", CommandFlags.Modal)]
         public void CreateGantryAccessLadder500kV() => RunCommandSafely("SS_GANTRY_GT", () => CreateStructureInteractive(ParametricStructureType.GantryAccessLadder500kV));
 
+        [CommandMethod("SS_ACC_PLATFORM", CommandFlags.Modal)]
+        public void CreateDirectAirCoolingPlatform() => RunCommandSafely("SS_ACC_PLATFORM", () => CreateStructureInteractive(ParametricStructureType.DirectAirCoolingPlatform));
+
+        [CommandMethod("SS_COAL_BUNKER", CommandFlags.Modal)]
+        public void CreateCoalBunkerSteelHopper() => RunCommandSafely("SS_COAL_BUNKER", () => CreateStructureInteractive(ParametricStructureType.CoalBunkerSteelHopper));
+
+        [CommandMethod("SS_LOADING_RACK", CommandFlags.Modal)]
+        public void CreateLoadingRackPlatform() => RunCommandSafely("SS_LOADING_RACK", () => CreateStructureInteractive(ParametricStructureType.LoadingRackPlatform));
+
+        [CommandMethod("SS_BLAST_FURNACE", CommandFlags.Modal)]
+        public void CreateBlastFurnaceSteelFrame() => RunCommandSafely("SS_BLAST_FURNACE", () => CreateStructureInteractive(ParametricStructureType.BlastFurnaceSteelFrame));
+
+        [CommandMethod("SS_ESP_SCR_FRAME", CommandFlags.Modal)]
+        public void CreateEspScrReactorSteelFrame() => RunCommandSafely("SS_ESP_SCR_FRAME", () => CreateStructureInteractive(ParametricStructureType.EspScrReactorSteelFrame));
+
+        [CommandMethod("SS_CABLE_PYLON", CommandFlags.Modal)]
+        public void CreateCableStayedBridgePylonAnchor() => RunCommandSafely("SS_CABLE_PYLON", () => CreateStructureInteractive(ParametricStructureType.CableStayedBridgePylonAnchor));
+
+        [CommandMethod("SS_ETC_GANTRY", CommandFlags.Modal)]
+        public void CreateHighwaySignGantry() => RunCommandSafely("SS_ETC_GANTRY", () => CreateStructureInteractive(ParametricStructureType.HighwaySignGantry));
+
+        [CommandMethod("SS_REBAR_DECK", CommandFlags.Modal)]
+        public void CreateRebarTrussDeckUnit() => RunCommandSafely("SS_REBAR_DECK", () => CreateStructureInteractive(ParametricStructureType.RebarTrussDeckUnit));
+
+        [CommandMethod("SS_RIDGE_VENT", CommandFlags.Modal)]
+        public void CreateRidgeVentilatorFrame() => RunCommandSafely("SS_RIDGE_VENT", () => CreateStructureInteractive(ParametricStructureType.RidgeVentilatorFrame));
+
+        [CommandMethod("SS_FLEX_PV", CommandFlags.Modal)]
+        public void CreateFlexibleCablePvSupport() => RunCommandSafely("SS_FLEX_PV", () => CreateStructureInteractive(ParametricStructureType.FlexibleCablePvSupport));
+
         [CommandMethod("SS_DSTV_EXPORT", CommandFlags.Modal | CommandFlags.UsePickSet)]
         public void ExportDstvNc1()
         {
@@ -6169,6 +6199,56 @@ namespace SteelStructureSuite.Commands
                     p.Span = 800; p.Length = 440; p.Height = 12000; p.BayCount = 5;
                     p.ColumnSection = "L70x70x6"; p.BeamSection = "P42x3.5"; p.BraceSection = "P25x2.5";
                     if (!queryExistingTags) p.Tag = "GT-101";
+                    break;
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                    p.Span = 24000; p.Length = 20000; p.Height = 18000; p.BayCount = 3;
+                    p.ColumnSection = "BOX500x300x14x20"; p.BeamSection = "HN500x200x10x16"; p.BraceSection = "HW200x200x8x12";
+                    if (!queryExistingTags) p.Tag = "ACC-101";
+                    break;
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                    p.Span = 6000; p.Length = 6000; p.Height = 8500; p.BayCount = 4;
+                    p.ColumnSection = "HN400x200x8x13"; p.BeamSection = "HN250x125x6x9"; p.BraceSection = "L100x100x8";
+                    if (!queryExistingTags) p.Tag = "YMD-101";
+                    break;
+                case ParametricStructureType.LoadingRackPlatform:
+                    p.Span = 18000; p.Length = 3200; p.Height = 7600; p.BayCount = 3;
+                    p.ColumnSection = "HW300x300x10x15"; p.BeamSection = "HN300x150x6.5x9"; p.BraceSection = "L75x75x6";
+                    if (!queryExistingTags) p.Tag = "ZT-101";
+                    break;
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                    p.Span = 14000; p.Length = 14000; p.Height = 32000; p.BayCount = 5;
+                    p.ColumnSection = "BOX500x300x14x20"; p.BeamSection = "HN600x200x11x17"; p.BraceSection = "HW250x250x9x14";
+                    if (!queryExistingTags) p.Tag = "GLK-101";
+                    break;
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                    p.Span = 16000; p.Length = 12000; p.Height = 22000; p.BayCount = 3;
+                    p.ColumnSection = "BOX500x300x14x20"; p.BeamSection = "HN450x200x9x14"; p.BraceSection = "HW200x200x8x12";
+                    if (!queryExistingTags) p.Tag = "SCR-101";
+                    break;
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                    p.Span = 6000; p.Length = 22000; p.Height = 65000; p.BayCount = 6;
+                    p.ColumnSection = "BOX500x300x14x20"; p.BeamSection = "BOX500x300x14x20"; p.BraceSection = "P273x8";
+                    if (!queryExistingTags) p.Tag = "XLT-101";
+                    break;
+                case ParametricStructureType.HighwaySignGantry:
+                    p.Span = 24000; p.Length = 1200; p.Height = 6200; p.BayCount = 10;
+                    p.ColumnSection = "P325x10"; p.BeamSection = "P219x8"; p.BraceSection = "P89x4";
+                    if (!queryExistingTags) p.Tag = "ETC-101";
+                    break;
+                case ParametricStructureType.RebarTrussDeckUnit:
+                    p.Span = 3600; p.Length = 600; p.Height = 120; p.BayCount = 3;
+                    p.ColumnSection = "P25x2.5"; p.BeamSection = "P25x2.5"; p.BraceSection = "P25x2.5";
+                    if (!queryExistingTags) p.Tag = "TD-101";
+                    break;
+                case ParametricStructureType.RidgeVentilatorFrame:
+                    p.Span = 18000; p.Length = 4500; p.Height = 2800; p.BayCount = 6;
+                    p.ColumnSection = "HN200x100x5.5x8"; p.BeamSection = "HN200x100x5.5x8"; p.BraceSection = "L63x63x5";
+                    if (!queryExistingTags) p.Tag = "QL-101";
+                    break;
+                case ParametricStructureType.FlexibleCablePvSupport:
+                    p.Span = 24000; p.Length = 3400; p.Height = 3200; p.BayCount = 6;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "P32x3.2"; p.BraceSection = "C120x50x20x2.0";
+                    if (!queryExistingTags) p.Tag = "RXPV-101";
                     break;
             }
 

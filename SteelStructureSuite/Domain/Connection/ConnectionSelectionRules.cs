@@ -225,6 +225,7 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.BeamWebOpeningReinforced:
                 case ConnectionType.BeamToBeamCopeSupport:
                 case ConnectionType.PurlinGirtBracketPlate:
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
                     return true;
                 default:
                     return false;
@@ -241,6 +242,8 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.BraceBrbConnection:
                 case ConnectionType.PurlinKneeBraceConnection:
                 case ConnectionType.EccentricBraceLinkStiffener:
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                case ConnectionType.XBraceCrossingGussetNode:
                     return true;
                 default:
                     return false;
@@ -259,6 +262,8 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.RhsDirectWeldedJoint:
                 case ConnectionType.SpaceGridWeldedHollowSphere:
                 case ConnectionType.SpaceGridBoltedSphere:
+                case ConnectionType.CastSteelMultiLegJoint:
+                case ConnectionType.TubularKKJointWelded:
                     return true;
                 default:
                     return false;

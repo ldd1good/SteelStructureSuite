@@ -2,6 +2,25 @@
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.4.0] - 2026-12-18
+
+### 新增
+- **行业专项高阶深化节点（5 类，深化节点总数 46 → 51）**：
+  - **铸钢多肢汇交节点**（`SS_CONN_CAST_HUB`，`CastSteelMultiLegJoint`，JGJ 7-2010 / CECS 235）：支持 2~8 肢空间汇交渐变本体、等壁厚焊接坡口段与过渡环板三维装配，内置肢数/壁厚/过渡半径构造边界校核。
+  - **粘滞阻尼器双耳板销轴连接节点**（`SS_CONN_DAMPER_EAR`，`ViscousDamperDoubleEarPlate`，JGJ 297-2013 / GB 50017-2017 第 12.5 节）：上下双耳板、孔周贴焊补强环板、销轴挡板、阻尼器叉耳与高强螺栓组三维装配，内置端距 `a ≥ 1.35d0`、边距 `c ≥ 1.0d0` 与销孔间隙 `0.5~1.0 mm` 校核。
+  - **圆管空间 KK 型多平面相贯焊接节点**（`SS_CONN_TUBE_KK`，`TubularKKJointWelded`，GB 50017-2017 第 13.2 节）：主管、双平面 4 根支管、相贯焊缝环与环向加劲环板三维装配，内置横向净距 `≥ 20 mm` 与多平面夹角构造校核。
+  - **钢桥正交异性桥面板 U 肋过横隔板切口节点**（`SS_CONN_URIB_CUTOUT`，`OrthotropicDeckURibDiaphragmCutout`，JTG D64-2015 第 7 章 / TB 10091-2017）：钢桥面板、闭口 U 肋、横隔板与苹果形/钥匙孔形抗疲劳弧形切口三维装配，内置切口半径 `R = 25~35 mm` 校核。
+  - **X 形交叉支撑中心过板节点**（`SS_CONN_XBRACE_CROSS`，`XBraceCrossingGussetNode`，GB 50017-2017 / 16G519）：交叉斜撑、上下错层双节点板、中心高强螺栓组与填板加劲肋三维装配，内置过板净距与螺栓布置校核。
+- **行业专项参数化构件（10 类，参数化构件总数 146 → 156）**：
+  - 电力与冶金：**直接空冷岛 ACC A 型钢平台**（`SS_ACC_PLATFORM`，DL/T 5094）、**火电厂原煤斗（上方下圆钢煤斗）**（`SS_COAL_BUNKER`，DL/T 5047）、**高炉炉体框架与热风炉平台**（`SS_BLAST_FURNACE`，GB 50017）、**除尘器/脱硫脱硝反应器钢架**（`SS_ESP_SCR_FRAME`，DL/T 5094）、**柔性索光伏支架**（`SS_FLEX_PV`，NB/T 10115-2018）。
+  - 化工与储运：**汽车/火车鹤管装卸栈台**（`SS_LOADING_RACK`，SH/T 3007 / GB 4053）。
+  - 钢桥与交通：**斜拉桥钢索塔与钢锚箱**（`SS_CABLE_PYLON`，JTG D64-2015）、**高速跨线门架（ETC/情报板）**（`SS_ETC_GANTRY`，JTG D60-2015）。
+  - 厂房与围护：**钢筋桁架楼承板单元**（`SS_REBAR_DECK`，22G522-1）、**屋脊/顺坡自然通风气楼骨架**（`SS_RIDGE_VENT`，18J621-3 / 05J621-3）。
+- **规范构造边界元数据模型**：在 `ComponentStandardRegistry` 中新增 `ConstructionBoundRule` 及 `StandardCatalogEntry.ConstructionBounds`，为全部 15 项新增构件与节点补充标准条文及参数边界元数据，并在验算引擎中输出显式构造复核步骤。
+
+### 测试
+- 新增 `SteelStructureSuite.Tests/BatchExpansion240Tests.cs`，覆盖全部 5 类新增深化节点与 10 类新增参数化构件的枚举完整性、菜单审计、构造边界元数据、越界失败校核、三维骨架与算量计算及版本号一致性。
+
 ## [2.3.3] - 2026-12-17
 
 ### 修复

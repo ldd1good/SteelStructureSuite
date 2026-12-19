@@ -16,7 +16,7 @@ namespace SteelStructureSuite.Tests
         public void ConnectionTypeEnum_ContainsAll32ValuesWithExactIds()
         {
             var allValues = Enum.GetValues(typeof(ConnectionType)).Cast<ConnectionType>().ToList();
-            Assert.Equal(46, allValues.Count);
+            Assert.Equal(51, allValues.Count);
 
             var expectedNewTypes = new Dictionary<int, string>
             {

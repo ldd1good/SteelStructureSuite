@@ -165,7 +165,9 @@ namespace SteelStructureSuite.Tests
                 "SS_BRIDGE_TIEDARCH",
                 "SS_BRIDGE_TRUSSGIRDER",
                 "SS_COMPOSITE_GIRDER_BRIDGE",
-                "SS_BRIDGE_PIER_CAP"
+                "SS_BRIDGE_PIER_CAP",
+                "SS_CABLE_PYLON",
+                "SS_ETC_GANTRY"
             }, cmds);
 
             Assert.Equal("单箱双室钢箱梁桥", ComponentStandardRegistry.GetByCommand("SS_BRIDGE_BOXGIRDER").DisplayName);

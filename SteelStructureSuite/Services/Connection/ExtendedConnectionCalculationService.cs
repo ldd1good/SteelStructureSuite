@@ -67,6 +67,11 @@ namespace SteelStructureSuite.Services.Connection
                 case ConnectionType.EccentricBraceLinkStiffener:
                 case ConnectionType.SteelBearingPlateSupport:
                 case ConnectionType.PurlinGirtBracketPlate:
+                case ConnectionType.CastSteelMultiLegJoint:
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                case ConnectionType.TubularKKJointWelded:
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
+                case ConnectionType.XBraceCrossingGussetNode:
                     return true;
                 default:
                     return false;
@@ -214,6 +219,21 @@ namespace SteelStructureSuite.Services.Connection
                     break;
                 case ConnectionType.PurlinGirtBracketPlate:
                     CalculatePurlinGirtBracketPlate(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.CastSteelMultiLegJoint:
+                    CalculateCastSteelMultiLegJoint(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                    CalculateViscousDamperDoubleEarPlate(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.TubularKKJointWelded:
+                    CalculateTubularKKJointWelded(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
+                    CalculateOrthotropicDeckURibDiaphragmCutout(input, result, gamma0, gammaRE);
+                    break;
+                case ConnectionType.XBraceCrossingGussetNode:
+                    CalculateXBraceCrossingGussetNode(input, result, gamma0, gammaRE);
                     break;
             }
 
@@ -3846,6 +3866,306 @@ namespace SteelStructureSuite.Services.Connection
             result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, BoltGrade.Grade4_8, tp + 4.0, rows));
         }
 
+        // 46: 铸钢多肢汇交节点 (CastSteelMultiLegJoint)
+        private static void CalculateCastSteelMultiLegJoint(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            SectionProfile main = EnsureSection(input.MainSection, 426, 426, 16, 16);
+            SectionProfile sec = EnsureSection(input.SecondarySection, 273, 273, 12, 12);
+            int legCount = input.CastLegCount;
+            double transR = input.CastTransitionRadiusMm;
+            double castT = input.CastWallThicknessMm;
+            double neckLen = input.CastBevelNeckLengthMm > 0 ? input.CastBevelNeckLengthMm : 160.0;
+            double hubDia = Math.Max(main.H * 1.25, sec.H * 1.5);
+
+            // 构造边界校核：汇交肢数 2~8、过渡倒角半径 R ≥ 30mm、铸钢壁厚 t ≥ 12mm
+            bool legsOk = legCount >= 2 && legCount <= 8;
+            bool rOk = transR >= 30.0 && transR <= 300.0;
+            bool tOk = castT >= 12.0 && castT <= 80.0;
+            bool boundOk = legsOk && rOk && tOk;
+            var boundStep = new CalculationStep
+            {
+                StepId = "CSH-00",
+                Category = "构造边界",
+                Name = "铸钢多肢汇交构造边界校核（肢数/过渡半径/壁厚）",
+                ClauseReference = "JGJ 7-2010 / 钢结构连接节点设计手册（第四版）",
+                Formula = "2 ≤ n ≤ 8, R ≥ 30 mm, t_cast ≥ 12 mm",
+                Substitution = string.Format(CultureInfo.InvariantCulture, "n={0} 肢, R={1:F1}mm, t={2:F1}mm", legCount, transR, castT),
+                DemandValue = legsOk ? (rOk ? castT : transR) : legCount,
+                CapacityValue = legsOk ? (rOk ? 12.0 : 30.0) : 8.0,
+                Unit = legsOk ? "mm" : "肢",
+                UtilizationRatio = boundOk ? Math.Min(0.95, legCount / 8.0) : 1.25,
+                Status = boundOk ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Remark = boundOk ? "汇交肢数、过渡倒角半径与铸钢壁厚均满足规范构造要求" : "超出铸钢多肢汇交节点构造边界（肢数应为 2~8、R≥30mm、t≥12mm）"
+            };
+            result.Steps.Add(boundStep);
+
+            double fCast = 235.0; // G20Mn5QT 铸钢设计强度近似值 (MPa)
+            double nDemand = gamma0 * Math.Max(80.0, Math.Abs(input.AxialKn));
+            double effT = Math.Max(10.0, castT);
+            double neckAreaMm2 = Math.PI * Math.Max(100.0, sec.H - effT) * effT;
+            double nCap = neckAreaMm2 * fCast / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("CSH-01", "坡口段强度", "铸钢等壁厚焊接坡口段轴向承载力验算", "JGJ 7-2010 / GB 50017",
+                "N ≤ A_neck · f_cast / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (Φ{2:F0}×{3:F1}, L={4:F0}mm)", nDemand, nCap, sec.H, effT, neckLen),
+                nDemand, nCap, "kN", "铸钢肢端等壁厚坡口全熔透对接焊缝传力"));
+
+            double mDemand = gamma0 * Math.Abs(input.MomentKnM);
+            double wHub = Math.PI * (Math.Pow(hubDia, 4) - Math.Pow(Math.Max(40.0, hubDia - 2.0 * effT), 4)) / (32.0 * hubDia);
+            double mCap = wHub * fCast / 1e6 / gammaRE;
+            result.Steps.Add(CreateStep("CSH-02", "汇交本体抗弯", "铸钢多肢汇交核心区抗弯承载力验算", "钢结构连接节点设计手册（第四版）",
+                "M ≤ W_hub · f_cast / γRE",
+                string.Format(CultureInfo.InvariantCulture, "M={0:F1}kN·m ≤ {1:F1}kN·m (D_hub={2:F0}mm)", mDemand, mCap, hubDia),
+                mDemand, mCap, "kN·m", "铸钢渐变汇交本体抗应力集中验算"));
+
+            int safeLegs = Math.Max(2, Math.Min(8, legCount));
+            result.PlateParts.Add(CreateRectPlatePart("CS-HUB-BODY", "铸钢多肢汇交核心本体", input.PlateSteelGrade, effT, hubDia, hubDia * 1.35, 1, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("CS-NECK-RING", "铸钢等壁厚坡口对接环段", input.PlateSteelGrade, effT, sec.H, neckLen, safeLegs, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("CS-STF-RING", "铸钢过渡环向加劲环板", input.PlateSteelGrade, Math.Max(14.0, effT * 0.7), hubDia * 1.15, Math.Max(60.0, transR), 2, new List<BoltHole2D>()));
+        }
+
+        // 47: 粘滞阻尼器双耳板销轴连接节点 (ViscousDamperDoubleEarPlate)
+        private static void CalculateViscousDamperDoubleEarPlate(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double pinD = Math.Max(20.0, input.DamperPinDiameterMm);
+            double holeD0 = Math.Max(20.5, input.DamperPinHoleDiameterMm);
+            double earT = Math.Max(10.0, input.DamperEarThicknessMm);
+            double endA = input.DamperEarEndDistMm;
+            double edgeC = input.DamperEarEdgeDistMm;
+            double reinfT = Math.Max(0.0, input.DamperHoleReinforceThicknessMm);
+            double clearance = holeD0 - pinD;
+
+            // 构造边界校核：a ≥ 1.35*d0, c ≥ 1.0*d0, 销轴与耳板间隙 0.5~1.0 mm
+            double minA = 1.35 * holeD0;
+            double minC = 1.0 * holeD0;
+            bool aOk = endA >= minA - 1e-6;
+            bool cOk = edgeC >= minC - 1e-6;
+            bool clrOk = clearance >= 0.5 - 1e-6 && clearance <= 1.0 + 1e-6;
+            bool boundOk = aOk && cOk && clrOk;
+            var boundStep = new CalculationStep
+            {
+                StepId = "VDE-00",
+                Category = "构造边界",
+                Name = "双耳板销孔端距 a、边距 c 及销轴间隙构造校核",
+                ClauseReference = "GB 50017-2017 第 12.5 节 / JGJ 297-2013",
+                Formula = "a ≥ 1.35·d0, c ≥ 1.0·d0, 0.5 mm ≤ (d0 - d) ≤ 1.0 mm",
+                Substitution = string.Format(CultureInfo.InvariantCulture, "a={0:F1}mm(≥{1:F1}), c={2:F1}mm(≥{3:F1}), Δ={4:F2}mm", endA, minA, edgeC, minC, clearance),
+                DemandValue = !aOk ? minA : (!cOk ? minC : clearance),
+                CapacityValue = !aOk ? endA : (!cOk ? edgeC : 1.0),
+                Unit = "mm",
+                UtilizationRatio = boundOk ? Math.Max(minA / Math.Max(1.0, endA), minC / Math.Max(1.0, edgeC)) : 1.30,
+                Status = boundOk ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Remark = boundOk ? "耳板端距、边距与销轴配合间隙均满足消能器销轴连接构造要求" : "耳板端距/边距不足或销轴配合间隙超出 0.5~1.0mm 限值"
+            };
+            result.Steps.Add(boundStep);
+
+            SteelStrengthValues plateSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, earT);
+            double nDemand = gamma0 * Math.Max(100.0, Math.Abs(input.AxialKn));
+            double pinArea = Math.PI * pinD * pinD / 4.0;
+            double pinFv = 260.0; // 40Cr 销轴抗剪强度设计值近似 (MPa)
+            double vCapPin = 2.0 * pinArea * pinFv / 1000.0 / gammaRE; // 双剪面
+            result.Steps.Add(CreateStep("VDE-01", "销轴双剪", "阻尼器销轴双剪面抗剪承载力验算", "GB 50017-2017 第 12.5.1 条",
+                "N ≤ 2·(πd²/4)·fv,pin / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (d={2:F0}mm)", nDemand, vCapPin, pinD),
+                nDemand, vCapPin, "kN", "上下双耳板形成对称双剪面传力"));
+
+            double totalBearT = 2.0 * (earT + reinfT);
+            double bearCap = pinD * totalBearT * plateSteel.Fce / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("VDE-02", "孔壁承压", "双耳板含孔周补强环板销孔壁承压验算", "GB 50017-2017 第 12.5.2 条",
+                "N ≤ d·Σt·fc / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (Σt={2:F1}mm)", nDemand, bearCap, totalBearT),
+                nDemand, bearCap, "kN", "含孔周双面贴焊补强环板协同承压"));
+
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Max(20, input.BoltDiameterMm), false);
+            int boltRows = Math.Max(2, input.BoltRows);
+            int boltCols = Math.Max(2, input.BoltColumns);
+            int totalBolts = boltRows * boltCols;
+            double earW = Math.Max(2.0 * edgeC + holeD0, 220.0);
+            double earL = Math.Max(endA + holeD0 * 0.5 + 160.0, 320.0);
+            var baseHoles = BuildGridHoles(earW + 120.0, earW + 120.0, boltRows, boltCols, input.BoltPitchMm, input.BoltGaugeMm, bolt.HoleDiameterMm, "B");
+
+            result.PlateParts.Add(CreateRectPlatePart("PL-DAMPER-EAR", "粘滞阻尼器双耳板", input.PlateSteelGrade, earT, earW, earL, 2, new List<BoltHole2D>()));
+            if (reinfT > 0)
+                result.PlateParts.Add(CreateRectPlatePart("PL-DAMPER-RING", "耳板孔周补强环板", input.PlateSteelGrade, reinfT, holeD0 + 80.0, holeD0 + 80.0, 2, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("PL-DAMPER-BASE", "阻尼器支座端板与加劲肋", input.PlateSteelGrade, Math.Max(22.0, earT), earW + 120.0, earW + 120.0, 1, baseHoles));
+            result.PlateParts.Add(CreateRectPlatePart("PL-DAMPER-FORK", "阻尼器端部叉耳与销轴挡板", input.PlateSteelGrade, Math.Max(20.0, earT * 0.85), earW * 0.85, earL * 0.8, 2, new List<BoltHole2D>()));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, earT + 20.0, totalBolts));
+        }
+
+        // 48: 圆管空间 KK 型多平面相贯焊接节点 (TubularKKJointWelded)
+        private static void CalculateTubularKKJointWelded(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            SectionProfile chord = EnsureSection(input.MainSection, 356, 356, 14, 14);
+            SectionProfile brace = EnsureSection(input.SecondarySection, 168, 168, 8, 8);
+            double theta = input.IntersectionAngleDeg;
+            double phi = input.KkOutOfPlaneAngleDeg;
+            double g1 = input.KkLongitudinalGapMm;
+            double g2 = input.KkTransverseGapMm;
+
+            // 构造边界校核：两平面支管横向净距 g2 ≥ 20mm，面内夹角 θ ≥ 30°，面间夹角 30° ≤ φ ≤ 120°
+            bool g2Ok = g2 >= 20.0 - 1e-6;
+            bool thetaOk = theta >= 30.0 - 1e-6 && theta <= 90.0 + 1e-6;
+            bool phiOk = phi >= 30.0 - 1e-6 && phi <= 120.0 + 1e-6;
+            bool boundOk = g2Ok && thetaOk && phiOk;
+            var boundStep = new CalculationStep
+            {
+                StepId = "TKK-00",
+                Category = "构造边界",
+                Name = "空间 KK 型节点横向净距 g2 与双平面夹角构造校核",
+                ClauseReference = "GB 50017-2017 第 13.2 节",
+                Formula = "g2 ≥ 20 mm, 30° ≤ θ ≤ 90°, 30° ≤ φ ≤ 120°",
+                Substitution = string.Format(CultureInfo.InvariantCulture, "g2={0:F1}mm, g1={1:F1}mm, θ={2:F1}°, φ={3:F1}°", g2, g1, theta, phi),
+                DemandValue = !g2Ok ? 20.0 : theta,
+                CapacityValue = !g2Ok ? g2 : 90.0,
+                Unit = !g2Ok ? "mm" : "°",
+                UtilizationRatio = boundOk ? Math.Min(0.92, 20.0 / Math.Max(1.0, g2)) : 1.35,
+                Status = boundOk ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Remark = boundOk ? "两平面支管横向净距与空间相贯夹角满足施焊与规范要求" : "两平面支管横向净距不足 20mm 或相贯夹角超出规范范围"
+            };
+            result.Steps.Add(boundStep);
+
+            double D = Math.Max(160.0, chord.H);
+            double T = Math.Max(8.0, chord.Tw);
+            double d = Math.Max(60.0, brace.H);
+            double t = Math.Max(5.0, brace.Tw);
+            SteelStrengthValues chordSteel = SteelMaterialTable.GetSteelStrength(input.MainSteelGrade, T);
+            double beta = Math.Min(0.95, d / D);
+            double sinTh = Math.Sin(Math.Max(30.0, Math.Min(90.0, theta)) * Math.PI / 180.0);
+            double muKK = 0.90; // 多平面 KK 节点空间修正系数（GB 50017 第 13.2 节）
+            double nDemand = gamma0 * Math.Max(80.0, Math.Abs(input.AxialKn));
+            double nCap = muKK * (11.51 / sinTh) * Math.Sqrt(D / (2.0 * T)) * (1.0 + 0.01 * D / T) * T * T * chordSteel.F * beta / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("TKK-01", "空间相贯承载", "KK 型多平面圆管节点主管管壁局部承压验算", "GB 50017-2017 第 13.2.2 条",
+                "N ≤ μ_KK · N_K / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (β={2:F2}, μ_KK=0.90)", nDemand, nCap, beta),
+                nDemand, nCap, "kN", "考虑双平面 4 支管空间效应折减系数"));
+
+            double weldLen = Math.PI * d * (1.0 + 1.0 / sinTh) * 0.5;
+            double hf = Math.Max(6.0, 1.1 * t);
+            double ffw = SteelMaterialTable.GetFilletWeldStrengthMpa(input.WeldElectrode);
+            double weldCap = 0.7 * hf * weldLen * ffw / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("TKK-02", "马鞍口焊缝", "空间相贯马鞍形全周焊缝强度验算", "GB 50017-2017 第 13.1 节",
+                "N ≤ 0.7·hf·lw·ffw / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (lw={2:F0}mm)", nDemand, weldCap, weldLen),
+                nDemand, weldCap, "kN", "4 根空间支管端部全周马鞍口相贯坡口焊"));
+
+            result.PlateParts.Add(CreateRectPlatePart("PL-KK-RING", "主管环向加劲环板", input.MainSteelGrade, Math.Max(12.0, T), D + 100.0, D + 100.0, 2, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("PL-KK-COLLAR", "支管相贯马鞍口补强套环", input.SecondarySteelGrade, Math.Max(8.0, t), d + 30.0, 80.0, 4, new List<BoltHole2D>()));
+        }
+
+        // 49: 钢桥正交异性桥面板 U 肋过横隔板切口节点 (OrthotropicDeckURibDiaphragmCutout)
+        private static void CalculateOrthotropicDeckURibDiaphragmCutout(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double deckT = input.DeckPlateThicknessMm;
+            double uH = Math.Max(150.0, input.URibHeightMm);
+            double uTopW = Math.Max(180.0, input.URibTopWidthMm);
+            double uBotW = Math.Max(100.0, input.URibBottomWidthMm);
+            double uT = input.URibWallThicknessMm;
+            double cutR = input.URibCutoutRadiusMm;
+            double diaT = Math.Max(10.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 14.0);
+
+            // 构造边界校核：切口弧形半径 R = 25~35mm，顶板厚 ≥ 12mm，U 肋壁厚 ≥ 6mm
+            bool rOk = cutR >= 25.0 - 1e-6 && cutR <= 35.0 + 1e-6;
+            bool deckOk = deckT >= 12.0 - 1e-6;
+            bool uTOk = uT >= 6.0 - 1e-6;
+            bool boundOk = rOk && deckOk && uTOk;
+            var boundStep = new CalculationStep
+            {
+                StepId = "URC-00",
+                Category = "构造边界",
+                Name = "横隔板弧形切口半径 R 及顶板/U肋板厚构造校核",
+                ClauseReference = "JTG D64-2015 第 7.2 节 / TB 10091-2017",
+                Formula = "25 mm ≤ R ≤ 35 mm, t_deck ≥ 12 mm, t_u ≥ 6 mm",
+                Substitution = string.Format(CultureInfo.InvariantCulture, "R={0:F1}mm ({1}), t_deck={2:F1}mm, t_u={3:F1}mm", cutR, input.URibCutoutKind, deckT, uT),
+                DemandValue = !rOk ? cutR : (!deckOk ? deckT : uT),
+                CapacityValue = !rOk ? 35.0 : (!deckOk ? 12.0 : 6.0),
+                Unit = "mm",
+                UtilizationRatio = boundOk ? Math.Min(0.90, cutR / 35.0) : 1.40,
+                Status = boundOk ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Remark = boundOk ? "弧形切口半径与顶板/U肋板厚满足正交异性桥面板抗疲劳构造要求" : "横隔板切口弧形半径超出 25~35mm 范围或顶板/U肋过薄"
+            };
+            result.Steps.Add(boundStep);
+
+            double vDemand = gamma0 * Math.Max(60.0, Math.Abs(input.ShearKn));
+            double legH = Math.Max(120.0, uH - cutR * 2.0);
+            double ffw = SteelMaterialTable.GetFilletWeldStrengthMpa(input.WeldElectrode);
+            double weldCap = 2.0 * 0.7 * Math.Max(6.0, uT) * legH * ffw / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("URC-01", "肋板角焊缝", "U 肋腹板与横隔板双侧角焊缝抗剪验算", "JTG D64-2015 第 7.2 节",
+                "V ≤ 2·0.7·hf·lw·ffw / γRE",
+                string.Format(CultureInfo.InvariantCulture, "V={0:F1}kN ≤ {1:F1}kN (lw={2:F0}mm)", vDemand, weldCap, legH),
+                vDemand, weldCap, "kN", "U肋腹板穿过横隔板处双面围焊传力"));
+
+            double sigmaFatigue = vDemand * 1000.0 / Math.Max(1000.0, diaT * (uH * 1.6 - 2.0 * cutR));
+            double allowFatigue = 70.0; // JTG D64 切口细节疲劳容许应力幅参考 (MPa)
+            result.Steps.Add(CreateStep("URC-02", "切口疲劳", "横隔板弧形切口边缘名义疲劳应力幅验算", "JTG D64-2015 第 7.3 节 / TB 10091",
+                "Δσ ≤ [Δσ]_fat",
+                string.Format(CultureInfo.InvariantCulture, "Δσ={0:F2}MPa ≤ {1:F1}MPa ({2}切口)", sigmaFatigue, allowFatigue, input.URibCutoutKind),
+                sigmaFatigue, allowFatigue, "MPa", "苹果形/钥匙孔形弧形切口缓和面外变形应力集中"));
+
+            double diaW = Math.Max(uTopW + 300.0, 600.0);
+            double diaH = Math.Max(uH + 260.0, 540.0);
+            result.PlateParts.Add(CreateRectPlatePart("PL-DECK-TOP", "正交异性钢桥面顶板", input.MainSteelGrade, Math.Max(12.0, deckT), diaW, 800.0, 1, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("PL-URIB-SHELL", "闭口梯形U肋展开板", input.SecondarySteelGrade, Math.Max(6.0, uT), uBotW + 2.0 * uH, 800.0, 1, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("PL-DIAPH-CUT", "带弧形切口钢桥横隔板", input.PlateSteelGrade, diaT, diaW, diaH, 1, new List<BoltHole2D>()));
+            result.PlateParts.Add(CreateRectPlatePart("PL-DIAPH-STF", "横隔板竖向加劲肋", input.PlateSteelGrade, Math.Max(10.0, diaT * 0.8), 110.0, diaH - 40.0, 2, new List<BoltHole2D>()));
+        }
+
+        // 50: X 形交叉支撑中心过板节点 (XBraceCrossingGussetNode)
+        private static void CalculateXBraceCrossingGussetNode(ConnectionDesignInput input, ConnectionCalculationResult result, double gamma0, double gammaRE)
+        {
+            double clearance = input.XBraceCrossingClearanceMm;
+            double angleDeg = input.XBraceCrossingAngleDeg;
+            double tp = Math.Max(10.0, input.PlateThicknessMm > 0 ? input.PlateThicknessMm : 14.0);
+            BoltCatalogItem bolt = BoltCatalogService.GetByDiameter(Math.Max(16, input.BoltDiameterMm), false);
+            int rows = Math.Max(2, input.BoltRows);
+            int cols = Math.Max(2, input.BoltColumns);
+            int boltsPerSide = rows * cols;
+
+            // 构造边界校核：上下过板净距 ≥ 10mm，交叉倾角 30°~65°，螺栓间距 ≥ 3d0
+            bool clrOk = clearance >= 10.0 - 1e-6 && clearance <= 60.0 + 1e-6;
+            bool angOk = angleDeg >= 30.0 - 1e-6 && angleDeg <= 65.0 + 1e-6;
+            bool pitchOk = input.BoltPitchMm >= 3.0 * bolt.HoleDiameterMm - 1e-6;
+            bool boundOk = clrOk && angOk && pitchOk;
+            var boundStep = new CalculationStep
+            {
+                StepId = "XBC-00",
+                Category = "构造边界",
+                Name = "X形交叉支撑过板净距与螺栓布置构造校核",
+                ClauseReference = "GB 50017-2017 表 11.5.2 / 16G519",
+                Formula = "10 mm ≤ c_clear ≤ 60 mm, 30° ≤ α ≤ 65°, p ≥ 3.0·d0",
+                Substitution = string.Format(CultureInfo.InvariantCulture, "c_clear={0:F1}mm, α={1:F1}°, p={2:F1}mm (3d0={3:F1}mm)", clearance, angleDeg, input.BoltPitchMm, 3.0 * bolt.HoleDiameterMm),
+                DemandValue = !clrOk ? 10.0 : input.BoltPitchMm,
+                CapacityValue = !clrOk ? clearance : 3.0 * bolt.HoleDiameterMm,
+                Unit = "mm",
+                UtilizationRatio = boundOk ? Math.Min(0.90, (3.0 * bolt.HoleDiameterMm) / Math.Max(1.0, input.BoltPitchMm)) : 1.35,
+                Status = boundOk ? CheckSeverity.Pass : CheckSeverity.Fail,
+                Remark = boundOk ? "上下错层过板净距与中心高强螺栓间距满足 16G519 构造要求" : "上下过板净距不足 10mm 或斜撑夹角/螺栓间距超出规范限值"
+            };
+            result.Steps.Add(boundStep);
+
+            double nDemand = gamma0 * Math.Max(80.0, Math.Abs(input.AxialKn));
+            double singleCap = ComputeSingleBoltCapacity(input, bolt, input.PlateSteelGrade, tp, 2, gammaRE).ShearCapacityKn; // 上下双过板双剪
+            double totalCap = boltsPerSide * singleCap;
+            result.Steps.Add(CreateStep("XBC-01", "中心螺栓抗剪", "断开斜撑中心高强螺栓群双剪承载力验算", "GB 50017-2017 第 11.4 节",
+                "N ≤ n·Nv,b / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN ({2}-M{3} 双剪)", nDemand, totalCap, boltsPerSide, bolt.DiameterMm),
+                nDemand, totalCap, "kN", "上下错层中心过板形成对称双剪连接"));
+
+            SteelStrengthValues plateSteel = SteelMaterialTable.GetSteelStrength(input.PlateSteelGrade, tp);
+            double plateW = Math.Max(260.0, input.PlateWidthMm > 0 ? input.PlateWidthMm : 360.0);
+            double plateH = Math.Max(260.0, input.PlateHeightMm > 0 ? input.PlateHeightMm : 360.0);
+            double netW = Math.Max(80.0, plateW - cols * bolt.HoleDiameterMm);
+            double netCap = 2.0 * netW * tp * plateSteel.F / 1000.0 / gammaRE;
+            result.Steps.Add(CreateStep("XBC-02", "过板净截面", "上下双过板净截面抗拉承载力验算", "GB 50017-2017 第 11.5 节",
+                "N ≤ 2·A_net·f / γRE",
+                string.Format(CultureInfo.InvariantCulture, "N={0:F1}kN ≤ {1:F1}kN (2×{2:F0}×{3:F0}×{4:F0})", nDemand, netCap, plateW, plateH, tp),
+                nDemand, netCap, "kN", "断开斜撑通过上下两块过板连续传力"));
+
+            var holes = BuildGridHoles(plateW, plateH, rows, cols, input.BoltPitchMm, input.BoltGaugeMm, bolt.HoleDiameterMm, "B");
+            result.PlateParts.Add(CreateRectPlatePart("PL-XBC-TOP", "X支撑中心上过板", input.PlateSteelGrade, tp, plateW, plateH, 1, holes));
+            result.PlateParts.Add(CreateRectPlatePart("PL-XBC-BOT", "X支撑中心下过板", input.PlateSteelGrade, tp, plateW, plateH, 1, holes));
+            result.PlateParts.Add(CreateRectPlatePart("PL-XBC-FILL", "交叉中心填板与加劲板", input.PlateSteelGrade, Math.Max(8.0, clearance * 0.5), plateW * 0.45, plateH * 0.45, 2, new List<BoltHole2D>()));
+            result.BoltBillItems.Add(CreateStructuralBoltBillItem(bolt, input.BoltGrade, 2.0 * tp + Math.Max(10.0, clearance), boltsPerSide * 2));
+        }
+
         private static string GetConnectionTypeDisplayName(ConnectionType type)
         {
             switch (type)
@@ -3890,6 +4210,11 @@ namespace SteelStructureSuite.Services.Connection
                 case ConnectionType.EccentricBraceLinkStiffener: return "偏心支撑耗能梁段加劲肋与斜撑节点";
                 case ConnectionType.SteelBearingPlateSupport: return "钢支座节点";
                 case ConnectionType.PurlinGirtBracketPlate: return "檩托板与墙梁托板节点";
+                case ConnectionType.CastSteelMultiLegJoint: return "铸钢多肢汇交节点";
+                case ConnectionType.ViscousDamperDoubleEarPlate: return "粘滞阻尼器双耳板销轴连接节点";
+                case ConnectionType.TubularKKJointWelded: return "圆管空间KK型多平面相贯焊接节点";
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout: return "钢桥正交异性桥面板U肋过横隔板切口节点";
+                case ConnectionType.XBraceCrossingGussetNode: return "X形交叉支撑中心过板节点";
                 default: return type.ToString();
             }
         }

@@ -71,7 +71,7 @@ namespace SteelStructureSuite.Services.Modeling
         {
             int code = (int)type;
             return code >= (int)ParametricStructureType.SingleSlopePortalFrame
-                && code <= (int)ParametricStructureType.GantryAccessLadder500kV;
+                && code <= (int)ParametricStructureType.FlexibleCablePvSupport;
         }
 
         /// <summary>
@@ -6385,6 +6385,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var s in eSegs)
@@ -6682,6 +6692,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var s in eSegs)
@@ -6689,6 +6709,12 @@ namespace SteelStructureSuite.Services.Modeling
                         SectionProfile prof = s.ProfileRole == 0 ? colProf : (s.ProfileRole == 1 ? beamProf : braceProf);
                         AddMember(parts, s.Name, prof, new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
                     }
+                    if (p.StructureType == ParametricStructureType.RebarTrussDeckUnit)
+                        AddBasePlate(parts, "镀锌钢承板底板", new Point3d(sp * 0.5, wd * 0.5, 0), sp, wd, 1.0);
+                    else if (p.StructureType == ParametricStructureType.CoalBunkerSteelHopper)
+                        AddBasePlate(parts, "原煤斗出料口法兰环板", new Point3d(0, 0, 0), Math.Max(900.0, Math.Min(sp, wd) * 0.32), Math.Max(900.0, Math.Min(sp, wd) * 0.32), 20.0);
+                    else if (p.StructureType == ParametricStructureType.CableStayedBridgePylonAnchor)
+                        AddBasePlate(parts, "索塔锚固区钢锚箱承压板", new Point3d(0, 0, Math.Max(30000.0, ht) * 0.82), 1800.0, 2400.0, 40.0);
 
                     // 为 500kV 电力构件补充真实柱脚法兰底板、柱顶节点板、分段法兰、走道格栅板与安全门实体
                     if (p.StructureType == ParametricStructureType.TubularTransmissionTower500kV)
@@ -6961,6 +6987,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
                     foreach (var g in eSegs.GroupBy(s => new { s.Name, s.ProfileRole }))

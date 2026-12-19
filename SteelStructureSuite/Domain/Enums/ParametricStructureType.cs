@@ -176,7 +176,19 @@ namespace SteelStructureSuite.Domain.Enums
         GantryBeamWalkway500kV = 142,           // 143. 构架梁上格栅检修走道 GDB (B7382S-T0302-06)
         GantryGroundWirePost500kV = 143,        // 144. 500kV构架柱顶避雷线柱 DZ-1 (B7382S-T0302-07)
         TaperedLightningRod500kV = 144,         // 145. 500kV多段变径法兰避雷针 BLZ-1 (B7382S-T0302-08)
-        GantryAccessLadder500kV = 145           // 146. 500kV构架爬梯与防坠落装置 GT (B7382S-T0302-09/10)
+        GantryAccessLadder500kV = 145,          // 146. 500kV构架爬梯与防坠落装置 GT (B7382S-T0302-09/10)
+
+        // 十五、2.4.0 行业专项补缺参数化构件 (IDs 146..155，共 10 类，总计 156 类)
+        DirectAirCoolingPlatform = 146,         // 147. 直接空冷岛 ACC A 型钢平台 (DL/T 5094)
+        CoalBunkerSteelHopper = 147,            // 148. 火电厂原煤斗(上方下圆钢煤斗) (DL/T 5047 / DL/T 5094)
+        LoadingRackPlatform = 148,              // 149. 汽车/火车鹤管装卸栈台 (SH/T 3007 / GB 4053)
+        BlastFurnaceSteelFrame = 149,           // 150. 高炉炉体框架与热风炉平台 (GB 50017 / 冶金工业钢结构设计手册)
+        EspScrReactorSteelFrame = 150,          // 151. 除尘器/脱硫脱硝反应器钢架 (GB 50017 / DL/T 5094)
+        CableStayedBridgePylonAnchor = 151,     // 152. 斜拉桥钢索塔与钢锚箱 (JTG D64-2015)
+        HighwaySignGantry = 152,                // 153. 高速跨线门架(ETC/情报板) (JTG D60 / JT/T 交通标志门架)
+        RebarTrussDeckUnit = 153,               // 154. 钢筋桁架楼承板单元 (22G522-1 / GB/T 12755)
+        RidgeVentilatorFrame = 154,             // 155. 屋脊/顺坡自然通风气楼骨架 (05J621-3 / 18J621-3)
+        FlexibleCablePvSupport = 155            // 156. 柔性索光伏支架 (NB/T 10115-2018)
     }
 
     /// <summary>钢板轮廓形态</summary>

@@ -730,6 +730,464 @@ namespace SteelStructureSuite.Domain.Engineering
                     }
                     break;
                 }
+
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                {
+                    // 直接空冷岛 ACC A 型钢平台 (DL/T 5094)
+                    double platH = Math.Max(12000.0, ht);
+                    int rows = Math.Max(2, Math.Min(6, bayCount));
+                    int cols = Math.Max(2, Math.Min(6, (int)Math.Round(wd / 10000.0)));
+                    double dx = sp / rows;
+                    double dy = wd / cols;
+                    double aFrameH = Math.Max(6500.0, dx * 0.85);
+                    double wallH = aFrameH + 2200.0;
+
+                    // 1. 底部支柱阵列与柱间支撑
+                    for (int i = 0; i <= rows; i++)
+                    {
+                        double x = i * dx;
+                        for (int j = 0; j <= cols; j++)
+                        {
+                            double y = j * dy;
+                            segs.Add(Seg("ACC空冷支柱", 0, x, y, 0, x, y, platH));
+                            if (i < rows && (j == 0 || j == cols))
+                                segs.Add(Seg("ACC柱间支撑", 2, x, y, 0, x + dx, y, platH));
+                        }
+                    }
+                    // 2. 空冷平台主次梁与风机桥架
+                    for (int i = 0; i <= rows; i++)
+                        segs.Add(Seg("ACC平台主梁", 1, i * dx, 0, platH, i * dx, wd, platH));
+                    for (int j = 0; j <= cols; j++)
+                        segs.Add(Seg("ACC平台纵梁", 1, 0, j * dy, platH, sp, j * dy, platH));
+                    for (int i = 0; i < rows; i++)
+                    {
+                        double xm = (i + 0.5) * dx;
+                        segs.Add(Seg("ACC风机桥架梁", 1, xm, 0, platH - 1200.0, xm, wd, platH - 1200.0));
+                        // 3. A 型散热器斜柱 + 顶部脊梁 + 水平系杆
+                        for (int j = 0; j <= cols; j++)
+                        {
+                            double y = j * dy;
+                            segs.Add(Seg("ACC A型斜柱左", 1, i * dx + 300.0, y, platH, xm, y, platH + aFrameH));
+                            segs.Add(Seg("ACC A型斜柱右", 1, (i + 1) * dx - 300.0, y, platH, xm, y, platH + aFrameH));
+                            segs.Add(Seg("ACC A型水平系杆", 2, i * dx + dx * 0.25, y, platH + aFrameH * 0.5, (i + 1) * dx - dx * 0.25, y, platH + aFrameH * 0.5));
+                        }
+                        segs.Add(Seg("ACC A型顶脊梁", 1, xm, 0, platH + aFrameH, xm, wd, platH + aFrameH));
+                    }
+                    // 4. 四周挡风墙立柱与横梁
+                    for (int i = 0; i <= rows; i++)
+                    {
+                        double x = i * dx;
+                        segs.Add(Seg("ACC挡风墙立柱", 2, x, 0, platH, x, 0, platH + wallH));
+                        segs.Add(Seg("ACC挡风墙立柱", 2, x, wd, platH, x, wd, platH + wallH));
+                    }
+                    segs.Add(Seg("ACC挡风墙横梁", 2, 0, 0, platH + wallH * 0.5, sp, 0, platH + wallH * 0.5));
+                    segs.Add(Seg("ACC挡风墙横梁", 2, 0, wd, platH + wallH * 0.5, sp, wd, platH + wallH * 0.5));
+                    segs.Add(Seg("ACC挡风墙顶梁", 2, 0, 0, platH + wallH, sp, 0, platH + wallH));
+                    segs.Add(Seg("ACC挡风墙顶梁", 2, 0, wd, platH + wallH, sp, wd, platH + wallH));
+                    break;
+                }
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                {
+                    // 火电厂原煤斗（上方下圆钢煤斗，DL/T 5047 / DL/T 5094）
+                    double topW = Math.Max(3000.0, sp);
+                    double topD = Math.Max(3000.0, wd);
+                    double totalH = Math.Max(4500.0, ht);
+                    double upperH = totalH * 0.38;
+                    double outR = Math.Max(400.0, Math.Min(topW, topD) * 0.14);
+                    double hx = topW * 0.5, hy = topD * 0.5;
+
+                    // 1. 上口方形支承环梁 + 4 角支承牛腿柱
+                    double[,] sq = { { -hx, -hy }, { hx, -hy }, { hx, hy }, { -hx, hy } };
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int nxt = (i + 1) % 4;
+                        segs.Add(Seg("煤斗上口主环梁", 0, sq[i, 0], sq[i, 1], totalH, sq[nxt, 0], sq[nxt, 1], totalH));
+                        segs.Add(Seg("煤斗直段下环梁", 1, sq[i, 0], sq[i, 1], totalH - upperH, sq[nxt, 0], sq[nxt, 1], totalH - upperH));
+                        segs.Add(Seg("煤斗直段竖向加劲肋", 1, sq[i, 0], sq[i, 1], totalH - upperH, sq[i, 0], sq[i, 1], totalH));
+                        // 支承牛腿外伸托臂
+                        double ox = sq[i, 0] > 0 ? 600.0 : -600.0;
+                        double oy = sq[i, 1] > 0 ? 600.0 : -600.0;
+                        segs.Add(Seg("煤斗支承牛腿", 0, sq[i, 0], sq[i, 1], totalH - 350.0, sq[i, 0] + ox, sq[i, 1] + oy, totalH - 350.0));
+                    }
+                    // 2. 上方下圆过渡段 12 根径向加劲肋 + 3 层环向加劲环
+                    int nRibs = 12;
+                    for (int k = 0; k < nRibs; k++)
+                    {
+                        double ang = 2.0 * Math.PI * k / nRibs;
+                        double cx = Math.Cos(ang), sy = Math.Sin(ang);
+                        double scale = 1.0 / Math.Max(Math.Abs(cx) / hx, Math.Abs(sy) / hy);
+                        double tx = cx * scale, ty = sy * scale;
+                        double bx = outR * cx, by = outR * sy;
+                        segs.Add(Seg("上方下圆过渡肋", 1, tx, ty, totalH - upperH, bx, by, 0));
+                        segs.Add(Seg("直段壁面竖向加劲肋", 2, tx, ty, totalH - upperH, tx, ty, totalH));
+                    }
+                    int tiers = Math.Max(2, Math.Min(6, bayCount));
+                    for (int t = 1; t <= tiers; t++)
+                    {
+                        double frac = (double)t / (tiers + 1);
+                        double z = frac * (totalH - upperH);
+                        for (int k = 0; k < nRibs; k++)
+                        {
+                            double a0 = 2.0 * Math.PI * k / nRibs;
+                            double a1 = 2.0 * Math.PI * ((k + 1) % nRibs) / nRibs;
+                            double s0 = 1.0 / Math.Max(Math.Abs(Math.Cos(a0)) / hx, Math.Abs(Math.Sin(a0)) / hy);
+                            double s1 = 1.0 / Math.Max(Math.Abs(Math.Cos(a1)) / hx, Math.Abs(Math.Sin(a1)) / hy);
+                            double x0 = outR * Math.Cos(a0) * (1.0 - frac) + Math.Cos(a0) * s0 * frac;
+                            double y0 = outR * Math.Sin(a0) * (1.0 - frac) + Math.Sin(a0) * s0 * frac;
+                            double x1 = outR * Math.Cos(a1) * (1.0 - frac) + Math.Cos(a1) * s1 * frac;
+                            double y1 = outR * Math.Sin(a1) * (1.0 - frac) + Math.Sin(a1) * s1 * frac;
+                            segs.Add(Seg("煤斗环向加劲环", 2, x0, y0, z, x1, y1, z));
+                        }
+                    }
+                    // 3. 下口圆形出料口环梁
+                    for (int k = 0; k < nRibs; k++)
+                    {
+                        double a0 = 2.0 * Math.PI * k / nRibs;
+                        double a1 = 2.0 * Math.PI * ((k + 1) % nRibs) / nRibs;
+                        segs.Add(Seg("下口圆形出口环", 0, outR * Math.Cos(a0), outR * Math.Sin(a0), 0, outR * Math.Cos(a1), outR * Math.Sin(a1), 0));
+                    }
+                    break;
+                }
+                case ParametricStructureType.LoadingRackPlatform:
+                {
+                    // 汽车/火车鹤管装卸栈台 (SH/T 3007 / GB 4053)
+                    bays = Math.Max(2, Math.Min(10, bayCount));
+                    double bayL = sp / bays;
+                    double platH = Math.Max(3200.0, ht * 0.55);
+                    double roofH = Math.Max(platH + 3400.0, ht);
+                    double canopyOut = Math.Max(2200.0, wd * 0.75);
+
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = i * bayL;
+                        // 主立柱
+                        segs.Add(Seg("栈台主立柱", 0, x, 0, 0, x, 0, roofH));
+                        segs.Add(Seg("栈台主立柱", 0, x, wd, 0, x, wd, roofH));
+                        // 平台横梁
+                        segs.Add(Seg("栈台平台横梁", 1, x, 0, platH, x, wd, platH));
+                        // 悬挑防雨棚斜梁（双侧悬挑）
+                        segs.Add(Seg("防雨棚悬挑主梁", 1, x, -canopyOut, roofH - 350.0, x, wd * 0.5, roofH));
+                        segs.Add(Seg("防雨棚悬挑主梁", 1, x, wd + canopyOut, roofH - 350.0, x, wd * 0.5, roofH));
+                        // 顶部防坠落龙门滑轨架立柱与横梁
+                        segs.Add(Seg("防坠落龙门横梁", 2, x, -canopyOut * 0.65, platH + 2600.0, x, wd + canopyOut * 0.65, platH + 2600.0));
+                        // 平台防护栏杆立柱
+                        segs.Add(Seg("栈台护栏立柱", 2, x, 0, platH, x, 0, platH + 1050.0));
+                        segs.Add(Seg("栈台护栏立柱", 2, x, wd, platH, x, wd, platH + 1050.0));
+
+                        if (i < bays)
+                        {
+                            double xm = x + bayL * 0.5;
+                            // 活动折梯（踏步自调平骨架，从平台外伸至槽车顶）
+                            segs.Add(Seg("活动折梯斜梁", 2, xm - 350.0, wd, platH, xm - 350.0, wd + 1450.0, platH - 650.0));
+                            segs.Add(Seg("活动折梯斜梁", 2, xm + 350.0, wd, platH, xm + 350.0, wd + 1450.0, platH - 650.0));
+                            segs.Add(Seg("活动折梯踏板横梁", 2, xm - 350.0, wd + 1450.0, platH - 650.0, xm + 350.0, wd + 1450.0, platH - 650.0));
+                        }
+                    }
+                    // 纵向纵梁、防雨棚檩条、防坠落滑轨及护栏扶手
+                    segs.Add(Seg("栈台纵梁", 1, 0, 0, platH, sp, 0, platH));
+                    segs.Add(Seg("栈台纵梁", 1, 0, wd, platH, sp, wd, platH));
+                    segs.Add(Seg("防雨棚屋脊檩条", 2, 0, wd * 0.5, roofH, sp, wd * 0.5, roofH));
+                    segs.Add(Seg("防雨棚檐口檩条", 2, 0, -canopyOut, roofH - 350.0, sp, -canopyOut, roofH - 350.0));
+                    segs.Add(Seg("防雨棚檐口檩条", 2, 0, wd + canopyOut, roofH - 350.0, sp, wd + canopyOut, roofH - 350.0));
+                    segs.Add(Seg("防坠落滑轨梁", 2, 0, -canopyOut * 0.65, platH + 2600.0, sp, -canopyOut * 0.65, platH + 2600.0));
+                    segs.Add(Seg("防坠落滑轨梁", 2, 0, wd + canopyOut * 0.65, platH + 2600.0, sp, wd + canopyOut * 0.65, platH + 2600.0));
+                    segs.Add(Seg("栈台护栏扶手", 2, 0, 0, platH + 1050.0, sp, 0, platH + 1050.0));
+                    segs.Add(Seg("栈台护栏扶手", 2, 0, wd, platH + 1050.0, sp, wd, platH + 1050.0));
+                    break;
+                }
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                {
+                    // 高炉炉体框架与热风炉平台 (GB 50017 / 冶金工业钢结构设计手册)
+                    double fw = Math.Max(10000.0, sp);
+                    double fd = Math.Max(10000.0, wd);
+                    double fh = Math.Max(22000.0, ht);
+                    int levels = Math.Max(3, Math.Min(7, bayCount));
+                    double[,] cols = { { 0, 0 }, { fw, 0 }, { fw, fd }, { 0, fd } };
+
+                    // 1. 四角重型主柱 + 层间环梁与交叉支撑
+                    for (int i = 0; i < 4; i++)
+                        segs.Add(Seg("高炉框架主柱", 0, cols[i, 0], cols[i, 1], 0, cols[i, 0], cols[i, 1], fh));
+
+                    for (int lv = 1; lv <= levels; lv++)
+                    {
+                        double z = fh * lv / levels;
+                        double zPrev = fh * (lv - 1) / levels;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            int nxt = (i + 1) % 4;
+                            segs.Add(Seg("高炉炉体平台主梁", 1, cols[i, 0], cols[i, 1], z, cols[nxt, 0], cols[nxt, 1], z));
+                            segs.Add(Seg("高炉柱间X支撑", 2, cols[i, 0], cols[i, 1], zPrev, cols[nxt, 0], cols[nxt, 1], z));
+                        }
+                    }
+                    // 2. 炉顶重型悬臂吊装梁
+                    segs.Add(Seg("炉顶检修吊梁", 0, -2500.0, fd * 0.5, fh + 1800.0, fw + 2500.0, fd * 0.5, fh + 1800.0));
+                    segs.Add(Seg("炉顶吊梁立柱", 1, 0, fd * 0.5, fh, 0, fd * 0.5, fh + 1800.0));
+                    segs.Add(Seg("炉顶吊梁立柱", 1, fw, fd * 0.5, fh, fw, fd * 0.5, fh + 1800.0));
+                    // 3. 侧向热风炉操作平台与下降管支架
+                    double stoveX = fw + 5500.0;
+                    double stoveH = fh * 0.65;
+                    segs.Add(Seg("热风炉平台立柱", 1, stoveX, fd * 0.2, 0, stoveX, fd * 0.2, stoveH));
+                    segs.Add(Seg("热风炉平台立柱", 1, stoveX, fd * 0.8, 0, stoveX, fd * 0.8, stoveH));
+                    segs.Add(Seg("热风炉连廊主梁", 1, fw, fd * 0.2, stoveH, stoveX, fd * 0.2, stoveH));
+                    segs.Add(Seg("热风炉连廊主梁", 1, fw, fd * 0.8, stoveH, stoveX, fd * 0.8, stoveH));
+                    segs.Add(Seg("热风炉平台端梁", 1, stoveX, fd * 0.2, stoveH, stoveX, fd * 0.8, stoveH));
+                    segs.Add(Seg("下降管斜向支架", 2, fw * 0.5, fd * 0.5, fh * 0.92, stoveX, fd * 0.5, stoveH * 0.45));
+                    break;
+                }
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                {
+                    // 除尘器/脱硫脱硝反应器钢架 (GB 50017 / DL/T 5094)
+                    bays = Math.Max(2, Math.Min(6, bayCount));
+                    double dx = sp / bays;
+                    double hopperH = Math.Max(3200.0, ht * 0.26);
+                    int catLayers = Math.Max(2, Math.Min(4, bays));
+
+                    // 1. 反应器四周立柱与柱间交叉支撑
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = i * dx;
+                        segs.Add(Seg("反应器主立柱", 0, x, 0, 0, x, 0, ht));
+                        segs.Add(Seg("反应器主立柱", 0, x, wd, 0, x, wd, ht));
+                        segs.Add(Seg("灰斗顶主横梁", 1, x, 0, hopperH, x, wd, hopperH));
+                        segs.Add(Seg("反应器顶梁", 1, x, 0, ht, x, wd, ht));
+                        if (i < bays)
+                        {
+                            segs.Add(Seg("反应器竖向支撑", 2, x, 0, 0, x + dx, 0, hopperH));
+                            segs.Add(Seg("反应器竖向支撑", 2, x, wd, 0, x + dx, wd, hopperH));
+                            // 2. 底部四棱锥灰斗斜棱与底口环
+                            double xm = x + dx * 0.5, ym = wd * 0.5;
+                            double zOut = hopperH * 0.25;
+                            segs.Add(Seg("灰斗斜棱角钢", 2, x, 0, hopperH, xm - 300.0, ym - 300.0, zOut));
+                            segs.Add(Seg("灰斗斜棱角钢", 2, x + dx, 0, hopperH, xm + 300.0, ym - 300.0, zOut));
+                            segs.Add(Seg("灰斗斜棱角钢", 2, x + dx, wd, hopperH, xm + 300.0, ym + 300.0, zOut));
+                            segs.Add(Seg("灰斗斜棱角钢", 2, x, wd, hopperH, xm - 300.0, ym + 300.0, zOut));
+                        }
+                    }
+                    // 3. 多层 SCR 催化剂支承梁 + 壳体外部加劲肋
+                    for (int lv = 1; lv <= catLayers; lv++)
+                    {
+                        double z = hopperH + (ht - hopperH) * lv / (catLayers + 1);
+                        segs.Add(Seg("催化剂层纵梁", 1, 0, 0, z, sp, 0, z));
+                        segs.Add(Seg("催化剂层纵梁", 1, 0, wd, z, sp, wd, z));
+                        segs.Add(Seg("催化剂层中梁", 1, 0, wd * 0.5, z, sp, wd * 0.5, z));
+                    }
+                    // 4. 顶部单轨检修吊梁
+                    segs.Add(Seg("催化剂检修吊梁", 0, -1800.0, wd * 0.5, ht + 1400.0, sp + 1800.0, wd * 0.5, ht + 1400.0));
+                    segs.Add(Seg("检修吊梁支腿", 2, 0, wd * 0.5, ht, 0, wd * 0.5, ht + 1400.0));
+                    segs.Add(Seg("检修吊梁支腿", 2, sp, wd * 0.5, ht, sp, wd * 0.5, ht + 1400.0));
+                    break;
+                }
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                {
+                    // 斜拉桥钢索塔与钢锚箱 (JTG D64-2015)
+                    double pylonH = Math.Max(30000.0, ht);
+                    double baseW = Math.Max(14000.0, wd);
+                    double topW = Math.Max(2200.0, baseW * 0.16);
+                    double hy0 = baseW * 0.5, hy1 = topW * 0.5;
+
+                    // 1. A 型 / 钻石型双塔柱（底部外扩、中上部收敛至索塔锚固区）
+                    double zMid = pylonH * 0.28;
+                    double hyMid = hy0 * 1.05;
+                    segs.Add(Seg("钢索塔下塔柱左", 0, 0, -hy0, 0, 0, -hyMid, zMid));
+                    segs.Add(Seg("钢索塔下塔柱右", 0, 0, hy0, 0, 0, hyMid, zMid));
+                    segs.Add(Seg("钢索塔中上塔柱左", 0, 0, -hyMid, zMid, 0, -hy1, pylonH));
+                    segs.Add(Seg("钢索塔中上塔柱右", 0, 0, hyMid, zMid, 0, hy1, pylonH));
+
+                    // 2. 下/中/上三道钢横梁
+                    double zBeam1 = zMid;
+                    double zBeam2 = pylonH * 0.62;
+                    double hy2 = hyMid + (hy1 - hyMid) * ((zBeam2 - zMid) / (pylonH - zMid));
+                    segs.Add(Seg("索塔下横梁", 1, 0, -hyMid, zBeam1, 0, hyMid, zBeam1));
+                    segs.Add(Seg("索塔中横梁", 1, 0, -hy2, zBeam2, 0, hy2, zBeam2));
+                    segs.Add(Seg("索塔上横梁", 1, 0, -hy1, pylonH - 800.0, 0, hy1, pylonH - 800.0));
+
+                    // 3. 上塔柱锚固区钢锚箱与双侧斜拉索导向管
+                    int anchorPairs = Math.Max(4, Math.Min(10, bayCount));
+                    double anchorStartZ = pylonH * 0.68;
+                    double anchorEndZ = pylonH * 0.96;
+                    for (int k = 0; k < anchorPairs; k++)
+                    {
+                        double za = anchorStartZ + (anchorEndZ - anchorStartZ) * k / Math.Max(1, anchorPairs - 1);
+                        double hyA = hyMid + (hy1 - hyMid) * ((za - zMid) / (pylonH - zMid));
+                        segs.Add(Seg("塔内钢锚箱横隔", 1, -750.0, -hyA, za, 750.0, -hyA, za));
+                        segs.Add(Seg("塔内钢锚箱横隔", 1, -750.0, hyA, za, 750.0, hyA, za));
+                        // 双侧斜拉索锚固导向管示意（35°~55°）
+                        double ang = (32.0 + 22.0 * k / Math.Max(1, anchorPairs - 1)) * Math.PI / 180.0;
+                        double stubL = 3200.0;
+                        segs.Add(Seg("斜拉索锚固导管", 2, 0, -hyA, za, stubL * Math.Cos(ang), -hyA, za - stubL * Math.Sin(ang)));
+                        segs.Add(Seg("斜拉索锚固导管", 2, 0, -hyA, za, -stubL * Math.Cos(ang), -hyA, za - stubL * Math.Sin(ang)));
+                        segs.Add(Seg("斜拉索锚固导管", 2, 0, hyA, za, stubL * Math.Cos(ang), hyA, za - stubL * Math.Sin(ang)));
+                        segs.Add(Seg("斜拉索锚固导管", 2, 0, hyA, za, -stubL * Math.Cos(ang), hyA, za - stubL * Math.Sin(ang)));
+                    }
+                    break;
+                }
+                case ParametricStructureType.HighwaySignGantry:
+                {
+                    // 高速跨线门架（ETC / 情报板，JTG D60 / JT/T 交通标志门架）
+                    double clearH = Math.Max(5500.0, ht);
+                    double beamH = Math.Max(1200.0, Math.Min(2200.0, sp * 0.065));
+                    double beamW = Math.Max(1000.0, Math.Min(1600.0, wd));
+                    double hy = beamW * 0.5;
+                    int segsN = Math.Max(6, Math.Min(20, (int)Math.Round(sp / 2200.0)));
+                    double dx = sp / segsN;
+
+                    // 1. 左右双管格构立柱 + 柱间横缀管
+                    foreach (double xCol in new[] { 0.0, sp })
+                    {
+                        segs.Add(Seg("门架主立柱管", 0, xCol, -hy, 0, xCol, -hy, clearH + beamH));
+                        segs.Add(Seg("门架主立柱管", 0, xCol, hy, 0, xCol, hy, clearH + beamH));
+                        int colPanels = Math.Max(3, (int)Math.Round(clearH / 1600.0));
+                        for (int c = 0; c < colPanels; c++)
+                        {
+                            double z0 = clearH * c / colPanels;
+                            double z1 = clearH * (c + 1) / colPanels;
+                            segs.Add(Seg("立柱横缀管", 2, xCol, -hy, z1, xCol, hy, z1));
+                            segs.Add(Seg("立柱斜腹管", 2, xCol, -hy, z0, xCol, hy, z1));
+                        }
+                    }
+                    // 2. 跨线矩形空间管桁架横梁（4 弦杆 + 腹杆）
+                    segs.Add(Seg("横梁下弦管", 0, 0, -hy, clearH, sp, -hy, clearH));
+                    segs.Add(Seg("横梁下弦管", 0, 0, hy, clearH, sp, hy, clearH));
+                    segs.Add(Seg("横梁上弦管", 0, 0, -hy, clearH + beamH, sp, -hy, clearH + beamH));
+                    segs.Add(Seg("横梁上弦管", 0, 0, hy, clearH + beamH, sp, hy, clearH + beamH));
+                    for (int i = 0; i <= segsN; i++)
+                    {
+                        double x = i * dx;
+                        segs.Add(Seg("横梁竖腹杆", 2, x, -hy, clearH, x, -hy, clearH + beamH));
+                        segs.Add(Seg("横梁竖腹杆", 2, x, hy, clearH, x, hy, clearH + beamH));
+                        segs.Add(Seg("横梁底平联", 2, x, -hy, clearH, x, hy, clearH));
+                        if (i < segsN)
+                        {
+                            segs.Add(Seg("横梁斜腹杆", 2, x, -hy, clearH, x + dx, -hy, clearH + beamH));
+                            segs.Add(Seg("横梁斜腹杆", 2, x, hy, clearH + beamH, x + dx, hy, clearH));
+                        }
+                    }
+                    // 3. 左侧检修爬梯 + 横梁顶面检修走道扶手
+                    segs.Add(Seg("门架检修爬梯立杆", 2, -450.0, -220.0, 0, -450.0, -220.0, clearH + beamH));
+                    segs.Add(Seg("门架检修爬梯立杆", 2, -450.0, 220.0, 0, -450.0, 220.0, clearH + beamH));
+                    segs.Add(Seg("横梁检修护栏", 2, 0, hy, clearH + beamH + 1050.0, sp, hy, clearH + beamH + 1050.0));
+                    break;
+                }
+                case ParametricStructureType.RebarTrussDeckUnit:
+                {
+                    // 钢筋桁架楼承板单元 (22G522-1 / GB/T 12755)
+                    double deckL = Math.Max(1500.0, sp);
+                    double deckW = Math.Max(576.0, Math.Min(1200.0, wd));
+                    double trussH = Math.Max(70.0, Math.Min(270.0, ht));
+                    int trussCount = Math.Max(2, Math.Min(6, (int)Math.Round(deckW / 200.0)));
+                    double pitch = deckW / trussCount;
+                    double step = 200.0;
+                    int steps = Math.Max(4, (int)Math.Round(deckL / step));
+                    double dx = deckL / steps;
+
+                    // 1. 镀锌底板边框 + 端头封堵板
+                    segs.Add(Seg("镀锌底板边肋", 1, 0, 0, 0, deckL, 0, 0));
+                    segs.Add(Seg("镀锌底板边肋", 1, 0, deckW, 0, deckL, deckW, 0));
+                    segs.Add(Seg("端头支座封堵板", 1, 0, 0, 0, 0, deckW, 0));
+                    segs.Add(Seg("端头支座封堵板", 1, deckL, 0, 0, deckL, deckW, 0));
+
+                    // 2. 平行三角形钢筋桁架（1 上弦 + 2 下弦 + 连续之字形斜腹杆）
+                    for (int t = 0; t < trussCount; t++)
+                    {
+                        double yc = (t + 0.5) * pitch;
+                        double halfBot = Math.Min(45.0, pitch * 0.28);
+                        segs.Add(Seg("桁架上弦钢筋", 0, 0, yc, trussH, deckL, yc, trussH));
+                        segs.Add(Seg("桁架下弦钢筋", 1, 0, yc - halfBot, 15.0, deckL, yc - halfBot, 15.0));
+                        segs.Add(Seg("桁架下弦钢筋", 1, 0, yc + halfBot, 15.0, deckL, yc + halfBot, 15.0));
+                        for (int s = 0; s < steps; s++)
+                        {
+                            double x0 = s * dx, xm = (s + 0.5) * dx, x1 = (s + 1) * dx;
+                            segs.Add(Seg("桁架腹杆钢筋", 2, x0, yc - halfBot, 15.0, xm, yc, trussH));
+                            segs.Add(Seg("桁架腹杆钢筋", 2, xm, yc, trussH, x1, yc - halfBot, 15.0));
+                            segs.Add(Seg("桁架腹杆钢筋", 2, x0, yc + halfBot, 15.0, xm, yc, trussH));
+                            segs.Add(Seg("桁架腹杆钢筋", 2, xm, yc, trussH, x1, yc + halfBot, 15.0));
+                        }
+                    }
+                    break;
+                }
+                case ParametricStructureType.RidgeVentilatorFrame:
+                {
+                    // 屋脊/顺坡自然通风气楼骨架 (05J621-3 / 18J621-3)
+                    double ventL = Math.Max(3000.0, sp);
+                    double throatW = Math.Max(1500.0, Math.Min(9000.0, wd));
+                    double ventH = Math.Max(1200.0, Math.Min(5500.0, ht));
+                    bays = Math.Max(2, Math.Min(12, bayCount));
+                    double dx = ventL / bays;
+                    double hw = throatW * 0.5;
+                    double outerW = hw * 1.45;
+
+                    // 1. 多榀流线型弧形主拱架 + 防雨挡风板外伸支架
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        double x = i * dx;
+                        // 喉口基座立柱
+                        segs.Add(Seg("气楼喉口立柱", 0, x, -hw, 0, x, -hw, ventH * 0.45));
+                        segs.Add(Seg("气楼喉口立柱", 0, x, hw, 0, x, hw, ventH * 0.45));
+                        // 流线型弧形主拱架（4 折线段逼近圆弧）
+                        segs.Add(Seg("气楼弧形主拱架", 1, x, -outerW, ventH * 0.35, x, -hw * 0.95, ventH * 0.82));
+                        segs.Add(Seg("气楼弧形主拱架", 1, x, -hw * 0.95, ventH * 0.82, x, 0, ventH));
+                        segs.Add(Seg("气楼弧形主拱架", 1, x, 0, ventH, x, hw * 0.95, ventH * 0.82));
+                        segs.Add(Seg("气楼弧形主拱架", 1, x, hw * 0.95, ventH * 0.82, x, outerW, ventH * 0.35));
+                        // 挡风板斜撑与防雨百叶支架
+                        segs.Add(Seg("气楼挡风板支架", 2, x, -hw, 0, x, -outerW, ventH * 0.35));
+                        segs.Add(Seg("气楼挡风板支架", 2, x, hw, 0, x, outerW, ventH * 0.35));
+                        segs.Add(Seg("气楼内部水平系杆", 2, x, -hw, ventH * 0.45, x, hw, ventH * 0.45));
+                    }
+                    // 2. 纵向檩条、喉口泛水收边梁与纵向风撑
+                    segs.Add(Seg("气楼顶脊檩条", 1, 0, 0, ventH, ventL, 0, ventH));
+                    segs.Add(Seg("气楼挡风板纵梁", 2, 0, -outerW, ventH * 0.35, ventL, -outerW, ventH * 0.35));
+                    segs.Add(Seg("气楼挡风板纵梁", 2, 0, outerW, ventH * 0.35, ventL, outerW, ventH * 0.35));
+                    segs.Add(Seg("气楼喉口泛水边梁", 1, 0, -hw, 0, ventL, -hw, 0));
+                    segs.Add(Seg("气楼喉口泛水边梁", 1, 0, hw, 0, ventL, hw, 0));
+                    segs.Add(Seg("气楼纵向斜撑", 2, 0, -hw, 0, dx, -hw, ventH * 0.45));
+                    segs.Add(Seg("气楼纵向斜撑", 2, ventL - dx, hw, 0, ventL, hw, ventH * 0.45));
+                    break;
+                }
+                case ParametricStructureType.FlexibleCablePvSupport:
+                {
+                    // 柔性索光伏支架 (NB/T 10115-2018)
+                    double cableSpan = Math.Max(15000.0, Math.Min(40000.0, sp));
+                    double rackW = Math.Max(2200.0, wd);
+                    double postH = Math.Max(2600.0, ht);
+                    double sag = Math.Max(180.0, cableSpan * 0.015);
+                    double anchorOut = Math.Max(2800.0, postH * 0.85);
+                    int segsN = Math.Max(6, Math.Min(16, bayCount * 2));
+                    double dx = cableSpan / segsN;
+
+                    // 1. 两端受力边柱 + 横梁 + 斜拉锚固钢索
+                    foreach (double xEnd in new[] { 0.0, cableSpan })
+                    {
+                        double dir = xEnd == 0.0 ? -1.0 : 1.0;
+                        segs.Add(Seg("柔性光伏端边柱", 0, xEnd, 0, 0, xEnd, 0, postH));
+                        segs.Add(Seg("柔性光伏端边柱", 0, xEnd, rackW, 0, xEnd, rackW, postH));
+                        segs.Add(Seg("端柱顶横梁", 1, xEnd, 0, postH, xEnd, rackW, postH));
+                        segs.Add(Seg("端柱柱间斜撑", 2, xEnd, 0, 0, xEnd, rackW, postH));
+                        // 背面斜拉锚固索
+                        segs.Add(Seg("端部斜拉锚固索", 2, xEnd, 0, postH, xEnd + dir * anchorOut, 0, 0));
+                        segs.Add(Seg("端部斜拉锚固索", 2, xEnd, rackW, postH, xEnd + dir * anchorOut, rackW, 0));
+                    }
+                    // 2. 抛物线垂度承重钢绞线 + 跨中光伏组件横檩 + 跨中抗风稳定索
+                    for (int i = 0; i < segsN; i++)
+                    {
+                        double x0 = i * dx, x1 = (i + 1) * dx;
+                        double u0 = (x0 / cableSpan) - 0.5, u1 = (x1 / cableSpan) - 0.5;
+                        double z0 = postH - sag * (1.0 - 4.0 * u0 * u0);
+                        double z1 = postH - sag * (1.0 - 4.0 * u1 * u1);
+                        segs.Add(Seg("主承重预应力钢绞线", 1, x0, 0, z0, x1, 0, z1));
+                        segs.Add(Seg("主承重预应力钢绞线", 1, x0, rackW, z0, x1, rackW, z1));
+                        segs.Add(Seg("光伏组件横向檩条", 2, x1, 0, z1, x1, rackW, z1));
+                    }
+                    // 跨中抗风稳定索与下拉立杆
+                    double midX = cableSpan * 0.5;
+                    double midZ = postH - sag;
+                    segs.Add(Seg("跨中抗风稳定撑杆", 2, midX, 0, midZ, midX, 0, midZ - 1200.0));
+                    segs.Add(Seg("跨中抗风稳定撑杆", 2, midX, rackW, midZ, midX, rackW, midZ - 1200.0));
+                    segs.Add(Seg("跨中抗风稳定索", 2, 0, 0, postH * 0.55, midX, 0, midZ - 1200.0));
+                    segs.Add(Seg("跨中抗风稳定索", 2, midX, 0, midZ - 1200.0, cableSpan, 0, postH * 0.55));
+                    segs.Add(Seg("跨中抗风稳定索", 2, 0, rackW, postH * 0.55, midX, rackW, midZ - 1200.0));
+                    segs.Add(Seg("跨中抗风稳定索", 2, midX, rackW, midZ - 1200.0, cableSpan, rackW, postH * 0.55));
+                    break;
+                }
             }
 
             return segs;

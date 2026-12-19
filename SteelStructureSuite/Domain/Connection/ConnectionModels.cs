@@ -295,6 +295,74 @@ namespace SteelStructureSuite.Domain.Connection
 
         /// <summary>檩托板是否带加劲肋</summary>
         public bool PurlinBracketWithStiffener { get; set; } = true;
+
+        // ==================== 2.4.0 新增 5 类高阶节点驱动参数 ====================
+
+        /// <summary>铸钢多肢汇交节点汇交肢数（2~8）</summary>
+        public int CastLegCount { get; set; } = 4;
+
+        /// <summary>铸钢多肢汇交节点过渡倒角半径 R (mm)</summary>
+        public double CastTransitionRadiusMm { get; set; } = 80.0;
+
+        /// <summary>铸钢本体壁厚 (mm)</summary>
+        public double CastWallThicknessMm { get; set; } = 24.0;
+
+        /// <summary>铸钢等壁厚焊接坡口段长度 (mm)</summary>
+        public double CastBevelNeckLengthMm { get; set; } = 160.0;
+
+        /// <summary>粘滞阻尼器双耳板销轴直径 d (mm)</summary>
+        public double DamperPinDiameterMm { get; set; } = 70.0;
+
+        /// <summary>粘滞阻尼器双耳板销孔直径 d0 (mm，与销轴间隙 0.5~1.0 mm)</summary>
+        public double DamperPinHoleDiameterMm { get; set; } = 70.8;
+
+        /// <summary>粘滞阻尼器单侧耳板厚度 t (mm)</summary>
+        public double DamperEarThicknessMm { get; set; } = 28.0;
+
+        /// <summary>粘滞阻尼器耳板销孔端距 a (mm，要求 a ≥ 1.35 d0)</summary>
+        public double DamperEarEndDistMm { get; set; } = 110.0;
+
+        /// <summary>粘滞阻尼器耳板销孔边距 c (mm，要求 c ≥ 1.0 d0)</summary>
+        public double DamperEarEdgeDistMm { get; set; } = 85.0;
+
+        /// <summary>粘滞阻尼器孔周补强环板厚度 (mm)</summary>
+        public double DamperHoleReinforceThicknessMm { get; set; } = 12.0;
+
+        /// <summary>圆管空间 KK 型节点面间夹角 φ (deg)</summary>
+        public double KkOutOfPlaneAngleDeg { get; set; } = 60.0;
+
+        /// <summary>圆管空间 KK 型节点纵向间隙 g1 (mm)</summary>
+        public double KkLongitudinalGapMm { get; set; } = 50.0;
+
+        /// <summary>圆管空间 KK 型节点两平面支管横向净距 g2 (mm，要求 ≥ 20~30 mm)</summary>
+        public double KkTransverseGapMm { get; set; } = 35.0;
+
+        /// <summary>钢桥 U 肋过横隔板切口型式（苹果形 / 钥匙孔形）</summary>
+        public URibCutoutKind URibCutoutKind { get; set; } = URibCutoutKind.Apple;
+
+        /// <summary>正交异性钢桥面板顶板厚度 (mm)</summary>
+        public double DeckPlateThicknessMm { get; set; } = 16.0;
+
+        /// <summary>闭口 U 肋高度 (mm)</summary>
+        public double URibHeightMm { get; set; } = 280.0;
+
+        /// <summary>闭口 U 肋上口宽度 (mm)</summary>
+        public double URibTopWidthMm { get; set; } = 300.0;
+
+        /// <summary>闭口 U 肋下口宽度 (mm)</summary>
+        public double URibBottomWidthMm { get; set; } = 170.0;
+
+        /// <summary>闭口 U 肋壁厚 (mm)</summary>
+        public double URibWallThicknessMm { get; set; } = 8.0;
+
+        /// <summary>U 肋过横隔板弧形切口半径 R (mm，要求 25~35 mm)</summary>
+        public double URibCutoutRadiusMm { get; set; } = 30.0;
+
+        /// <summary>X 形交叉支撑上下错层过板净距 (mm)</summary>
+        public double XBraceCrossingClearanceMm { get; set; } = 20.0;
+
+        /// <summary>X 形交叉支撑斜撑夹角 (deg)</summary>
+        public double XBraceCrossingAngleDeg { get; set; } = 45.0;
     }
 
     /// <summary>单步规范验算明细</summary>

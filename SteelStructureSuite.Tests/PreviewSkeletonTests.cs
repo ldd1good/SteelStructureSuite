@@ -15,7 +15,7 @@ namespace SteelStructureSuite.Tests
         public void AllStructureTypes_BuildStructureSkeleton_ProducesValidNonEmptyMembers()
         {
             Array allTypes = Enum.GetValues(typeof(ParametricStructureType));
-            Assert.Equal(146, allTypes.Length);
+            Assert.Equal(156, allTypes.Length);
 
             foreach (ParametricStructureType type in allTypes)
             {

@@ -2130,6 +2130,11 @@ private static string TruncateSvgText(string text, int maxChars)
                 case ConnectionType.EccentricBraceLinkStiffener: return "偏心支撑耗能梁段加劲肋与斜撑节点";
                 case ConnectionType.SteelBearingPlateSupport: return "钢支座节点";
                 case ConnectionType.PurlinGirtBracketPlate: return "檩托板与墙梁托板节点";
+                case ConnectionType.CastSteelMultiLegJoint: return "铸钢多肢汇交节点";
+                case ConnectionType.ViscousDamperDoubleEarPlate: return "粘滞阻尼器双耳板销轴连接节点";
+                case ConnectionType.TubularKKJointWelded: return "圆管空间KK型多平面相贯焊接节点";
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout: return "钢桥正交异性桥面板U肋过横隔板切口节点";
+                case ConnectionType.XBraceCrossingGussetNode: return "X形交叉支撑中心过板节点";
                 default: return type.ToString();
             }
         }

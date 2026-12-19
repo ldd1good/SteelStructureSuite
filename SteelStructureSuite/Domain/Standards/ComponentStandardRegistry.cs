@@ -11,6 +11,31 @@ namespace SteelStructureSuite.Domain.Standards
     /// <summary>
     /// 构件、支吊架、深化节点与辅助命令的权威规范依据注册条目（纯领域模型，零 AutoCAD/WPF 依赖）。
     /// </summary>
+    /// <summary>
+    /// 构件或节点单参数构造边界约束（用于规范复核与参数合法性校核）。
+    /// </summary>
+    public sealed class ConstructionBoundRule
+    {
+        public string Parameter { get; set; }
+        public double Min { get; set; }
+        public double Max { get; set; }
+        public string Unit { get; set; }
+        public string Basis { get; set; }
+
+        public ConstructionBoundRule()
+        {
+        }
+
+        public ConstructionBoundRule(string parameter, double min, double max, string unit, string basis)
+        {
+            Parameter = parameter;
+            Min = min;
+            Max = max;
+            Unit = unit;
+            Basis = basis;
+        }
+    }
+
     public sealed class StandardCatalogEntry
     {
         public string Key { get; set; }
@@ -27,6 +52,13 @@ namespace SteelStructureSuite.Domain.Standards
         public bool HasDxfDetailEngine { get; set; }
         public ParametricStructureType? StructureType { get; set; }
         public ConnectionType? ConnectionType { get; set; }
+        public List<ConstructionBoundRule> ConstructionBounds { get; set; } = new List<ConstructionBoundRule>();
+
+        internal StandardCatalogEntry WithBound(string parameter, double min, double max, string unit, string basis)
+        {
+            ConstructionBounds.Add(new ConstructionBoundRule(parameter, min, max, unit, basis));
+            return this;
+        }
 
         /// <summary>
         /// 自动拼接工程功能说明与规范图集依据，供 Ribbon Tooltip 与规范手册统一复用。
@@ -308,7 +340,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.SteelTransferGirderTruss),
                                 RequireStruct(ParametricStructureType.RoofSkylightFrame),
                                 RequireStruct(ParametricStructureType.SteppedLatticeColumn),
-                                RequireStruct(ParametricStructureType.CraneTrussGirderBrake)
+                                RequireStruct(ParametricStructureType.CraneTrussGirderBrake),
+                                RequireStruct(ParametricStructureType.RebarTrussDeckUnit),
+                                RequireStruct(ParametricStructureType.RidgeVentilatorFrame)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -381,7 +415,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.StorageTankShell),
                                 RequireStruct(ParametricStructureType.PipeSaddleSupport),
                                 RequireStruct(ParametricStructureType.ColdBoxSteelFrame),
-                                RequireStruct(ParametricStructureType.SphericalTankLegSupport)
+                                RequireStruct(ParametricStructureType.SphericalTankLegSupport),
+                                RequireStruct(ParametricStructureType.LoadingRackPlatform)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -421,7 +456,12 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.GantryAccessLadder500kV),
                                 RequireStruct(ParametricStructureType.BulkTransferStationFrame),
                                 RequireStruct(ParametricStructureType.BoilerSteelFrame),
-                                RequireStruct(ParametricStructureType.OffshoreJacketFoundation)
+                                RequireStruct(ParametricStructureType.OffshoreJacketFoundation),
+                                RequireStruct(ParametricStructureType.DirectAirCoolingPlatform),
+                                RequireStruct(ParametricStructureType.CoalBunkerSteelHopper),
+                                RequireStruct(ParametricStructureType.BlastFurnaceSteelFrame),
+                                RequireStruct(ParametricStructureType.EspScrReactorSteelFrame),
+                                RequireStruct(ParametricStructureType.FlexibleCablePvSupport)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -469,7 +509,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireStruct(ParametricStructureType.SteelTiedArchBridge),
                                 RequireStruct(ParametricStructureType.SteelTrussGirderBridge),
                                 RequireStruct(ParametricStructureType.SteelConcreteCompositeGirderBridge),
-                                RequireStruct(ParametricStructureType.SteelBridgePierCapBeam)
+                                RequireStruct(ParametricStructureType.SteelBridgePierCapBeam),
+                                RequireStruct(ParametricStructureType.CableStayedBridgePylonAnchor),
+                                RequireStruct(ParametricStructureType.HighwaySignGantry)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -622,7 +664,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.BracePinConnection),
                                 RequireConn(ConnectionType.BraceBrbConnection),
                                 RequireConn(ConnectionType.PurlinKneeBraceConnection),
-                                RequireConn(ConnectionType.EccentricBraceLinkStiffener)
+                                RequireConn(ConnectionType.EccentricBraceLinkStiffener),
+                                RequireConn(ConnectionType.ViscousDamperDoubleEarPlate),
+                                RequireConn(ConnectionType.XBraceCrossingGussetNode)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -639,7 +683,9 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.PipeFlangeBolted),
                                 RequireConn(ConnectionType.RhsDirectWeldedJoint),
                                 RequireConn(ConnectionType.SpaceGridWeldedHollowSphere),
-                                RequireConn(ConnectionType.SpaceGridBoltedSphere)
+                                RequireConn(ConnectionType.SpaceGridBoltedSphere),
+                                RequireConn(ConnectionType.CastSteelMultiLegJoint),
+                                RequireConn(ConnectionType.TubularKKJointWelded)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -659,7 +705,8 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireConn(ConnectionType.BeamWebOpeningReinforced),
                                 RequireConn(ConnectionType.BeamToBeamCopeSupport),
                                 RequireConn(ConnectionType.SteelBearingPlateSupport),
-                                RequireConn(ConnectionType.PurlinGirtBracketPlate)
+                                RequireConn(ConnectionType.PurlinGirtBracketPlate),
+                                RequireConn(ConnectionType.OrthotropicDeckURibDiaphragmCutout)
                             }
                         },
                         new RibbonMenuGroupSpec
@@ -2390,6 +2437,112 @@ namespace SteelStructureSuite.Domain.Standards
                     "GB/T 50001-2017", "第3~8章 / 图幅比例图框",
                     "配置详图图幅（A1~A4）、视图比例、消隐精度、标题栏模板及材料表列项。",
                     false, false, null, null, "GB/T 50105-2010"),
+
+                // ==================== 2.4.0 行业专项补缺（10 类参数化构件 + 5 类深化节点） ====================
+                Entry("STRUCT_DIRECT_AIR_COOLING_PLATFORM", "直接空冷岛ACC A型钢平台", "参数化构件", "电力冶金与新能源", "SS_ACC_PLATFORM", "gantry",
+                    "DL/T 5094-2012", "第6.4节 / 直接空冷岛A型架钢平台",
+                    "火电厂直接空冷岛（ACC）阵列式A型斜柱钢平台，集成支柱、A型风机桥架、斜撑及挡风墙立柱横梁。",
+                    true, true, ParametricStructureType.DirectAirCoolingPlatform, null, "GB 50017-2017")
+                    .WithBound("HeightMm", 12000.0, 55000.0, "mm", "DL/T 5094-2012 空冷平台标高常用范围")
+                    .WithBound("SpanMm", 12000.0, 60000.0, "mm", "DL/T 5094-2012 空冷岛单元阵列纵跨构造范围"),
+
+                Entry("STRUCT_COAL_BUNKER_STEEL_HOPPER", "火电厂原煤斗(上方下圆钢煤斗)", "参数化构件", "电力冶金与新能源", "SS_COAL_BUNKER", "silo",
+                    "DL/T 5047-2018", "第5.3节 / DL/T 5094 上方下圆钢煤斗",
+                    "火电厂锅炉原煤仓上方下圆过渡钢煤斗，包含方形上口、锥形圆下口、环向/竖向加劲肋及支承牛腿。",
+                    true, true, ParametricStructureType.CoalBunkerSteelHopper, null, "DL/T 5094-2012", "GB 50017-2017")
+                    .WithBound("WallThicknessMm", 10.0, 32.0, "mm", "DL/T 5047-2018 钢煤斗耐磨斗壁厚度构造要求")
+                    .WithBound("HeightMm", 4000.0, 18000.0, "mm", "DL/T 5047-2018 上方下圆原煤斗全高常用范围"),
+
+                Entry("STRUCT_LOADING_RACK_PLATFORM", "汽车/火车鹤管装卸栈台", "参数化构件", "化工与储运设备", "SS_LOADING_RACK", "platform",
+                    "SH/T 3007-2014", "第6.3节 / GB 4053 装卸栈台与防坠落架",
+                    "石油化工汽车/火车装卸车栈台钢结构，集成多鹤位排架、防雨棚悬挑钢架、活动折梯及防坠落龙门滑轨架。",
+                    true, true, ParametricStructureType.LoadingRackPlatform, null, "GB 4053.3-2009", "GB 50017-2017")
+                    .WithBound("HeightMm", 4500.0, 12000.0, "mm", "SH/T 3007-2014 装卸栈台防雨棚及立柱总高范围")
+                    .WithBound("WidthMm", 1800.0, 6500.0, "mm", "SH/T 3007-2014 / GB 4053 鹤管装卸操作平台宽度范围"),
+
+                Entry("STRUCT_BLAST_FURNACE_STEEL_FRAME", "高炉炉体框架与热风炉平台", "参数化构件", "电力冶金与新能源", "SS_BLAST_FURNACE", "tower",
+                    "GB 50017-2017", "第8章 / 《冶金工业钢结构设计手册》高炉框架",
+                    "冶金高炉四柱/八柱炉体框架结构，集成多层环形检修平台、炉顶吊梁、下降管支架及热风炉联接平台。",
+                    true, true, ParametricStructureType.BlastFurnaceSteelFrame, null, "GB 50605-2010")
+                    .WithBound("HeightMm", 25000.0, 95000.0, "mm", "GB 50017 / 冶金工业钢结构设计手册 高炉炉体框架总高工程范围")
+                    .WithBound("SpanMm", 10000.0, 26000.0, "mm", "高炉四柱/八柱炉体框架柱距范围"),
+
+                Entry("STRUCT_ESP_SCR_REACTOR_FRAME", "除尘器/脱硫脱硝反应器钢架", "参数化构件", "电力冶金与新能源", "SS_ESP_SCR_FRAME", "gantry",
+                    "DL/T 5094-2012", "第7.2节 / GB 50017 环保反应器钢支架",
+                    "电除尘器（ESP）及脱硫脱硝（SCR）反应器钢架，集成灰斗支承梁、壳体立柱、外部加劲肋、催化剂层梁及检修吊梁。",
+                    true, true, ParametricStructureType.EspScrReactorSteelFrame, null, "GB 50017-2017")
+                    .WithBound("HeightMm", 12000.0, 50000.0, "mm", "DL/T 5094-2012 SCR/ESP 反应器钢架总高范围")
+                    .WithBound("SpanMm", 8000.0, 36000.0, "mm", "DL/T 5094-2012 反应器钢架跨度构造范围"),
+
+                Entry("STRUCT_CABLE_STAYED_BRIDGE_PYLON", "斜拉桥钢索塔与钢锚箱", "参数化构件", "钢桥工程", "SS_CABLE_PYLON", "truss",
+                    "JTG D64-2015", "第8.3节 / 斜拉桥钢索塔与锚固区",
+                    "斜拉桥A型/H型/钻石型钢索塔结构，集成倾斜箱形塔柱、多道横梁、上部锚固区钢锚箱及斜拉索锚管。",
+                    true, true, ParametricStructureType.CableStayedBridgePylonAnchor, null, "JTG/T 3365-01-2020")
+                    .WithBound("HeightMm", 35000.0, 260000.0, "mm", "JTG D64-2015 斜拉桥钢索塔高度工程范围")
+                    .WithBound("WidthMm", 12000.0, 48000.0, "mm", "JTG D64-2015 钢索塔横向桥面跨宽构造范围"),
+
+                Entry("STRUCT_HIGHWAY_SIGN_GANTRY", "高速跨线门架(ETC/情报板)", "参数化构件", "钢桥工程", "SS_ETC_GANTRY", "gantry",
+                    "JTG D60-2015", "第3.6节 / JT/T 交通标志与ETC门架",
+                    "高速公路跨线ETC/情报板钢结构门架，包含双管/单管立柱、空间桁架横梁、检修爬梯及标志牌面板。",
+                    true, true, ParametricStructureType.HighwaySignGantry, null, "GB 5768.2-2022", "GB 50017-2017")
+                    .WithBound("HeightMm", 5500.0, 12000.0, "mm", "JTG D60-2015 高速公路跨线门架净空高度 ≥ 5500mm")
+                    .WithBound("SpanMm", 8000.0, 36000.0, "mm", "JT/T 交通标志与ETC门架常用净跨范围"),
+
+                Entry("STRUCT_REBAR_TRUSS_DECK_UNIT", "钢筋桁架楼承板单元", "参数化构件", "厂房框架与屋盖", "SS_REBAR_DECK", "platform",
+                    "22G522-1", "第1~3节 / GB/T 12755 钢筋桁架楼承板",
+                    "装配式组合楼板用钢筋桁架楼承板单元，包含镀锌底板、上弦/下弦钢筋、连续三角腹杆及端部支座钢筋。",
+                    true, true, ParametricStructureType.RebarTrussDeckUnit, null, "GB/T 12755-2008", "JGJ 138-2016")
+                    .WithBound("HeightMm", 70.0, 260.0, "mm", "22G522-1 钢筋桁架高度标准系列（70~260mm）")
+                    .WithBound("WallThicknessMm", 0.5, 1.2, "mm", "22G522-1 镀锌底板厚度构造要求（0.5~1.2mm）"),
+
+                Entry("STRUCT_RIDGE_VENTILATOR_FRAME", "屋脊/顺坡自然通风气楼骨架", "参数化构件", "厂房框架与屋盖", "SS_RIDGE_VENT", "portal",
+                    "18J621-3", "第2~5章 / 05J621-3 屋顶自然通风器",
+                    "工业厂房屋脊/顺坡自然通风气楼钢骨架，集成喉口骨架、圆弧外护板支托、防雨板支架及泛水排水槽。",
+                    true, true, ParametricStructureType.RidgeVentilatorFrame, null, "05J621-3", "GB 51022-2015")
+                    .WithBound("WidthMm", 1500.0, 9000.0, "mm", "18J621-3 / 05J621-3 自然通风气楼喉口宽度系列")
+                    .WithBound("HeightMm", 1200.0, 6000.0, "mm", "18J621-3 气楼骨架高度系列"),
+
+                Entry("STRUCT_FLEXIBLE_CABLE_PV_SUPPORT", "柔性索光伏支架", "参数化构件", "电力冶金与新能源", "SS_FLEX_PV", "gantry",
+                    "NB/T 10115-2018", "第5~7章 / 大跨度预应力柔性光伏支架",
+                    "大跨度预应力钢绞线柔性光伏支架，集成两端刚性门架柱、斜拉风缆地锚、承重索/稳定索、抗风索及光伏组件排布。",
+                    true, true, ParametricStructureType.FlexibleCablePvSupport, null, "GB 50797-2012", "GB 50017-2017")
+                    .WithBound("SpanMm", 12000.0, 60000.0, "mm", "NB/T 10115-2018 柔性索光伏支架单跨跨度范围")
+                    .WithBound("HeightMm", 2000.0, 12000.0, "mm", "NB/T 10115-2018 柔性光伏支架端柱净高构造范围"),
+
+                Entry("CONN_CAST_STEEL_MULTI_LEG_JOINT", "铸钢多肢汇交节点", "节点深化设计", "管桁架与网架节点", "SS_CONN_CAST_HUB", "truss",
+                    "JGJ 7-2010", "第5.5节 / 《钢结构连接节点设计手册》铸钢节点",
+                    "大跨空间结构多肢（2~8肢）铸钢汇交节点，含渐变汇交本体、等壁厚焊接坡口段及过渡环板，执行肢数/壁厚/过渡半径构造复核。",
+                    true, true, null, ConnectionType.CastSteelMultiLegJoint, "GB 50017-2017", "CECS 235:2008")
+                    .WithBound("CastLegCount", 2.0, 8.0, "肢", "JGJ 7-2010 铸钢多肢汇交节点有效汇交肢数（2~8肢）")
+                    .WithBound("CastTransitionRadius", 40.0, 300.0, "mm", "CECS 235:2008 铸钢分支过渡倒角半径构造范围"),
+
+                Entry("CONN_VISCOUS_DAMPER_DOUBLE_EAR", "粘滞阻尼器双耳板销轴连接节点", "节点深化设计", "支撑与斜撑节点", "SS_CONN_DAMPER_EAR", "xbrace",
+                    "JGJ 297-2013", "第6.4节 / GB 50017-2017 第12.5节销轴耳板",
+                    "消能减震粘滞阻尼器双耳板销轴节点，含上下双耳板、孔周贴焊补强环板、销轴挡板、阻尼器叉耳与高强螺栓组。",
+                    true, true, null, ConnectionType.ViscousDamperDoubleEarPlate, "GB 50017-2017")
+                    .WithBound("DamperPinClearance", 0.5, 1.0, "mm", "GB 50017-2017 第12.5节 销轴与耳板销孔间隙 0.5~1.0mm")
+                    .WithBound("DamperEarEndDistRatio", 1.35, 3.0, "d0", "GB 50017-2017 第12.5节 销孔端距 a ≥ 1.35d0"),
+
+                Entry("CONN_TUBULAR_KK_JOINT_WELDED", "圆管空间KK型多平面相贯焊接节点", "节点深化设计", "管桁架与网架节点", "SS_CONN_TUBE_KK", "truss",
+                    "GB 50017-2017", "第13.2节 / 空间KK型多平面圆管相贯节点",
+                    "空间管桁架多平面KK型相贯焊接节点，含主管、双平面4根马鞍形切口支管、相贯焊缝环及环向加劲环板。",
+                    true, true, null, ConnectionType.TubularKKJointWelded, "JGJ 7-2010")
+                    .WithBound("KkTransverseGap", 20.0, 200.0, "mm", "GB 50017-2017 第13.2节 两平面支管横向净距 ≥ 20mm")
+                    .WithBound("KkOutOfPlaneAngleDeg", 45.0, 120.0, "deg", "GB 50017-2017 第13.2节 多平面支管面间夹角 φ 范围"),
+
+                Entry("CONN_ORTHOTROPIC_URIB_CUTOUT", "钢桥正交异性桥面板U肋过横隔板切口节点", "节点深化设计", "预埋与附属节点", "SS_CONN_URIB_CUTOUT", "bracket",
+                    "JTG D64-2015", "第7.2节 / TB 10091-2017 正交异性板U肋切口",
+                    "钢箱梁正交异性桥面板闭口U肋穿越横隔板弧形切口（苹果形/钥匙孔形）节点，含桥面板、U肋、横隔板及抗疲劳弧形切口复核。",
+                    true, true, null, ConnectionType.OrthotropicDeckURibDiaphragmCutout, "TB 10091-2017")
+                    .WithBound("URibCutoutRadius", 25.0, 35.0, "mm", "JTG D64-2015 第7章 U肋过横隔板弧形切口半径 R = 25~35mm")
+                    .WithBound("URibDeckThickness", 12.0, 24.0, "mm", "JTG D64-2015 正交异性钢桥面板顶板厚度要求"),
+
+                Entry("CONN_XBRACE_CROSSING_GUSSET", "X形交叉支撑中心过板节点", "节点深化设计", "支撑与斜撑节点", "SS_CONN_XBRACE_CROSS", "xbrace",
+                    "GB 50017-2017", "第11.4节 / 16G519 X形交叉支撑中心节点",
+                    "X形交叉支撑中心错层双过板螺栓连接节点，含两根交叉斜撑、上下错层交叉节点板、中心高强螺栓组及填板加劲肋。",
+                    true, true, null, ConnectionType.XBraceCrossingGussetNode, "16G519")
+                    .WithBound("XBraceCrossingClearance", 10.0, 80.0, "mm", "16G519 上下交叉过板净距构造控制（≥10mm）")
+                    .WithBound("XBraceCrossingAngleDeg", 30.0, 90.0, "deg", "GB 50017-2017 X形交叉支撑夹角构造范围"),
 
                 // ==================== 十三、构件库与分类入口命令 ====================
                 Entry("CMD_PARAM_CATALOG", "构件库", "参数化构件", "构件库", "SS_PARAM_CATALOG", "catalog",

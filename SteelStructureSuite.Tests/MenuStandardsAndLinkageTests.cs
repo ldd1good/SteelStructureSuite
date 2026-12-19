@@ -28,8 +28,8 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(audit.UncoveredStructureTypes);
             Assert.Empty(audit.UncoveredConnectionTypes);
             Assert.Empty(audit.MissingStandardCitations);
-            Assert.Equal(146, ComponentStandardRegistry.StructureEntries.Count);
-            Assert.Equal(46, ComponentStandardRegistry.ConnectionEntries.Count);
+            Assert.Equal(156, ComponentStandardRegistry.StructureEntries.Count);
+            Assert.Equal(51, ComponentStandardRegistry.ConnectionEntries.Count);
 
             // 验证按工程工作流排序的 6 大面板标题与顺序
             var panels = ComponentStandardRegistry.BuildOptimizedMenuPanels();

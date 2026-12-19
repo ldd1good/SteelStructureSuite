@@ -17,8 +17,8 @@ namespace SteelStructureSuite.Tests
             ConnectionType[] allTypes = (ConnectionType[])Enum.GetValues(typeof(ConnectionType));
             IReadOnlyList<ConnectionAuditSpec> specs = ConnectionFrameMath.GetAll32AuditSpecs();
 
-            Assert.Equal(46, allTypes.Length);
-            Assert.Equal(46, specs.Count);
+            Assert.Equal(51, allTypes.Length);
+            Assert.Equal(51, specs.Count);
 
             var seen = new HashSet<ConnectionType>();
             foreach (ConnectionAuditSpec spec in specs)

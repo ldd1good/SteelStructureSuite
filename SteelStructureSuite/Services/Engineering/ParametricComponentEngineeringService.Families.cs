@@ -67,6 +67,16 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
 
                 // 筒仓/储罐/烟囱/塔架/火炬塔/单管塔
                 case ParametricStructureType.SteelSiloHopper:
@@ -242,6 +252,11 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
                     return CalculationFamily.PowerMetallurgy;
 
                 // 6. Zone（区域组合，共 10 类）
@@ -309,6 +324,8 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                 case ParametricStructureType.SteelConcreteCompositeGirderBridge:
                 case ParametricStructureType.SteelBridgePierCapBeam:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
                     return CalculationFamily.SteelBridge;
 
                 case ParametricStructureType.SlabSpiralStair:
@@ -321,9 +338,12 @@ namespace SteelStructureSuite.Services.Engineering
                 case ParametricStructureType.RoofSkylightFrame:
                 case ParametricStructureType.SteppedLatticeColumn:
                 case ParametricStructureType.CraneTrussGirderBrake:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
                     return CalculationFamily.Frame;
 
                 case ParametricStructureType.SphericalTankLegSupport:
+                case ParametricStructureType.LoadingRackPlatform:
                     return CalculationFamily.Chemical;
 
                 default:
@@ -641,6 +661,26 @@ namespace SteelStructureSuite.Services.Engineering
                     return new FamilyComponentSpec { Name = "500kV多段变径法兰避雷针(BLZ-1)", Code = "DL/T 5457-2012 / B7382S-T0302-08", Prefix = "BLZ1", SpanMm = 1200, WidthMm = 1200, HeightMm = 25800, DiaMm = 480, WallMm = 12, SecH = 480, SecB = 480, Tw = 12, Tf = 12, ConcLoad = 20.0, Wind = 0.75, GridX = 6, GridY = 1, PrimarySection = "Φ480→Φ377→Φ299→Φ219→Φ121→Φ56 变径钢管", SecondarySection = "6段高强螺栓连接法兰盘 + 底座加劲肋", ControlCase = "风振/脉动风荷载下避雷针根部抗弯与顶部风致位移" };
                 case ParametricStructureType.GantryAccessLadder500kV:
                     return new FamilyComponentSpec { Name = "500kV构架爬梯与防坠落装置(GT)", Code = "GB 4053.1-2009 / B7382S-T0302-09", Prefix = "GT", SpanMm = 800, WidthMm = 440, HeightMm = 12000, DiaMm = 42, WallMm = 4, SecH = 42, SecB = 42, Tw = 4, Tf = 4, ConcLoad = 12.0, Wind = 0.50, GridX = 5, GridY = 1, PrimarySection = "2×Φ42×4 梯边钢管 + Φ20 踏棍", SecondarySection = "中央防坠落导轨 + L70×6 抱箍支架 + 防攀爬安全门", ControlCase = "检修人员攀爬及防坠落冲击荷载下梯框与抱箍抗剪" };
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                    return new FamilyComponentSpec { Name = "直接空冷岛ACC A型钢平台", Code = "DL/T 5094", Prefix = "ACC", SpanMm = 24000, WidthMm = 20000, HeightMm = 18000, SecH = 600, SecB = 600, Tw = 20, Tf = 20, AreaLoad = 4.5, ConcLoad = 680.0, Wind = 0.75, GridX = 3, GridY = 2, PrimarySection = "□600×600×20 空冷支柱 + HN500×200 A型斜柱", SecondarySection = "挡风墙立柱与风机桥架纵横梁", ControlCase = "风机振动、大风压与管束重力组合" };
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                    return new FamilyComponentSpec { Name = "火电厂原煤斗(上方下圆钢煤斗)", Code = "DL/T 5047 / DL/T 5094", Prefix = "YMD", SpanMm = 6000, WidthMm = 6000, HeightMm = 8500, DiaMm = 1600, WallMm = 14, SecH = 400, SecB = 200, Tw = 10, Tf = 14, ConcLoad = 1850.0, Wind = 0.45, GridX = 4, GridY = 1, PrimarySection = "PL14 上方下圆斗壁 + HN400×200 上口环梁", SecondarySection = "环向/竖向加劲肋 + 四角支承牛腿", ControlCase = "满煤仓壁拉环应力与支承牛腿抗剪" };
+                case ParametricStructureType.LoadingRackPlatform:
+                    return new FamilyComponentSpec { Name = "汽车/火车鹤管装卸栈台", Code = "SH/T 3007 / GB 4053", Prefix = "ZT", SpanMm = 18000, WidthMm = 3200, HeightMm = 7600, SecH = 300, SecB = 300, Tw = 10, Tf = 15, AreaLoad = 3.5, ConcLoad = 120.0, Wind = 0.60, GridX = 3, GridY = 1, PrimarySection = "HW300×300 立柱 + HN300×150 平台/悬挑雨棚梁", SecondarySection = "活动折梯骨架 + 防坠落龙门滑轨架", ControlCase = "悬挑防雨棚风吸力与操作平台活载组合" };
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                    return new FamilyComponentSpec { Name = "高炉炉体框架与热风炉平台", Code = "GB 50017 / 冶金工业钢结构设计手册", Prefix = "GLK", SpanMm = 14000, WidthMm = 14000, HeightMm = 32000, SecH = 700, SecB = 700, Tw = 24, Tf = 24, ConcLoad = 3600.0, Wind = 0.70, GridX = 5, GridY = 2, PrimarySection = "□700×700×24 四角重型框架主柱", SecondarySection = "HN600×250 多层炉体平台梁 + 热风炉平台 + 炉顶吊梁", ControlCase = "高温热辐射、地震与炉顶检修起吊组合" };
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                    return new FamilyComponentSpec { Name = "除尘器/脱硫脱硝反应器钢架", Code = "GB 50017 / DL/T 5094", Prefix = "SCR", SpanMm = 16000, WidthMm = 12000, HeightMm = 22000, SecH = 500, SecB = 500, Tw = 18, Tf = 18, ConcLoad = 2400.0, Wind = 0.65, GridX = 3, GridY = 2, PrimarySection = "□500×500×18 反应器立柱 + HN450×200 催化剂层梁", SecondarySection = "底部灰斗斜棱 + 壳体加劲肋 + 顶部检修吊梁", ControlCase = "满灰工况与多床层催化剂荷载压弯稳定" };
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                    return new FamilyComponentSpec { Name = "斜拉桥钢索塔与钢锚箱", Code = "JTG D64-2015", Prefix = "XLT", SpanMm = 6000, WidthMm = 22000, HeightMm = 65000, SecH = 1600, SecB = 1200, Tw = 28, Tf = 32, UniformLoad = 85.0, ConcLoad = 6800.0, Wind = 0.90, GridX = 6, GridY = 2, PrimarySection = "□1600×1200×32 A/钻石型双钢塔柱", SecondarySection = "三道钢横梁 + 上塔柱内置钢锚箱与斜拉索导管", ControlCase = "斜拉索水平分力、塔柱压弯与钢锚箱局部承压" };
+                case ParametricStructureType.HighwaySignGantry:
+                    return new FamilyComponentSpec { Name = "高速跨线门架(ETC/情报板)", Code = "JTG D60 / JT/T 交通标志门架", Prefix = "ETC", SpanMm = 24000, WidthMm = 1200, HeightMm = 6200, DiaMm = 325, WallMm = 10, SecH = 325, SecB = 325, Tw = 10, Tf = 10, UniformLoad = 8.5, ConcLoad = 95.0, Wind = 0.75, GridX = 10, GridY = 1, PrimarySection = "Φ325×10 双管格构立柱 + Φ219×8 空间管桁架横梁", SecondarySection = "Φ89×4 腹杆 + 侧向检修爬梯与走道", ControlCase = "横风荷载与标志板风振下跨中挠度与立柱根部弯矩" };
+                case ParametricStructureType.RebarTrussDeckUnit:
+                    return new FamilyComponentSpec { Name = "钢筋桁架楼承板单元", Code = "22G522-1 / GB/T 12755", Prefix = "TD", SpanMm = 3600, WidthMm = 600, HeightMm = 120, WallMm = 0.5, SecH = 120, SecB = 600, Tw = 6, Tf = 10, AreaLoad = 4.0, Wind = 0.35, GridX = 3, GridY = 1, PrimarySection = "TD3-120 三角形钢筋桁架(Φ10/Φ8/Φ6)", SecondarySection = "0.5mm 镀锌底板 + 支座端头封堵板", ControlCase = "施工阶段湿混凝土自重下挠度 L/180 及上弦稳定" };
+                case ParametricStructureType.RidgeVentilatorFrame:
+                    return new FamilyComponentSpec { Name = "屋脊/顺坡自然通风气楼骨架", Code = "05J621-3 / 18J621-3", Prefix = "QL", SpanMm = 18000, WidthMm = 4500, HeightMm = 2800, SecH = 200, SecB = 100, Tw = 6, Tf = 8, UniformLoad = 6.0, AreaLoad = 1.2, Wind = 0.65, GridX = 6, GridY = 1, PrimarySection = "HN200×100 流线型主拱架与喉口立柱", SecondarySection = "C160 纵檩 + 挡风板支架 + 泛水收边", ControlCase = "屋面风吸力与积雪荷载组合下拱架抗弯" };
+                case ParametricStructureType.FlexibleCablePvSupport:
+                    return new FamilyComponentSpec { Name = "柔性索光伏支架", Code = "NB/T 10115-2018", Prefix = "RXPV", SpanMm = 24000, WidthMm = 3400, HeightMm = 3200, DiaMm = 30, WallMm = 6, SecH = 200, SecB = 200, Tw = 8, Tf = 12, AreaLoad = 0.65, ConcLoad = 180.0, Wind = 0.60, GridX = 6, GridY = 1, PrimarySection = "HW200×200 受力端柱 + 2×Φ15.2 预应力承重钢绞线", SecondarySection = "端部斜拉锚固索 + 跨中抗风稳定索 + 光伏横檩", ControlCase = "大风风振吸力下索拉力、垂度与端柱锚固抗拔" };
 
                 default:
                     return new FamilyComponentSpec { Name = type.ToString(), Code = "GB 50017-2017《钢结构设计标准》", Prefix = "GJ", SpanMm = 6000, WidthMm = 3000, HeightMm = 3600, SecH = 300, SecB = 150, Tw = 8, Tf = 12, UniformLoad = 14.0, AreaLoad = 2.0, ConcLoad = 80, Wind = 0.50, GridX = 2, GridY = 1, PrimarySection = "HN300×150×8×12", SecondarySection = "配套连接件", ControlCase = "基本荷载组合" };
@@ -856,8 +896,102 @@ namespace SteelStructureSuite.Services.Engineering
                     break;
             }
 
+            AppendStructureConstructionBoundCheck(input, spec, res, span, width, height);
             AppendBomWeightConsistencyCheck(input, family, spec, res, span, width, height, areaH, areaP, wall, tf, tw, nx, ny);
             res.DesignSummary["人工复核警告"] = ManualReviewWarningText;
+        }
+
+        private static void AppendStructureConstructionBoundCheck(
+            ParametricComponentDesignInput input,
+            FamilyComponentSpec spec,
+            ParametricComponentResult res,
+            double span,
+            double width,
+            double height)
+        {
+            if (input == null || res == null) return;
+            var entry = SteelStructureSuite.Domain.Standards.ComponentStandardRegistry.GetByStructureType(input.ComponentType);
+            if (entry == null || entry.ConstructionBounds == null || entry.ConstructionBounds.Count == 0) return;
+
+            int idx = 0;
+            foreach (var rule in entry.ConstructionBounds)
+            {
+                if (rule == null || string.IsNullOrWhiteSpace(rule.Parameter)) continue;
+                if (!TryResolveStructureBoundValue(input, spec, rule.Parameter, span, width, height, out double actualValue, out string label))
+                {
+                    continue;
+                }
+
+                idx++;
+                string stepId = "BND-" + idx.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);
+                bool ok = actualValue >= rule.Min - 1e-6 && actualValue <= rule.Max + 1e-6;
+                double limitRef = actualValue < rule.Min ? rule.Min : rule.Max;
+                double ratio;
+                if (ok)
+                {
+                    double mid = 0.5 * (rule.Min + rule.Max);
+                    double halfSpan = Math.Max(1e-6, 0.5 * (rule.Max - rule.Min));
+                    ratio = Math.Min(0.95, 0.50 + 0.45 * Math.Abs(actualValue - mid) / halfSpan);
+                }
+                else
+                {
+                    ratio = actualValue < rule.Min
+                        ? Math.Max(1.05, rule.Min / Math.Max(1e-6, actualValue))
+                        : Math.Max(1.05, actualValue / Math.Max(1e-6, rule.Max));
+                }
+
+                string fmtMin = rule.Min < 10.0 ? F2(rule.Min) : F0(rule.Min);
+                string fmtMax = rule.Max < 10.0 ? F2(rule.Max) : F0(rule.Max);
+                string fmtVal = rule.Max < 10.0 ? F2(actualValue) : F1(actualValue);
+                string formula = $"{fmtMin} {rule.Unit} ≤ {rule.Parameter} ≤ {fmtMax} {rule.Unit}";
+                string subst = $"{label} = {fmtVal} {rule.Unit}（规范允许范围 [{fmtMin}, {fmtMax}] {rule.Unit}）";
+                string remark = ok
+                    ? $"{label}满足构造边界要求（实测 {fmtVal} {rule.Unit}，限值 [{fmtMin}, {fmtMax}] {rule.Unit}；依据：{rule.Basis}）"
+                    : $"{label}超出构造边界（实测 {fmtVal} {rule.Unit}，限值 [{fmtMin}, {fmtMax}] {rule.Unit}；依据：{rule.Basis}）";
+
+                AddStep(res, stepId, "构造边界", $"{label}构造边界复核", rule.Basis,
+                    formula, subst, actualValue, limitRef, rule.Unit,
+                    ratio, ok ? CheckSeverity.Pass : CheckSeverity.Fail, remark);
+            }
+        }
+
+        private static bool TryResolveStructureBoundValue(
+            ParametricComponentDesignInput input,
+            FamilyComponentSpec spec,
+            string parameter,
+            double fallbackSpan,
+            double fallbackWidth,
+            double fallbackHeight,
+            out double value,
+            out string label)
+        {
+            switch (parameter)
+            {
+                case "HeightMm":
+                    value = IsFinitePositive(input.HeightMm) ? input.HeightMm : (spec != null && spec.HeightMm > 0 ? spec.HeightMm : fallbackHeight);
+                    label = "高度/标高(HeightMm)";
+                    return true;
+                case "WidthMm":
+                    value = IsFinitePositive(input.WidthMm) ? input.WidthMm : (spec != null && spec.WidthMm > 0 ? spec.WidthMm : fallbackWidth);
+                    label = "宽度/喉口宽(WidthMm)";
+                    return true;
+                case "SpanMm":
+                    value = IsFinitePositive(input.SpanMm) ? input.SpanMm : (spec != null && spec.SpanMm > 0 ? spec.SpanMm : fallbackSpan);
+                    label = "跨度/柱距(SpanMm)";
+                    return true;
+                case "WallThicknessMm":
+                    value = IsFinitePositive(input.WallThicknessMm) ? input.WallThicknessMm : (spec != null && spec.WallMm > 0 ? spec.WallMm : 10.0);
+                    label = "板厚/壁厚(WallThicknessMm)";
+                    return true;
+                case "DiameterMm":
+                    value = IsFinitePositive(input.DiameterMm) ? input.DiameterMm : (spec != null && spec.DiaMm > 0 ? spec.DiaMm : 0.0);
+                    label = "直径(DiameterMm)";
+                    return value > 0.0;
+                default:
+                    value = 0.0;
+                    label = parameter;
+                    return false;
+            }
         }
 
         private static void ExecuteFrameFamily(

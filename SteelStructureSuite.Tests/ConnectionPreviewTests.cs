@@ -36,7 +36,7 @@ namespace SteelStructureSuite.Tests
         public void All32ConnectionTypes_BuildScene_ReturnsNonEmptySegmentsAndPolygons()
         {
             ConnectionType[] allTypes = (ConnectionType[])Enum.GetValues(typeof(ConnectionType));
-            Assert.Equal(46, allTypes.Length);
+            Assert.Equal(51, allTypes.Length);
 
             foreach (ConnectionType type in allTypes)
             {
@@ -117,7 +117,7 @@ namespace SteelStructureSuite.Tests
         public void All32ConnectionTypes_UsageGuidance_IsCompleteAndColumnBaseForbidsHorizontalBeam()
         {
             ConnectionType[] allTypes = (ConnectionType[])Enum.GetValues(typeof(ConnectionType));
-            Assert.Equal(46, allTypes.Length);
+            Assert.Equal(51, allTypes.Length);
 
             foreach (ConnectionType type in allTypes)
             {

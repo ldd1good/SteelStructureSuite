@@ -364,6 +364,46 @@ namespace SteelStructureSuite.Services.Modeling
                     input.Span = 800.0; input.Length = 440.0; input.Height = 12000.0; input.BayCount = 5;
                     input.ColH = 60.0; input.ColB = 60.0; input.BeamH = 42.0; input.BeamB = 42.0; input.BraceH = 25.0; input.BraceB = 25.0;
                     break;
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                    input.Span = 24000.0; input.Length = 20000.0; input.Height = 18000.0; input.BayCount = 3;
+                    input.ColH = 600.0; input.ColB = 600.0; input.BeamH = 500.0; input.BeamB = 200.0; input.BraceH = 200.0; input.BraceB = 200.0;
+                    break;
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                    input.Span = 6000.0; input.Length = 6000.0; input.Height = 8500.0; input.BayCount = 4;
+                    input.ColH = 400.0; input.ColB = 200.0; input.BeamH = 250.0; input.BeamB = 125.0; input.BraceH = 140.0; input.BraceB = 140.0;
+                    break;
+                case ParametricStructureType.LoadingRackPlatform:
+                    input.Span = 18000.0; input.Length = 3200.0; input.Height = 7600.0; input.BayCount = 3;
+                    input.ColH = 300.0; input.ColB = 300.0; input.BeamH = 300.0; input.BeamB = 150.0; input.BraceH = 120.0; input.BraceB = 120.0;
+                    break;
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                    input.Span = 14000.0; input.Length = 14000.0; input.Height = 32000.0; input.BayCount = 5;
+                    input.ColH = 700.0; input.ColB = 700.0; input.BeamH = 600.0; input.BeamB = 250.0; input.BraceH = 250.0; input.BraceB = 250.0;
+                    break;
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                    input.Span = 16000.0; input.Length = 12000.0; input.Height = 22000.0; input.BayCount = 3;
+                    input.ColH = 500.0; input.ColB = 500.0; input.BeamH = 450.0; input.BeamB = 200.0; input.BraceH = 180.0; input.BraceB = 180.0;
+                    break;
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                    input.Span = 6000.0; input.Length = 22000.0; input.Height = 65000.0; input.BayCount = 6;
+                    input.ColH = 1600.0; input.ColB = 1200.0; input.BeamH = 1200.0; input.BeamB = 800.0; input.BraceH = 273.0; input.BraceB = 273.0;
+                    break;
+                case ParametricStructureType.HighwaySignGantry:
+                    input.Span = 24000.0; input.Length = 1200.0; input.Height = 6200.0; input.BayCount = 10;
+                    input.ColH = 325.0; input.ColB = 325.0; input.BeamH = 219.0; input.BeamB = 219.0; input.BraceH = 89.0; input.BraceB = 89.0;
+                    break;
+                case ParametricStructureType.RebarTrussDeckUnit:
+                    input.Span = 3600.0; input.Length = 600.0; input.Height = 120.0; input.BayCount = 3;
+                    input.ColH = 12.0; input.ColB = 12.0; input.BeamH = 10.0; input.BeamB = 10.0; input.BraceH = 6.0; input.BraceB = 6.0;
+                    break;
+                case ParametricStructureType.RidgeVentilatorFrame:
+                    input.Span = 18000.0; input.Length = 4500.0; input.Height = 2800.0; input.BayCount = 6;
+                    input.ColH = 200.0; input.ColB = 100.0; input.BeamH = 180.0; input.BeamB = 100.0; input.BraceH = 80.0; input.BraceB = 80.0;
+                    break;
+                case ParametricStructureType.FlexibleCablePvSupport:
+                    input.Span = 24000.0; input.Length = 3400.0; input.Height = 3200.0; input.BayCount = 6;
+                    input.ColH = 200.0; input.ColB = 200.0; input.BeamH = 30.0; input.BeamB = 30.0; input.BraceH = 60.0; input.BraceB = 40.0;
+                    break;
 
                 // 门架与大跨厂房
                 case ParametricStructureType.PortalFrame:
@@ -540,6 +580,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
                     return true;
 
                 default:
@@ -593,6 +643,16 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.GantryGroundWirePost500kV:
                 case ParametricStructureType.TaperedLightningRod500kV:
                 case ParametricStructureType.GantryAccessLadder500kV:
+                case ParametricStructureType.DirectAirCoolingPlatform:
+                case ParametricStructureType.CoalBunkerSteelHopper:
+                case ParametricStructureType.LoadingRackPlatform:
+                case ParametricStructureType.BlastFurnaceSteelFrame:
+                case ParametricStructureType.EspScrReactorSteelFrame:
+                case ParametricStructureType.CableStayedBridgePylonAnchor:
+                case ParametricStructureType.HighwaySignGantry:
+                case ParametricStructureType.RebarTrussDeckUnit:
+                case ParametricStructureType.RidgeVentilatorFrame:
+                case ParametricStructureType.FlexibleCablePvSupport:
                     BuildExtendedComponentSegmentsFamily(ctx);
                     break;
 

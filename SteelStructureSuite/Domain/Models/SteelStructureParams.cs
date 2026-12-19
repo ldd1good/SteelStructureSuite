@@ -370,6 +370,16 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.GantryGroundWirePost500kV: return "500kV构架柱顶避雷线柱(DZ-1)";
                     case ParametricStructureType.TaperedLightningRod500kV: return "500kV多段变径法兰避雷针(BLZ-1)";
                     case ParametricStructureType.GantryAccessLadder500kV: return "500kV构架爬梯与防坠落装置(GT)";
+                    case ParametricStructureType.DirectAirCoolingPlatform: return "直接空冷岛ACC A型钢平台";
+                    case ParametricStructureType.CoalBunkerSteelHopper: return "火电厂原煤斗(上方下圆钢煤斗)";
+                    case ParametricStructureType.LoadingRackPlatform: return "汽车/火车鹤管装卸栈台";
+                    case ParametricStructureType.BlastFurnaceSteelFrame: return "高炉炉体框架与热风炉平台";
+                    case ParametricStructureType.EspScrReactorSteelFrame: return "除尘器/脱硫脱硝反应器钢架";
+                    case ParametricStructureType.CableStayedBridgePylonAnchor: return "斜拉桥钢索塔与钢锚箱";
+                    case ParametricStructureType.HighwaySignGantry: return "高速跨线门架(ETC/情报板)";
+                    case ParametricStructureType.RebarTrussDeckUnit: return "钢筋桁架楼承板单元";
+                    case ParametricStructureType.RidgeVentilatorFrame: return "屋脊/顺坡自然通风气楼骨架";
+                    case ParametricStructureType.FlexibleCablePvSupport: return "柔性索光伏支架";
                     default: return "参数化钢结构";
                 }
             }
@@ -469,6 +479,8 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.SteelBoxGirderBridgeStreamlined:
                     case ParametricStructureType.SteelConcreteCompositeGirderBridge:
                     case ParametricStructureType.SteelBridgePierCapBeam:
+                    case ParametricStructureType.CableStayedBridgePylonAnchor:
+                    case ParametricStructureType.HighwaySignGantry:
                         return "钢桥工程";
                     case ParametricStructureType.SlabSpiralStair:
                     case ParametricStructureType.GratingPlateLayout:
@@ -479,8 +491,11 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.RoofSkylightFrame:
                     case ParametricStructureType.SteppedLatticeColumn:
                     case ParametricStructureType.CraneTrussGirderBrake:
+                    case ParametricStructureType.RebarTrussDeckUnit:
+                    case ParametricStructureType.RidgeVentilatorFrame:
                         return "厂房框架与屋盖";
                     case ParametricStructureType.SphericalTankLegSupport:
+                    case ParametricStructureType.LoadingRackPlatform:
                         return "化工设备标准件";
                     case ParametricStructureType.TransmissionLineTower:
                     case ParametricStructureType.BulkTransferStationFrame:
@@ -495,6 +510,11 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.GantryGroundWirePost500kV:
                     case ParametricStructureType.TaperedLightningRod500kV:
                     case ParametricStructureType.GantryAccessLadder500kV:
+                    case ParametricStructureType.DirectAirCoolingPlatform:
+                    case ParametricStructureType.CoalBunkerSteelHopper:
+                    case ParametricStructureType.BlastFurnaceSteelFrame:
+                    case ParametricStructureType.EspScrReactorSteelFrame:
+                    case ParametricStructureType.FlexibleCablePvSupport:
                         return "电力冶金与新能源";
                     default:
                         return "其他结构";

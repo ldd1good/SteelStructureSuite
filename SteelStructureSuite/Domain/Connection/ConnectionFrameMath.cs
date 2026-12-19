@@ -205,6 +205,7 @@ namespace SteelStructureSuite.Domain.Connection
                 case ConnectionType.BeamWebOpeningReinforced:
                 case ConnectionType.BeamToBeamCopeSupport:
                 case ConnectionType.PurlinGirtBracketPlate:
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
                     return true;
                 default:
                     return false;
@@ -217,7 +218,9 @@ namespace SteelStructureSuite.Domain.Connection
             return type == ConnectionType.BraceGussetPlate
                 || type == ConnectionType.BracePinConnection
                 || type == ConnectionType.BraceBrbConnection
-                || type == ConnectionType.EccentricBraceLinkStiffener;
+                || type == ConnectionType.EccentricBraceLinkStiffener
+                || type == ConnectionType.ViscousDamperDoubleEarPlate
+                || type == ConnectionType.XBraceCrossingGussetNode;
         }
 
         /// <summary>判断是否为 4 类管相贯/球节点/法兰节点。</summary>
@@ -229,7 +232,9 @@ namespace SteelStructureSuite.Domain.Connection
                 || type == ConnectionType.PipeFlangeBolted
                 || type == ConnectionType.RhsDirectWeldedJoint
                 || type == ConnectionType.SpaceGridWeldedHollowSphere
-                || type == ConnectionType.SpaceGridBoltedSphere;
+                || type == ConnectionType.SpaceGridBoltedSphere
+                || type == ConnectionType.CastSteelMultiLegJoint
+                || type == ConnectionType.TubularKKJointWelded;
         }
 
         /// <summary>
@@ -368,6 +373,7 @@ namespace SteelStructureSuite.Domain.Connection
                         boltAxis = outDir;
                         break;
                     case ConnectionType.WebStiffenerRibDetail:
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
                     default:
                         // 横向加劲肋垂直于梁轴与腹板（法向沿梁轴 mainDir）
                         plateNormal = mainDir;
@@ -1005,6 +1011,61 @@ namespace SteelStructureSuite.Domain.Connection
                     BoltAxisDesc = "MainDir（水平固定螺栓）",
                     Status = "Verified",
                     FixNote = "门刚檩托板/墙梁托板带或不带加劲肋，含安装螺栓孔与斜拉条孔。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.CastSteelMultiLegJoint,
+                    Category = "管节点类",
+                    MainDirDesc = "铸钢汇交主管轴向",
+                    SecDirDesc = "空间多肢分支轴向基准",
+                    PlateNormalDesc = "OutDir（过渡环板与坡口对接基准面）",
+                    BoltAxisDesc = "无螺栓（全熔透等壁厚坡口焊接）",
+                    Status = "Verified",
+                    FixNote = "铸钢 2~8 肢空间渐变汇交本体 + 等壁厚钢管坡口段 + 环向加劲环板。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.ViscousDamperDoubleEarPlate,
+                    Category = "支撑类",
+                    MainDirDesc = "支座端板/柱梁轴向",
+                    SecDirDesc = "阻尼器轴向正交分量",
+                    PlateNormalDesc = "OutDir（双耳板与补强环板面法向）",
+                    BoltAxisDesc = "OutDir（销轴轴向垂直耳板平面）",
+                    Status = "Verified",
+                    FixNote = "粘滞阻尼器上下双耳板+孔周补强环板+销轴/挡板+阻尼器叉耳与连接螺栓组。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.TubularKKJointWelded,
+                    Category = "管节点类",
+                    MainDirDesc = "空间圆管主管轴向",
+                    SecDirDesc = "两平面支管基准方向",
+                    PlateNormalDesc = "OutDir（双平面支管空间交汇面法向）",
+                    BoltAxisDesc = "无螺栓（马鞍形全周相贯坡口焊）",
+                    Status = "Verified",
+                    FixNote = "空间 KK 型两平面 4 支管马鞍口相贯焊接节点 + 主管环向加劲环板。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.OrthotropicDeckURibDiaphragmCutout,
+                    Category = "梁梁类",
+                    MainDirDesc = "纵桥向闭口 U 肋轴向",
+                    SecDirDesc = "横桥向横隔板面方向",
+                    PlateNormalDesc = "MainDir（横隔板平面法向沿纵桥向）",
+                    BoltAxisDesc = "无螺栓（肋板角焊缝与横隔板弧形切口）",
+                    Status = "Verified",
+                    FixNote = "钢桥正交异性顶板+闭口 U 肋+苹果形/钥匙孔弧形切口横隔板与加劲肋。"
+                },
+                new ConnectionAuditSpec
+                {
+                    Type = ConnectionType.XBraceCrossingGussetNode,
+                    Category = "支撑类",
+                    MainDirDesc = "贯通斜撑轴向",
+                    SecDirDesc = "交叉断开斜撑正交分量",
+                    PlateNormalDesc = "OutDir（上下错层中心过板平面法向）",
+                    BoltAxisDesc = "OutDir（中心高强螺栓垂直过板平面）",
+                    Status = "Verified",
+                    FixNote = "X 形交叉支撑上下错层中心过板节点，含中心高强螺栓组、填板与加劲肋。"
                 }
             };
         }

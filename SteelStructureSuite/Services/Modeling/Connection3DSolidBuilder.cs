@@ -453,6 +453,23 @@ namespace SteelStructureSuite.Services.Modeling
                     BuildPurlinGirtBracketPlate(ctx);
                     break;
 
+                // ==================== 八、2.4.0 新增 5 类高阶深化节点 ====================
+                case ConnectionType.CastSteelMultiLegJoint:
+                    BuildCastSteelMultiLegJoint(ctx);
+                    break;
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                    BuildViscousDamperDoubleEarPlate(ctx);
+                    break;
+                case ConnectionType.TubularKKJointWelded:
+                    BuildTubularKKJointWelded(ctx);
+                    break;
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
+                    BuildOrthotropicDeckURibDiaphragmCutout(ctx);
+                    break;
+                case ConnectionType.XBraceCrossingGussetNode:
+                    BuildXBraceCrossingGussetNode(ctx);
+                    break;
+
                 default:
                     BuildBeamColumnEndPlate(ctx, extended: true);
                     break;
@@ -852,6 +869,212 @@ namespace SteelStructureSuite.Services.Modeling
             AddBoltGrid(ctx, topFace + ctx.OutDir * (ph * 0.55), ctx.SecDir, ctx.OutDir, ctx.MainDir,
                 new[] { 0.0 }, new[] { -40.0, 40.0 }, Math.Max(12.0, ctx.BoltDia), tp + 28.0, tp + 6.0);
         }
+
+        // ==================== 八、2.4.0 新增 5 类高阶深化节点三维装配 ====================
+
+        private static void BuildCastSteelMultiLegJoint(AssemblyContext ctx)
+        {
+            int legCount = Math.Max(2, Math.Min(8, ctx.Input.CastLegCount));
+            double mainD = Math.Max(240.0, ctx.MainH);
+            double branchD = Math.Max(140.0, ctx.SecH);
+            double neckLen = Math.Max(80.0, ctx.Input.CastBevelNeckLengthMm);
+            double transR = Math.Max(30.0, ctx.Input.CastTransitionRadiusMm);
+            double hubR = Math.Max(mainD * 0.62, branchD * 0.78);
+
+            // 1. 铸钢核心汇交本体（主管汇交段 + 渐变过渡环板）
+            AddCylinder(ctx, ctx.Origin - ctx.MainDir * (hubR * 1.1), ctx.Origin + ctx.MainDir * (hubR * 1.1), hubR);
+            AddCylinder(ctx, ctx.Origin - ctx.MainDir * (hubR * 0.25), ctx.Origin + ctx.MainDir * (hubR * 0.25), hubR + Math.Min(45.0, transR * 0.45), PlateLayerName);
+
+            // 2. 按汇交肢数生成空间多肢渐变铸钢套筒 + 等壁厚无缝钢管焊接坡口段
+            for (int i = 0; i < legCount; i++)
+            {
+                double az = 2.0 * Math.PI * i / legCount;
+                double elev = (i % 2 == 0) ? 0.55 : -0.45;
+                Vector3d dir = (ctx.SecDir * Math.Cos(az) + ctx.OutDir * Math.Sin(az) + ctx.MainDir * elev).GetNormal();
+                Point3d pRoot = ctx.Origin + dir * (hubR * 0.65);
+                Point3d pNeckStart = ctx.Origin + dir * (hubR + transR * 0.9);
+                Point3d pNeckEnd = pNeckStart + dir * neckLen;
+                Point3d pPipeEnd = pNeckEnd + dir * Math.Max(220.0, branchD * 1.1);
+
+                // 渐变铸钢分支套筒（大径过渡）
+                AddCylinder(ctx, pRoot, pNeckStart, branchD * 0.58, PlateLayerName);
+                // 等壁厚焊接坡口对接段
+                AddCylinder(ctx, pNeckStart, pNeckEnd, branchD * 0.50);
+                // 环向对接焊缝环
+                AddCylinder(ctx, pNeckEnd - dir * 10.0, pNeckEnd + dir * 10.0, branchD * 0.53, PlateLayerName);
+                // 无缝钢管接入段
+                AddCylinder(ctx, pNeckEnd, pPipeEnd, branchD * 0.50);
+            }
+        }
+
+        private static void BuildViscousDamperDoubleEarPlate(AssemblyContext ctx)
+        {
+            double pinD = Math.Max(30.0, ctx.Input.DamperPinDiameterMm);
+            double holeD0 = Math.Max(pinD + 0.5, ctx.Input.DamperPinHoleDiameterMm);
+            double earT = Math.Max(14.0, ctx.Input.DamperEarThicknessMm);
+            double endA = Math.Max(1.35 * holeD0, ctx.Input.DamperEarEndDistMm);
+            double edgeC = Math.Max(1.0 * holeD0, ctx.Input.DamperEarEdgeDistMm);
+            double reinfT = Math.Max(6.0, ctx.Input.DamperHoleReinforceThicknessMm);
+            double earW = Math.Max(2.0 * edgeC + holeD0, 220.0);
+            double earL = Math.Max(endA + holeD0 * 0.5 + 150.0, 320.0);
+            double earGap = Math.Max(earT * 1.4, 52.0);
+            double baseT = Math.Max(22.0, earT);
+            double baseW = earW + 140.0;
+
+            // 1. 支座端板 + 侧向加劲肋 + 连接高强螺栓组
+            AddBox(ctx, ctx.Origin, ctx.SecDir, ctx.OutDir, ctx.MainDir, baseT, baseW, baseW);
+            double bOff = baseW * 0.34;
+            AddBoltGrid(ctx, ctx.Origin, ctx.OutDir, ctx.MainDir, ctx.SecDir,
+                new[] { -bOff, bOff }, new[] { -bOff, bOff }, Math.Max(20.0, ctx.BoltDia), baseT + 60.0, baseT + 20.0);
+
+            // 2. 上下双耳板 + 孔周贴焊补强环板 + 侧向三角加劲肋
+            Point3d pinCenter = ctx.Origin + ctx.SecDir * (baseT * 0.5 + earL - endA);
+            foreach (double side in new[] { -1.0, 1.0 })
+            {
+                double offset = side * (earGap * 0.5 + earT * 0.5);
+                Point3d earCenter = ctx.Origin + ctx.SecDir * (baseT * 0.5 + earL * 0.5) + ctx.OutDir * offset;
+                AddBox(ctx, earCenter, ctx.SecDir, ctx.MainDir, ctx.OutDir, earL, earW, earT);
+
+                // 孔周贴焊补强环板
+                Point3d ringStart = pinCenter + ctx.OutDir * (side * (earGap * 0.5 + earT));
+                Point3d ringEnd = ringStart + ctx.OutDir * (side * reinfT);
+                AddCylinder(ctx, ringStart, ringEnd, holeD0 * 0.88, PlateLayerName);
+
+                // 耳板根部加劲肋
+                Point3d stfCenter = ctx.Origin + ctx.SecDir * (baseT * 0.5 + 75.0) + ctx.OutDir * (side * (earGap * 0.5 + earT + 45.0));
+                AddBox(ctx, stfCenter, ctx.SecDir, ctx.OutDir, ctx.MainDir, 150.0, 90.0, 14.0);
+            }
+
+            // 3. 实心销轴 + 两端挡板
+            double pinHalf = earGap * 0.5 + earT + reinfT + 28.0;
+            AddCylinder(ctx, pinCenter - ctx.OutDir * pinHalf, pinCenter + ctx.OutDir * pinHalf, pinD * 0.5);
+            AddCylinder(ctx, pinCenter - ctx.OutDir * (pinHalf + 12.0), pinCenter - ctx.OutDir * pinHalf, pinD * 0.72, PlateLayerName);
+            AddCylinder(ctx, pinCenter + ctx.OutDir * pinHalf, pinCenter + ctx.OutDir * (pinHalf + 12.0), pinD * 0.72, PlateLayerName);
+
+            // 4. 阻尼器端部叉耳 + 阻尼器缸筒接头
+            AddBox(ctx, pinCenter + ctx.SecDir * 110.0, ctx.SecDir, ctx.MainDir, ctx.OutDir, 220.0, earW * 0.75, earGap * 0.82);
+            AddCylinder(ctx, pinCenter + ctx.SecDir * 210.0, pinCenter + ctx.SecDir * 560.0, Math.Max(75.0, earW * 0.36));
+        }
+
+        private static void BuildTubularKKJointWelded(AssemblyContext ctx)
+        {
+            double chordD = Math.Max(220.0, ctx.MainH);
+            double braceD = Math.Max(114.0, ctx.SecH);
+            double theta = Clamp(ctx.Input.IntersectionAngleDeg, 30.0, 80.0) * Math.PI / 180.0;
+            double phi = Clamp(ctx.Input.KkOutOfPlaneAngleDeg, 30.0, 120.0) * Math.PI / 180.0;
+            double g1 = Math.Max(20.0, ctx.Input.KkLongitudinalGapMm);
+            double chordLen = Math.Max(1200.0, chordD * 3.5);
+            double braceLen = Math.Max(520.0, braceD * 3.2);
+
+            // 1. 连续圆管主管 + 主管两侧环向加劲环板
+            AddCylinder(ctx, ctx.Origin - ctx.MainDir * (chordLen * 0.5), ctx.Origin + ctx.MainDir * (chordLen * 0.5), chordD * 0.5);
+            foreach (double sx in new[] { -1.0, 1.0 })
+            {
+                Point3d rc = ctx.Origin + ctx.MainDir * (sx * (g1 + braceD * 0.95));
+                AddCylinder(ctx, rc - ctx.MainDir * 8.0, rc + ctx.MainDir * 8.0, chordD * 0.5 + 32.0, PlateLayerName);
+            }
+
+            // 2. 双平面共 4 根斜向圆管支管 + 马鞍形相贯焊缝环
+            double halfPhi = phi * 0.5;
+            foreach (double planeSign in new[] { -1.0, 1.0 })
+            {
+                Vector3d planeNormalRadial = (ctx.SecDir * Math.Cos(halfPhi) + ctx.OutDir * (planeSign * Math.Sin(halfPhi))).GetNormal();
+                foreach (double longSign in new[] { -1.0, 1.0 })
+                {
+                    Vector3d brDir = (ctx.MainDir * (longSign * Math.Cos(theta)) + planeNormalRadial * Math.Sin(theta)).GetNormal();
+                    Point3d pStart = ctx.Origin + ctx.MainDir * (longSign * (g1 * 0.5 + braceD * 0.35)) + planeNormalRadial * (chordD * 0.32);
+                    Point3d pEnd = pStart + brDir * braceLen;
+                    AddCylinder(ctx, pStart, pEnd, braceD * 0.5);
+                    // 马鞍口相贯焊缝环
+                    Point3d pWeld = ctx.Origin + ctx.MainDir * (longSign * (g1 * 0.5 + braceD * 0.42)) + planeNormalRadial * (chordD * 0.48);
+                    AddCylinder(ctx, pWeld - brDir * 14.0, pWeld + brDir * 14.0, braceD * 0.56, PlateLayerName);
+                }
+            }
+        }
+
+        private static void BuildOrthotropicDeckURibDiaphragmCutout(AssemblyContext ctx)
+        {
+            double deckT = Math.Max(12.0, ctx.Input.DeckPlateThicknessMm);
+            double uH = Math.Max(180.0, ctx.Input.URibHeightMm);
+            double uTopW = Math.Max(220.0, ctx.Input.URibTopWidthMm);
+            double uBotW = Math.Max(120.0, ctx.Input.URibBottomWidthMm);
+            double uT = Math.Max(6.0, ctx.Input.URibWallThicknessMm);
+            double cutR = Clamp(ctx.Input.URibCutoutRadiusMm, 20.0, 45.0);
+            double diaT = Math.Max(10.0, ctx.PlateT);
+            double segLen = 900.0;
+            double deckW = Math.Max(uTopW + 360.0, 680.0);
+            double diaH = uH + 260.0;
+
+            // 1. 正交异性钢桥面顶板
+            AddBox(ctx, ctx.Origin + ctx.OutDir * (deckT * 0.5), ctx.MainDir, ctx.SecDir, ctx.OutDir, segLen, deckW, deckT);
+
+            // 2. 闭口梯形 U 肋（左右斜腹板 + 底板 + 顶板角焊缝条）
+            double slopeDx = (uTopW - uBotW) * 0.5;
+            double webLen = Math.Sqrt(uH * uH + slopeDx * slopeDx);
+            foreach (double side in new[] { -1.0, 1.0 })
+            {
+                Vector3d webDown = (ctx.SecDir * (-side * slopeDx) - ctx.OutDir * uH).GetNormal();
+                Vector3d webNormal = ctx.MainDir.CrossProduct(webDown).GetNormal();
+                Point3d webMid = ctx.Origin + ctx.SecDir * (side * (uTopW + uBotW) * 0.25) - ctx.OutDir * (uH * 0.5);
+                AddBox(ctx, webMid, ctx.MainDir, webDown, webNormal, segLen, webLen, uT);
+                // 顶板与 U 肋角焊缝条
+                AddBox(ctx, ctx.Origin + ctx.SecDir * (side * uTopW * 0.5) - ctx.OutDir * 5.0, ctx.MainDir, ctx.SecDir, ctx.OutDir, segLen, 10.0, 10.0, PlateLayerName);
+            }
+            AddBox(ctx, ctx.Origin - ctx.OutDir * (uH - uT * 0.5), ctx.MainDir, ctx.SecDir, ctx.OutDir, segLen, uBotW, uT);
+
+            // 3. 带弧形切口的横隔板（左右侧翼段让 U 肋穿过 + 切口下方连续横隔板体）
+            double sideWingW = (deckW - uTopW) * 0.5;
+            foreach (double side in new[] { -1.0, 1.0 })
+            {
+                Point3d wingCenter = ctx.Origin + ctx.SecDir * (side * (uTopW * 0.5 + sideWingW * 0.5)) - ctx.OutDir * (uH * 0.5);
+                AddBox(ctx, wingCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, sideWingW, uH);
+                // 横隔板竖向加劲肋
+                Point3d stfCenter = ctx.Origin + ctx.MainDir * (diaT * 0.5 + 45.0) + ctx.SecDir * (side * (uTopW * 0.5 + sideWingW * 0.6)) - ctx.OutDir * (diaH * 0.5);
+                AddBox(ctx, stfCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, 90.0, 12.0, diaH - 20.0);
+            }
+            // 横隔板 U 肋切口下方连续腹板段（留出弧形切口高度 cutR）
+            double botDiaH = Math.Max(140.0, diaH - uH - cutR);
+            AddBox(ctx, ctx.Origin - ctx.OutDir * (uH + cutR + botDiaH * 0.5), ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, deckW, botDiaH);
+        }
+
+        private static void BuildXBraceCrossingGussetNode(AssemblyContext ctx)
+        {
+            double angle = Clamp(ctx.Input.XBraceCrossingAngleDeg, 30.0, 65.0) * Math.PI / 180.0;
+            double tp = Math.Max(10.0, ctx.PlateT);
+            double clearance = Math.Max(10.0, ctx.Input.XBraceCrossingClearanceMm);
+            double plateW = Math.Max(280.0, ctx.Input.PlateWidthMm > 0 ? ctx.Input.PlateWidthMm : 360.0);
+            double plateH = Math.Max(280.0, ctx.Input.PlateHeightMm > 0 ? ctx.Input.PlateHeightMm : 360.0);
+            double braceLen = Math.Max(780.0, plateW * 2.2);
+
+            Vector3d d1 = (ctx.MainDir * Math.Cos(angle) + ctx.SecDir * Math.Sin(angle)).GetNormal();
+            Vector3d d2 = (ctx.MainDir * Math.Cos(angle) - ctx.SecDir * Math.Sin(angle)).GetNormal();
+            Vector3d p1 = ctx.OutDir.CrossProduct(d1).GetNormal();
+            Vector3d p2 = ctx.OutDir.CrossProduct(d2).GetNormal();
+
+            // 1. 贯通斜撑（连续通过中心）
+            AddBox(ctx, ctx.Origin, d1, p1, ctx.OutDir, braceLen, ctx.MainH * 0.45, Math.Max(16.0, clearance));
+
+            // 2. 交叉断开斜撑（在中心过板处断开为左右两段）
+            double splitGap = Math.Max(120.0, ctx.MainH * 0.4);
+            double segHalfLen = (braceLen - splitGap) * 0.5;
+            AddBox(ctx, ctx.Origin + d2 * (splitGap * 0.5 + segHalfLen * 0.5), d2, p2, ctx.OutDir, segHalfLen, ctx.SecH * 0.45, Math.Max(16.0, clearance));
+            AddBox(ctx, ctx.Origin - d2 * (splitGap * 0.5 + segHalfLen * 0.5), d2, p2, ctx.OutDir, segHalfLen, ctx.SecH * 0.45, Math.Max(16.0, clearance));
+
+            // 3. 上、下错层布置的两块中心交叉过板 + 填板加劲肋
+            double halfClr = clearance * 0.5 + tp * 0.5;
+            AddBox(ctx, ctx.Origin + ctx.OutDir * halfClr, ctx.MainDir, ctx.SecDir, ctx.OutDir, plateW, plateH, tp);
+            AddBox(ctx, ctx.Origin - ctx.OutDir * halfClr, ctx.MainDir, ctx.SecDir, ctx.OutDir, plateW, plateH, tp);
+            AddBox(ctx, ctx.Origin + d2 * (plateW * 0.25), d2, p2, ctx.OutDir, plateW * 0.35, plateH * 0.28, clearance * 0.85, PlateLayerName);
+            AddBox(ctx, ctx.Origin - d2 * (plateW * 0.25), d2, p2, ctx.OutDir, plateW * 0.35, plateH * 0.28, clearance * 0.85, PlateLayerName);
+
+            // 4. 中心高强螺栓组（穿透上下两块过板与斜撑）
+            double pX = Math.Max(60.0, ctx.Input.BoltPitchMm);
+            double pY = Math.Max(60.0, ctx.Input.BoltGaugeMm);
+            AddBoltGrid(ctx, ctx.Origin, d2, p2, ctx.OutDir,
+                new[] { -pX * 1.5, -pX * 0.5, pX * 0.5, pX * 1.5 }, new[] { -pY * 0.5, pY * 0.5 },
+                ctx.BoltDia, clearance + 2.0 * tp + ctx.BoltDia * 2.2, clearance + 2.0 * tp);
+        }
+
 
         private static void BuildBeamColumnFlangePlate(AssemblyContext ctx)
         {

@@ -139,7 +139,29 @@ namespace SteelStructureSuite.Domain.Connection
         SteelBearingPlateSupport = 44,
 
         /// <summary>46. 檩托板与墙梁托板节点（SS_CONN_PURLIN_BRACKET，23G518-1）</summary>
-        PurlinGirtBracketPlate = 45
+        PurlinGirtBracketPlate = 45,
+
+        /// <summary>47. 铸钢多肢汇交节点（SS_CONN_CAST_HUB，JGJ 7-2010 / 钢结构连接节点设计手册）</summary>
+        CastSteelMultiLegJoint = 46,
+
+        /// <summary>48. 粘滞阻尼器双耳板销轴连接节点（SS_CONN_DAMPER_EAR，JGJ 297-2013 / GB 50017 第 12.5 节）</summary>
+        ViscousDamperDoubleEarPlate = 47,
+
+        /// <summary>49. 圆管空间 KK 型多平面相贯焊接节点（SS_CONN_TUBE_KK，GB 50017-2017 第 13.2 节）</summary>
+        TubularKKJointWelded = 48,
+
+        /// <summary>50. 钢桥正交异性桥面板 U 肋过横隔板切口节点（SS_CONN_URIB_CUTOUT，JTG D64-2015 第 7 章 / TB 10091-2017）</summary>
+        OrthotropicDeckURibDiaphragmCutout = 49,
+
+        /// <summary>51. X 形交叉支撑中心过板节点（SS_CONN_XBRACE_CROSS，GB 50017-2017 / 16G519）</summary>
+        XBraceCrossingGussetNode = 50
+    }
+
+    /// <summary>钢桥正交异性桥面板 U 肋过横隔板切口型式（JTG D64-2015 第 7 章）</summary>
+    public enum URibCutoutKind
+    {
+        Apple = 0,
+        Keyhole = 1
     }
 
     /// <summary>梁端加腋形式（16G519）</summary>

@@ -281,6 +281,31 @@ namespace SteelStructureSuite.Domain.Connection
                     scene.SummaryText = FormatSummary("檩托板/墙梁托板", plateT, boltDia, 4, "竖向托板+加劲肋+双排螺栓孔");
                     break;
 
+                case ConnectionType.CastSteelMultiLegJoint:
+                    BuildSpaceGridSphereNode(scene, Math.Max(320.0, mainH * 1.15));
+                    scene.SummaryText = FormatSummary("铸钢多肢汇交", Math.Max(16.0, cfg.CastWallThicknessMm), 0, 0, $"{cfg.CastLegCount}肢渐变铸钢本体+坡口对接段");
+                    break;
+
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                    BuildBraceGussetPlate(scene, mainH, mainB, secH, secB, Math.Max(18.0, cfg.DamperEarThicknessMm), angleDeg, Math.Max(4, boltRows), isBrb: true);
+                    scene.SummaryText = FormatSummary("阻尼器双耳板销轴", Math.Max(18.0, cfg.DamperEarThicknessMm), (int)Math.Round(cfg.DamperPinDiameterMm), boltRows * 2, "上下双耳板+孔周补强环+销轴叉耳");
+                    break;
+
+                case ConnectionType.TubularKKJointWelded:
+                    BuildTubularKTJoint(scene, Math.Max(260.0, mainH), Math.Max(130.0, secH), angleDeg, Clamp(cfg.KkLongitudinalGapMm, 25.0, 120.0));
+                    scene.SummaryText = FormatSummary("圆管空间KK相贯", plateT, 0, 0, $"双平面4支管马鞍口焊+净距g2={cfg.KkTransverseGapMm:F0}mm");
+                    break;
+
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
+                    BuildWebStiffenerRibDetail(scene, Math.Max(280.0, cfg.URibHeightMm), Math.Max(260.0, cfg.URibTopWidthMm), Math.Max(12.0, cfg.DeckPlateThicknessMm));
+                    scene.SummaryText = FormatSummary("桥面板U肋切口", Math.Max(12.0, cfg.DeckPlateThicknessMm), 0, 0, $"闭口U肋+横隔板{cfg.URibCutoutKind}弧形切口R={cfg.URibCutoutRadiusMm:F0}mm");
+                    break;
+
+                case ConnectionType.XBraceCrossingGussetNode:
+                    BuildBraceGussetPlate(scene, mainH, mainB, secH, secB, plateT, Clamp(cfg.XBraceCrossingAngleDeg, 30.0, 65.0), Math.Max(4, boltRows), isBrb: false);
+                    scene.SummaryText = FormatSummary("X支撑中心过板", plateT, boltDia, Math.Max(4, boltRows * boltCols), $"上下错层过板+净距{cfg.XBraceCrossingClearanceMm:F0}mm+高强螺栓");
+                    break;
+
                 case ConnectionType.ColumnSectionTransitionSplice:
                     BuildColumnSpliceBolted(scene, mainH, mainB, plateT, boltRows);
                     scene.SummaryText = FormatSummary("柱截面转换拼接", plateT, boltDia, boltRows * 4, "过渡斜板/隔板+双面拼接板");
@@ -732,6 +757,36 @@ namespace SteelStructureSuite.Domain.Connection
                         "竖直檩托板（带或不带加劲肋）焊于主梁顶面/柱外侧，双排螺栓固定檩条腹板",
                         "23G518-1 / GB 51022-2015",
                         "严禁单螺栓固定大跨连续檩条，严禁漏设斜拉条安装孔");
+
+                case ConnectionType.CastSteelMultiLegJoint:
+                    return Guidance(type, "主构件：大跨空间结构汇交中心；次构件：2~8 肢圆钢管杆件",
+                        "铸钢汇交本体采用大圆弧渐变过渡，各肢端口留等壁厚无缝钢管坡口对接段全熔透焊",
+                        "JGJ 7-2010 / 《钢结构连接节点设计手册》（第四版）",
+                        "严禁汇交肢数超出 2~8 肢或倒角过渡半径过小引发铸造缺陷与应力集中");
+
+                case ConnectionType.ViscousDamperDoubleEarPlate:
+                    return Guidance(type, "主构件：结构支座端板/梁柱节点；次构件：粘滞阻尼器叉耳与销轴",
+                        "上下双耳板贴焊孔周补强环板，销轴配两端挡板与阻尼器叉耳铰接并满足 0.5~1.0mm 配合间隙",
+                        "JGJ 297-2013 / GB 50017-2017 第 12.5 节",
+                        "严禁端距 a<1.35d0、边距 c<1.0d0 或销轴间隙超出 0.5~1.0mm 导致冲击松动");
+
+                case ConnectionType.TubularKKJointWelded:
+                    return Guidance(type, "主构件：空间桁架圆钢管主管；次构件：双平面 4 根斜向圆管支管",
+                        "两平面支管端面按马鞍形空间相贯线切割并全周坡口焊接于主管，主管设环向加劲环板",
+                        "GB 50017-2017 第 13.2 节",
+                        "严禁两平面支管横向净距 g2<20mm 或面内夹角 θ<30° 导致无法施焊与焊缝叠加开裂");
+
+                case ConnectionType.OrthotropicDeckURibDiaphragmCutout:
+                    return Guidance(type, "主构件：正交异性钢桥面顶板与闭口 U 肋；次构件：带弧形切口横隔板",
+                        "横隔板在 U 肋底角处开设 R=25~35mm 苹果形或钥匙孔形弧形切口释放焊接残余应力",
+                        "JTG D64-2015 第 7 章 / TB 10091-2017",
+                        "严禁切口弧形半径超出 25~35mm 范围或尖角切割引发疲劳裂纹");
+
+                case ConnectionType.XBraceCrossingGussetNode:
+                    return Guidance(type, "主构件：贯通斜撑；次构件：交叉断开斜撑与上下错层中心过板",
+                        "交叉中心设置上下错层两块过板并保持规定净距，采用高强螺栓组与填板可靠传力",
+                        "GB 50017-2017 / 16G519",
+                        "严禁上下过板净距不足导致安装干涉或单螺栓连接交叉斜撑");
 
                 default:
                     return Guidance(type,
