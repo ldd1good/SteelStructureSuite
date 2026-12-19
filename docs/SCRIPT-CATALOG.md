@@ -1,16 +1,16 @@
 # 图库与脚本清单（Gallery & Scripts）
 
-> 本文件由 `tools/Update-ModelCatalog.ps1` 从源码与图片目录自动生成，请勿手工编辑。最后生成：2026-12-14
+> 本文件由 `tools/Update-ModelCatalog.ps1` 从源码与图片目录自动生成，请勿手工编辑。最后生成：2026-12-19
 
-全部图片均为插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式 · 浅色背景），共 **221 张**：构件 141 张、深化节点 46 张、界面与出图样例 34 张。
+全部图片均为插件在 AutoCAD 中实时建模后直接截图（西南等轴测 · 真实视觉样式 · 浅色背景），共 **245 张**：构件 160 张、深化节点 51 张、界面与出图样例 34 张。
 
 | 指标 | 数量 |
 |---|---:|
-| 构件三维图 | 141 张 |
-| 深化节点三维图 | 46 张 |
+| 构件三维图 | 160 张 |
+| 深化节点三维图 | 51 张 |
 | 界面截图 | 16 张 |
 | 出图与算量样例 | 18 张 |
-| **合计** | **221 张** |
+| **合计** | **245 张** |
 
 ## 脚本清单
 
@@ -35,29 +35,29 @@ pwsh tools\Update-ModelCatalog.ps1
 pwsh tools\Update-DocImages.ps1 -SkipConnections
 ```
 
-## 构件三维图（141 张）
+## 构件三维图（160 张）
 
 ### 型钢绘制（5 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 1 | 型钢立柱 | [<img src="images/components/SteelColumn.png" width="120" alt="型钢立柱">](images/components/SteelColumn.png) | `docs/images/components/SteelColumn.png` |
-| 2 | 直线型钢 | [<img src="images/components/LinearSteelMember.png" width="120" alt="直线型钢">](images/components/LinearSteelMember.png) | `docs/images/components/LinearSteelMember.png` |
-| 3 | 弧形型钢 | [<img src="images/components/ArcSteelMember.png" width="120" alt="弧形型钢">](images/components/ArcSteelMember.png) | `docs/images/components/ArcSteelMember.png` |
-| 4 | 螺旋型钢 | [<img src="images/components/SpiralSteelMember.png" width="120" alt="螺旋型钢">](images/components/SpiralSteelMember.png) | `docs/images/components/SpiralSteelMember.png` |
+| 1 | 直线型钢 | [<img src="images/components/LinearSteelMember.png" width="120" alt="直线型钢">](images/components/LinearSteelMember.png) | `docs/images/components/LinearSteelMember.png` |
+| 2 | 弧形型钢 | [<img src="images/components/ArcSteelMember.png" width="120" alt="弧形型钢">](images/components/ArcSteelMember.png) | `docs/images/components/ArcSteelMember.png` |
+| 3 | 螺旋型钢 | [<img src="images/components/SpiralSteelMember.png" width="120" alt="螺旋型钢">](images/components/SpiralSteelMember.png) | `docs/images/components/SpiralSteelMember.png` |
+| 4 | 型钢立柱 | [<img src="images/components/SteelColumn.png" width="120" alt="型钢立柱">](images/components/SteelColumn.png) | `docs/images/components/SteelColumn.png` |
 | 5 | 钢板 | [<img src="images/components/SteelPlate.png" width="120" alt="钢板">](images/components/SteelPlate.png) | `docs/images/components/SteelPlate.png` |
 
-### 厂房框架与屋盖（31 张）
+### 厂房框架与屋盖（33 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 6 | 屋面桁架 | [<img src="images/components/RoofTruss.png" width="120" alt="屋面桁架">](images/components/RoofTruss.png) | `docs/images/components/RoofTruss.png` |
-| 7 | 双层管廊 | [<img src="images/components/DoubleTierFrame.png" width="120" alt="双层管廊">](images/components/DoubleTierFrame.png) | `docs/images/components/DoubleTierFrame.png` |
-| 8 | 管廊桁桥 | [<img src="images/components/PipeBridgeTruss.png" width="120" alt="管廊桁桥">](images/components/PipeBridgeTruss.png) | `docs/images/components/PipeBridgeTruss.png` |
-| 9 | 单跨门架 | [<img src="images/components/PortalFrame.png" width="120" alt="单跨门架">](images/components/PortalFrame.png) | `docs/images/components/PortalFrame.png` |
-| 10 | 多跨门架 | [<img src="images/components/MultiSpanPortalFrame.png" width="120" alt="多跨门架">](images/components/MultiSpanPortalFrame.png) | `docs/images/components/MultiSpanPortalFrame.png` |
-| 11 | 人字撑架 | [<img src="images/components/BracedFrame.png" width="120" alt="人字撑架">](images/components/BracedFrame.png) | `docs/images/components/BracedFrame.png` |
-| 12 | 装置框架 | [<img src="images/components/MultiBaySpaceFrame.png" width="120" alt="装置框架">](images/components/MultiBaySpaceFrame.png) | `docs/images/components/MultiBaySpaceFrame.png` |
+| 6 | 单跨门架 | [<img src="images/components/PortalFrame.png" width="120" alt="单跨门架">](images/components/PortalFrame.png) | `docs/images/components/PortalFrame.png` |
+| 7 | 多跨门架 | [<img src="images/components/MultiSpanPortalFrame.png" width="120" alt="多跨门架">](images/components/MultiSpanPortalFrame.png) | `docs/images/components/MultiSpanPortalFrame.png` |
+| 8 | 人字撑架 | [<img src="images/components/BracedFrame.png" width="120" alt="人字撑架">](images/components/BracedFrame.png) | `docs/images/components/BracedFrame.png` |
+| 9 | 双层管廊 | [<img src="images/components/DoubleTierFrame.png" width="120" alt="双层管廊">](images/components/DoubleTierFrame.png) | `docs/images/components/DoubleTierFrame.png` |
+| 10 | 装置框架 | [<img src="images/components/MultiBaySpaceFrame.png" width="120" alt="装置框架">](images/components/MultiBaySpaceFrame.png) | `docs/images/components/MultiBaySpaceFrame.png` |
+| 11 | 屋面桁架 | [<img src="images/components/RoofTruss.png" width="120" alt="屋面桁架">](images/components/RoofTruss.png) | `docs/images/components/RoofTruss.png` |
+| 12 | 管廊桁桥 | [<img src="images/components/PipeBridgeTruss.png" width="120" alt="管廊桁桥">](images/components/PipeBridgeTruss.png) | `docs/images/components/PipeBridgeTruss.png` |
 | 13 | 山墙抗风柱 | [<img src="images/components/GableEndWindColumnFrame.png" width="120" alt="山墙抗风柱">](images/components/GableEndWindColumnFrame.png) | `docs/images/components/GableEndWindColumnFrame.png` |
 | 14 | 钢夹层框架 | [<img src="images/components/MezzanineCompositeFrame.png" width="120" alt="钢夹层框架">](images/components/MezzanineCompositeFrame.png) | `docs/images/components/MezzanineCompositeFrame.png` |
 | 15 | 单坡门式刚架 | [<img src="images/components/SingleSlopePortalFrame.png" width="120" alt="单坡门式刚架">](images/components/SingleSlopePortalFrame.png) | `docs/images/components/SingleSlopePortalFrame.png` |
@@ -82,144 +82,163 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | 34 | 纵向/横向钢天窗架 | [<img src="images/components/RoofSkylightFrame.png" width="120" alt="纵向/横向钢天窗架">](images/components/RoofSkylightFrame.png) | `docs/images/components/RoofSkylightFrame.png` |
 | 35 | 冶金格构式阶形柱 | [<img src="images/components/SteppedLatticeColumn.png" width="120" alt="冶金格构式阶形柱">](images/components/SteppedLatticeColumn.png) | `docs/images/components/SteppedLatticeColumn.png` |
 | 36 | 桁架式钢吊车梁与制动桁架 | [<img src="images/components/CraneTrussGirderBrake.png" width="120" alt="桁架式钢吊车梁与制动桁架">](images/components/CraneTrussGirderBrake.png) | `docs/images/components/CraneTrussGirderBrake.png` |
+| 37 | 钢筋桁架楼承板单元 | [<img src="images/components/RebarTrussDeckUnit.png" width="120" alt="钢筋桁架楼承板单元">](images/components/RebarTrussDeckUnit.png) | `docs/images/components/RebarTrussDeckUnit.png` |
+| 38 | 屋脊/顺坡自然通风气楼骨架 | [<img src="images/components/RidgeVentilatorFrame.png" width="120" alt="屋脊/顺坡自然通风气楼骨架">](images/components/RidgeVentilatorFrame.png) | `docs/images/components/RidgeVentilatorFrame.png` |
 
 ### 平台梯道与栏杆（12 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 37 | 悬臂托架 | [<img src="images/components/CantileverBracket.png" width="120" alt="悬臂托架">](images/components/CantileverBracket.png) | `docs/images/components/CantileverBracket.png` |
-| 38 | 四柱平台 | [<img src="images/components/SpacePlatform.png" width="120" alt="四柱平台">](images/components/SpacePlatform.png) | `docs/images/components/SpacePlatform.png` |
-| 39 | 悬挑走道 | [<img src="images/components/CantileverWalkway.png" width="120" alt="悬挑走道">](images/components/CantileverWalkway.png) | `docs/images/components/CantileverWalkway.png` |
-| 40 | 螺旋盘梯 | [<img src="images/components/SpiralStair.png" width="120" alt="螺旋盘梯">](images/components/SpiralStair.png) | `docs/images/components/SpiralStair.png` |
-| 41 | 直跑斜梯 | [<img src="images/components/StraightStair.png" width="120" alt="直跑斜梯">](images/components/StraightStair.png) | `docs/images/components/StraightStair.png` |
-| 42 | 护笼直梯 | [<img src="images/components/SafetyCagedLadder.png" width="120" alt="护笼直梯">](images/components/SafetyCagedLadder.png) | `docs/images/components/SafetyCagedLadder.png` |
-| 43 | 安全栏杆 | [<img src="images/components/HandrailGuardrail.png" width="120" alt="安全栏杆">](images/components/HandrailGuardrail.png) | `docs/images/components/HandrailGuardrail.png` |
-| 44 | 跨线过桥梯 | [<img src="images/components/CrossoverStairBridge.png" width="120" alt="跨线过桥梯">](images/components/CrossoverStairBridge.png) | `docs/images/components/CrossoverStairBridge.png` |
-| 45 | 高空悬挑平台 | [<img src="images/components/CantileverInspectionPlatform.png" width="120" alt="高空悬挑平台">](images/components/CantileverInspectionPlatform.png) | `docs/images/components/CantileverInspectionPlatform.png` |
-| 46 | 无中柱板式钢螺旋梯 | [<img src="images/components/SlabSpiralStair.png" width="120" alt="无中柱板式钢螺旋梯">](images/components/SlabSpiralStair.png) | `docs/images/components/SlabSpiralStair.png` |
-| 47 | 平台钢格栅板排板 | [<img src="images/components/GratingPlateLayout.png" width="120" alt="平台钢格栅板排板">](images/components/GratingPlateLayout.png) | `docs/images/components/GratingPlateLayout.png` |
-| 48 | 屋面/上吊车钢直梯与斜梯 | [<img src="images/components/RoofAccessLadder.png" width="120" alt="屋面/上吊车钢直梯与斜梯">](images/components/RoofAccessLadder.png) | `docs/images/components/RoofAccessLadder.png` |
+| 39 | 悬臂托架 | [<img src="images/components/CantileverBracket.png" width="120" alt="悬臂托架">](images/components/CantileverBracket.png) | `docs/images/components/CantileverBracket.png` |
+| 40 | 四柱平台 | [<img src="images/components/SpacePlatform.png" width="120" alt="四柱平台">](images/components/SpacePlatform.png) | `docs/images/components/SpacePlatform.png` |
+| 41 | 悬挑走道 | [<img src="images/components/CantileverWalkway.png" width="120" alt="悬挑走道">](images/components/CantileverWalkway.png) | `docs/images/components/CantileverWalkway.png` |
+| 42 | 螺旋盘梯 | [<img src="images/components/SpiralStair.png" width="120" alt="螺旋盘梯">](images/components/SpiralStair.png) | `docs/images/components/SpiralStair.png` |
+| 43 | 直跑斜梯 | [<img src="images/components/StraightStair.png" width="120" alt="直跑斜梯">](images/components/StraightStair.png) | `docs/images/components/StraightStair.png` |
+| 44 | 护笼直梯 | [<img src="images/components/SafetyCagedLadder.png" width="120" alt="护笼直梯">](images/components/SafetyCagedLadder.png) | `docs/images/components/SafetyCagedLadder.png` |
+| 45 | 安全栏杆 | [<img src="images/components/HandrailGuardrail.png" width="120" alt="安全栏杆">](images/components/HandrailGuardrail.png) | `docs/images/components/HandrailGuardrail.png` |
+| 46 | 跨线过桥梯 | [<img src="images/components/CrossoverStairBridge.png" width="120" alt="跨线过桥梯">](images/components/CrossoverStairBridge.png) | `docs/images/components/CrossoverStairBridge.png` |
+| 47 | 高空悬挑平台 | [<img src="images/components/CantileverInspectionPlatform.png" width="120" alt="高空悬挑平台">](images/components/CantileverInspectionPlatform.png) | `docs/images/components/CantileverInspectionPlatform.png` |
+| 48 | 无中柱板式钢螺旋梯 | [<img src="images/components/SlabSpiralStair.png" width="120" alt="无中柱板式钢螺旋梯">](images/components/SlabSpiralStair.png) | `docs/images/components/SlabSpiralStair.png` |
+| 49 | 平台钢格栅板排板 | [<img src="images/components/GratingPlateLayout.png" width="120" alt="平台钢格栅板排板">](images/components/GratingPlateLayout.png) | `docs/images/components/GratingPlateLayout.png` |
+| 50 | 屋面/上吊车钢直梯与斜梯 | [<img src="images/components/RoofAccessLadder.png" width="120" alt="屋面/上吊车钢直梯与斜梯">](images/components/RoofAccessLadder.png) | `docs/images/components/RoofAccessLadder.png` |
 
 ### 管道支吊架（18 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 49 | 加劲管托 | [<img src="images/components/PipeShoeSupport.png" width="120" alt="加劲管托">](images/components/PipeShoeSupport.png) | `docs/images/components/PipeShoeSupport.png` |
-| 50 | 悬臂管架 | [<img src="images/components/PipeCantileverSupport.png" width="120" alt="悬臂管架">](images/components/PipeCantileverSupport.png) | `docs/images/components/PipeCantileverSupport.png` |
-| 51 | 三角管架 | [<img src="images/components/PipeTriangularSupport.png" width="120" alt="三角管架">](images/components/PipeTriangularSupport.png) | `docs/images/components/PipeTriangularSupport.png` |
-| 52 | L形/倒L架 | [<img src="images/components/PipeLFrameSupport.png" width="120" alt="L形/倒L架">](images/components/PipeLFrameSupport.png) | `docs/images/components/PipeLFrameSupport.png` |
-| 53 | T形/倒T架 | [<img src="images/components/PipeTFrameSupport.png" width="120" alt="T形/倒T架">](images/components/PipeTFrameSupport.png) | `docs/images/components/PipeTFrameSupport.png` |
-| 54 | 门形/倒门架 | [<img src="images/components/PipePortalSupport.png" width="120" alt="门形/倒门架">](images/components/PipePortalSupport.png) | `docs/images/components/PipePortalSupport.png` |
-| 55 | 单杆吊架 | [<img src="images/components/PipeSingleRodHanger.png" width="120" alt="单杆吊架">](images/components/PipeSingleRodHanger.png) | `docs/images/components/PipeSingleRodHanger.png` |
-| 56 | 双杆吊架 | [<img src="images/components/PipeDoubleRodHanger.png" width="120" alt="双杆吊架">](images/components/PipeDoubleRodHanger.png) | `docs/images/components/PipeDoubleRodHanger.png` |
-| 57 | 耳轴支腿 | [<img src="images/components/PipeTrunnionSupport.png" width="120" alt="耳轴支腿">](images/components/PipeTrunnionSupport.png) | `docs/images/components/PipeTrunnionSupport.png` |
-| 58 | 可调支架 | [<img src="images/components/PipeAdjustableSupport.png" width="120" alt="可调支架">](images/components/PipeAdjustableSupport.png) | `docs/images/components/PipeAdjustableSupport.png` |
-| 59 | 可变弹簧 | [<img src="images/components/PipeSpringHanger.png" width="120" alt="可变弹簧">](images/components/PipeSpringHanger.png) | `docs/images/components/PipeSpringHanger.png` |
-| 60 | 恒力弹簧 | [<img src="images/components/PipeConstantSpringHanger.png" width="120" alt="恒力弹簧">](images/components/PipeConstantSpringHanger.png) | `docs/images/components/PipeConstantSpringHanger.png` |
-| 61 | 导向限位 | [<img src="images/components/PipeGuideStopSupport.png" width="120" alt="导向限位">](images/components/PipeGuideStopSupport.png) | `docs/images/components/PipeGuideStopSupport.png` |
-| 62 | 固定管架 | [<img src="images/components/PipeAnchorFixedSupport.png" width="120" alt="固定管架">](images/components/PipeAnchorFixedSupport.png) | `docs/images/components/PipeAnchorFixedSupport.png` |
-| 63 | PTFE滑托 | [<img src="images/components/PipeSlidingPtfeShoe.png" width="120" alt="PTFE滑托">](images/components/PipeSlidingPtfeShoe.png) | `docs/images/components/PipeSlidingPtfeShoe.png` |
-| 64 | 保冷管托 | [<img src="images/components/PipeCryogenicInsulatedSupport.png" width="120" alt="保冷管托">](images/components/PipeCryogenicInsulatedSupport.png) | `docs/images/components/PipeCryogenicInsulatedSupport.png` |
-| 65 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="120" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `docs/images/components/PipeRiserClampSupport.png` |
-| 66 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="120" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `docs/images/components/PipeSwayBraceSnubber.png` |
+| 51 | 加劲管托 | [<img src="images/components/PipeShoeSupport.png" width="120" alt="加劲管托">](images/components/PipeShoeSupport.png) | `docs/images/components/PipeShoeSupport.png` |
+| 52 | 悬臂管架 | [<img src="images/components/PipeCantileverSupport.png" width="120" alt="悬臂管架">](images/components/PipeCantileverSupport.png) | `docs/images/components/PipeCantileverSupport.png` |
+| 53 | 三角管架 | [<img src="images/components/PipeTriangularSupport.png" width="120" alt="三角管架">](images/components/PipeTriangularSupport.png) | `docs/images/components/PipeTriangularSupport.png` |
+| 54 | L形/倒L架 | [<img src="images/components/PipeLFrameSupport.png" width="120" alt="L形/倒L架">](images/components/PipeLFrameSupport.png) | `docs/images/components/PipeLFrameSupport.png` |
+| 55 | T形/倒T架 | [<img src="images/components/PipeTFrameSupport.png" width="120" alt="T形/倒T架">](images/components/PipeTFrameSupport.png) | `docs/images/components/PipeTFrameSupport.png` |
+| 56 | 门形/倒门架 | [<img src="images/components/PipePortalSupport.png" width="120" alt="门形/倒门架">](images/components/PipePortalSupport.png) | `docs/images/components/PipePortalSupport.png` |
+| 57 | 单杆吊架 | [<img src="images/components/PipeSingleRodHanger.png" width="120" alt="单杆吊架">](images/components/PipeSingleRodHanger.png) | `docs/images/components/PipeSingleRodHanger.png` |
+| 58 | 双杆吊架 | [<img src="images/components/PipeDoubleRodHanger.png" width="120" alt="双杆吊架">](images/components/PipeDoubleRodHanger.png) | `docs/images/components/PipeDoubleRodHanger.png` |
+| 59 | 耳轴支腿 | [<img src="images/components/PipeTrunnionSupport.png" width="120" alt="耳轴支腿">](images/components/PipeTrunnionSupport.png) | `docs/images/components/PipeTrunnionSupport.png` |
+| 60 | 可调支架 | [<img src="images/components/PipeAdjustableSupport.png" width="120" alt="可调支架">](images/components/PipeAdjustableSupport.png) | `docs/images/components/PipeAdjustableSupport.png` |
+| 61 | 可变弹簧 | [<img src="images/components/PipeSpringHanger.png" width="120" alt="可变弹簧">](images/components/PipeSpringHanger.png) | `docs/images/components/PipeSpringHanger.png` |
+| 62 | 恒力弹簧 | [<img src="images/components/PipeConstantSpringHanger.png" width="120" alt="恒力弹簧">](images/components/PipeConstantSpringHanger.png) | `docs/images/components/PipeConstantSpringHanger.png` |
+| 63 | 导向限位 | [<img src="images/components/PipeGuideStopSupport.png" width="120" alt="导向限位">](images/components/PipeGuideStopSupport.png) | `docs/images/components/PipeGuideStopSupport.png` |
+| 64 | 固定管架 | [<img src="images/components/PipeAnchorFixedSupport.png" width="120" alt="固定管架">](images/components/PipeAnchorFixedSupport.png) | `docs/images/components/PipeAnchorFixedSupport.png` |
+| 65 | PTFE滑托 | [<img src="images/components/PipeSlidingPtfeShoe.png" width="120" alt="PTFE滑托">](images/components/PipeSlidingPtfeShoe.png) | `docs/images/components/PipeSlidingPtfeShoe.png` |
+| 66 | 保冷管托 | [<img src="images/components/PipeCryogenicInsulatedSupport.png" width="120" alt="保冷管托">](images/components/PipeCryogenicInsulatedSupport.png) | `docs/images/components/PipeCryogenicInsulatedSupport.png` |
+| 67 | 立管管夹 | [<img src="images/components/PipeRiserClampSupport.png" width="120" alt="立管管夹">](images/components/PipeRiserClampSupport.png) | `docs/images/components/PipeRiserClampSupport.png` |
+| 68 | 刚性拉撑 | [<img src="images/components/PipeSwayBraceSnubber.png" width="120" alt="刚性拉撑">](images/components/PipeSwayBraceSnubber.png) | `docs/images/components/PipeSwayBraceSnubber.png` |
 
-### 化工与储运设备（12 张）
-
-| # | 构件 | 图片 | 文件 |
-|---:|---|---|---|
-| 67 | 容器鞍座 | [<img src="images/components/VesselSupport.png" width="120" alt="容器鞍座">](images/components/VesselSupport.png) | `docs/images/components/VesselSupport.png` |
-| 68 | 塔器平台 | [<img src="images/components/TowerCircularPlatform.png" width="120" alt="塔器平台">](images/components/TowerCircularPlatform.png) | `docs/images/components/TowerCircularPlatform.png` |
-| 69 | 塔器裙座 | [<img src="images/components/VerticalVesselSkirt.png" width="120" alt="塔器裙座">](images/components/VerticalVesselSkirt.png) | `docs/images/components/VerticalVesselSkirt.png` |
-| 70 | 罐顶栏杆 | [<img src="images/components/TankRoofHandrail.png" width="120" alt="罐顶栏杆">](images/components/TankRoofHandrail.png) | `docs/images/components/TankRoofHandrail.png` |
-| 71 | 换热器抽芯架 | [<img src="images/components/HeatExchangerRackFrame.png" width="120" alt="换热器抽芯架">](images/components/HeatExchangerRackFrame.png) | `docs/images/components/HeatExchangerRackFrame.png` |
-| 72 | 火炬支撑塔架 | [<img src="images/components/FlareStackGuyedTower.png" width="120" alt="火炬支撑塔架">](images/components/FlareStackGuyedTower.png) | `docs/images/components/FlareStackGuyedTower.png` |
-| 73 | 多层综合管廊 | [<img src="images/components/MultiTierPipeRack.png" width="120" alt="多层综合管廊">](images/components/MultiTierPipeRack.png) | `docs/images/components/MultiTierPipeRack.png` |
-| 74 | 工业炉体框架 | [<img src="images/components/FurnaceSteelFrame.png" width="120" alt="工业炉体框架">](images/components/FurnaceSteelFrame.png) | `docs/images/components/FurnaceSteelFrame.png` |
-| 75 | 钢制立式储罐 | [<img src="images/components/StorageTankShell.png" width="120" alt="钢制立式储罐">](images/components/StorageTankShell.png) | `docs/images/components/StorageTankShell.png` |
-| 76 | 卧式管道鞍座 | [<img src="images/components/PipeSaddleSupport.png" width="120" alt="卧式管道鞍座">](images/components/PipeSaddleSupport.png) | `docs/images/components/PipeSaddleSupport.png` |
-| 77 | 空分冷箱框架 | [<img src="images/components/ColdBoxSteelFrame.png" width="120" alt="空分冷箱框架">](images/components/ColdBoxSteelFrame.png) | `docs/images/components/ColdBoxSteelFrame.png` |
-| 78 | 球形储罐支柱与拉杆体系 | [<img src="images/components/SphericalTankLegSupport.png" width="120" alt="球形储罐支柱与拉杆体系">](images/components/SphericalTankLegSupport.png) | `docs/images/components/SphericalTankLegSupport.png` |
-
-### 电力冶金与新能源（21 张）
+### 化工与储运设备（13 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 79 | 变电构架 | [<img src="images/components/SubstationGantryFrame.png" width="120" alt="变电构架">](images/components/SubstationGantryFrame.png) | `docs/images/components/SubstationGantryFrame.png` |
-| 80 | 电缆支架 | [<img src="images/components/CableTrenchSupport.png" width="120" alt="电缆支架">](images/components/CableTrenchSupport.png) | `docs/images/components/CableTrenchSupport.png` |
-| 81 | 重型吊车梁 | [<img src="images/components/CraneRunwayGirder.png" width="120" alt="重型吊车梁">](images/components/CraneRunwayGirder.png) | `docs/images/components/CraneRunwayGirder.png` |
-| 82 | 柱间支撑 | [<img src="images/components/CrossBracingFrame.png" width="120" alt="柱间支撑">](images/components/CrossBracingFrame.png) | `docs/images/components/CrossBracingFrame.png` |
-| 83 | 独立避雷针 | [<img src="images/components/SubstationLightningMast.png" width="120" alt="独立避雷针">](images/components/SubstationLightningMast.png) | `docs/images/components/SubstationLightningMast.png` |
-| 84 | 一次设备支架 | [<img src="images/components/SubstationEquipmentSupport.png" width="120" alt="一次设备支架">](images/components/SubstationEquipmentSupport.png) | `docs/images/components/SubstationEquipmentSupport.png` |
-| 85 | 管母线支撑架 | [<img src="images/components/SubstationBusbarBridge.png" width="120" alt="管母线支撑架">](images/components/SubstationBusbarBridge.png) | `docs/images/components/SubstationBusbarBridge.png` |
-| 86 | 主变防火墙骨架 | [<img src="images/components/SubstationTransformerFirewallFrame.png" width="120" alt="主变防火墙骨架">](images/components/SubstationTransformerFirewallFrame.png) | `docs/images/components/SubstationTransformerFirewallFrame.png` |
-| 87 | GIS检修钢平台 | [<img src="images/components/SubstationGISPlatform.png" width="120" alt="GIS检修钢平台">](images/components/SubstationGISPlatform.png) | `docs/images/components/SubstationGISPlatform.png` |
-| 88 | 主变门型构架 | [<img src="images/components/SubstationTransformerGantry.png" width="120" alt="主变门型构架">](images/components/SubstationTransformerGantry.png) | `docs/images/components/SubstationTransformerGantry.png` |
-| 89 | 电容器钢构架 | [<img src="images/components/SubstationCapacitorRack.png" width="120" alt="电容器钢构架">](images/components/SubstationCapacitorRack.png) | `docs/images/components/SubstationCapacitorRack.png` |
-| 90 | 架空电缆桥架柱 | [<img src="images/components/SubstationCableBridge.png" width="120" alt="架空电缆桥架柱">](images/components/SubstationCableBridge.png) | `docs/images/components/SubstationCableBridge.png` |
-| 91 | 变电人字柱构架 | [<img src="images/components/AFrameSubstationGantry.png" width="120" alt="变电人字柱构架">](images/components/AFrameSubstationGantry.png) | `docs/images/components/AFrameSubstationGantry.png` |
-| 92 | 固定式光伏支架 | [<img src="images/components/FixedPvMountingRack.png" width="120" alt="固定式光伏支架">](images/components/FixedPvMountingRack.png) | `docs/images/components/FixedPvMountingRack.png` |
-| 93 | 可调/跟踪光伏支架 | [<img src="images/components/TrackingPvMountingRack.png" width="120" alt="可调/跟踪光伏支架">](images/components/TrackingPvMountingRack.png) | `docs/images/components/TrackingPvMountingRack.png` |
-| 94 | 风机钢塔筒 | [<img src="images/components/WindTurbineTower.png" width="120" alt="风机钢塔筒">](images/components/WindTurbineTower.png) | `docs/images/components/WindTurbineTower.png` |
-| 95 | 储能舱/箱变基础平台 | [<img src="images/components/EnergyStoragePlatform.png" width="120" alt="储能舱/箱变基础平台">](images/components/EnergyStoragePlatform.png) | `docs/images/components/EnergyStoragePlatform.png` |
-| 96 | 架空输电线路铁塔 | [<img src="images/components/TransmissionLineTower.png" width="120" alt="架空输电线路铁塔">](images/components/TransmissionLineTower.png) | `docs/images/components/TransmissionLineTower.png` |
-| 97 | 散料输送转运站钢结构框架 | [<img src="images/components/BulkTransferStationFrame.png" width="120" alt="散料输送转运站钢结构框架">](images/components/BulkTransferStationFrame.png) | `docs/images/components/BulkTransferStationFrame.png` |
-| 98 | 火电大型锅炉钢架 | [<img src="images/components/BoilerSteelFrame.png" width="120" alt="火电大型锅炉钢架">](images/components/BoilerSteelFrame.png) | `docs/images/components/BoilerSteelFrame.png` |
-| 99 | 海上风电导管架基础与过渡段 | [<img src="images/components/OffshoreJacketFoundation.png" width="120" alt="海上风电导管架基础与过渡段">](images/components/OffshoreJacketFoundation.png) | `docs/images/components/OffshoreJacketFoundation.png` |
+| 69 | 容器鞍座 | [<img src="images/components/VesselSupport.png" width="120" alt="容器鞍座">](images/components/VesselSupport.png) | `docs/images/components/VesselSupport.png` |
+| 70 | 塔器平台 | [<img src="images/components/TowerCircularPlatform.png" width="120" alt="塔器平台">](images/components/TowerCircularPlatform.png) | `docs/images/components/TowerCircularPlatform.png` |
+| 71 | 塔器裙座 | [<img src="images/components/VerticalVesselSkirt.png" width="120" alt="塔器裙座">](images/components/VerticalVesselSkirt.png) | `docs/images/components/VerticalVesselSkirt.png` |
+| 72 | 罐顶栏杆 | [<img src="images/components/TankRoofHandrail.png" width="120" alt="罐顶栏杆">](images/components/TankRoofHandrail.png) | `docs/images/components/TankRoofHandrail.png` |
+| 73 | 换热器抽芯架 | [<img src="images/components/HeatExchangerRackFrame.png" width="120" alt="换热器抽芯架">](images/components/HeatExchangerRackFrame.png) | `docs/images/components/HeatExchangerRackFrame.png` |
+| 74 | 火炬支撑塔架 | [<img src="images/components/FlareStackGuyedTower.png" width="120" alt="火炬支撑塔架">](images/components/FlareStackGuyedTower.png) | `docs/images/components/FlareStackGuyedTower.png` |
+| 75 | 多层综合管廊 | [<img src="images/components/MultiTierPipeRack.png" width="120" alt="多层综合管廊">](images/components/MultiTierPipeRack.png) | `docs/images/components/MultiTierPipeRack.png` |
+| 76 | 工业炉体框架 | [<img src="images/components/FurnaceSteelFrame.png" width="120" alt="工业炉体框架">](images/components/FurnaceSteelFrame.png) | `docs/images/components/FurnaceSteelFrame.png` |
+| 77 | 钢制立式储罐 | [<img src="images/components/StorageTankShell.png" width="120" alt="钢制立式储罐">](images/components/StorageTankShell.png) | `docs/images/components/StorageTankShell.png` |
+| 78 | 卧式管道鞍座 | [<img src="images/components/PipeSaddleSupport.png" width="120" alt="卧式管道鞍座">](images/components/PipeSaddleSupport.png) | `docs/images/components/PipeSaddleSupport.png` |
+| 79 | 空分冷箱框架 | [<img src="images/components/ColdBoxSteelFrame.png" width="120" alt="空分冷箱框架">](images/components/ColdBoxSteelFrame.png) | `docs/images/components/ColdBoxSteelFrame.png` |
+| 80 | 球形储罐支柱与拉杆体系 | [<img src="images/components/SphericalTankLegSupport.png" width="120" alt="球形储罐支柱与拉杆体系">](images/components/SphericalTankLegSupport.png) | `docs/images/components/SphericalTankLegSupport.png` |
+| 81 | 汽车/火车鹤管装卸栈台 | [<img src="images/components/LoadingRackPlatform.png" width="120" alt="汽车/火车鹤管装卸栈台">](images/components/LoadingRackPlatform.png) | `docs/images/components/LoadingRackPlatform.png` |
+
+### 电力冶金与新能源（35 张）
+
+| # | 构件 | 图片 | 文件 |
+|---:|---|---|---|
+| 82 | 变电构架 | [<img src="images/components/SubstationGantryFrame.png" width="120" alt="变电构架">](images/components/SubstationGantryFrame.png) | `docs/images/components/SubstationGantryFrame.png` |
+| 83 | 电缆支架 | [<img src="images/components/CableTrenchSupport.png" width="120" alt="电缆支架">](images/components/CableTrenchSupport.png) | `docs/images/components/CableTrenchSupport.png` |
+| 84 | 重型吊车梁 | [<img src="images/components/CraneRunwayGirder.png" width="120" alt="重型吊车梁">](images/components/CraneRunwayGirder.png) | `docs/images/components/CraneRunwayGirder.png` |
+| 85 | 柱间支撑 | [<img src="images/components/CrossBracingFrame.png" width="120" alt="柱间支撑">](images/components/CrossBracingFrame.png) | `docs/images/components/CrossBracingFrame.png` |
+| 86 | 独立避雷针 | [<img src="images/components/SubstationLightningMast.png" width="120" alt="独立避雷针">](images/components/SubstationLightningMast.png) | `docs/images/components/SubstationLightningMast.png` |
+| 87 | 一次设备支架 | [<img src="images/components/SubstationEquipmentSupport.png" width="120" alt="一次设备支架">](images/components/SubstationEquipmentSupport.png) | `docs/images/components/SubstationEquipmentSupport.png` |
+| 88 | 管母线支撑架 | [<img src="images/components/SubstationBusbarBridge.png" width="120" alt="管母线支撑架">](images/components/SubstationBusbarBridge.png) | `docs/images/components/SubstationBusbarBridge.png` |
+| 89 | 主变防火墙骨架 | [<img src="images/components/SubstationTransformerFirewallFrame.png" width="120" alt="主变防火墙骨架">](images/components/SubstationTransformerFirewallFrame.png) | `docs/images/components/SubstationTransformerFirewallFrame.png` |
+| 90 | GIS检修钢平台 | [<img src="images/components/SubstationGISPlatform.png" width="120" alt="GIS检修钢平台">](images/components/SubstationGISPlatform.png) | `docs/images/components/SubstationGISPlatform.png` |
+| 91 | 主变门型构架 | [<img src="images/components/SubstationTransformerGantry.png" width="120" alt="主变门型构架">](images/components/SubstationTransformerGantry.png) | `docs/images/components/SubstationTransformerGantry.png` |
+| 92 | 电容器钢构架 | [<img src="images/components/SubstationCapacitorRack.png" width="120" alt="电容器钢构架">](images/components/SubstationCapacitorRack.png) | `docs/images/components/SubstationCapacitorRack.png` |
+| 93 | 架空电缆桥架柱 | [<img src="images/components/SubstationCableBridge.png" width="120" alt="架空电缆桥架柱">](images/components/SubstationCableBridge.png) | `docs/images/components/SubstationCableBridge.png` |
+| 94 | 变电人字柱构架 | [<img src="images/components/AFrameSubstationGantry.png" width="120" alt="变电人字柱构架">](images/components/AFrameSubstationGantry.png) | `docs/images/components/AFrameSubstationGantry.png` |
+| 95 | 固定式光伏支架 | [<img src="images/components/FixedPvMountingRack.png" width="120" alt="固定式光伏支架">](images/components/FixedPvMountingRack.png) | `docs/images/components/FixedPvMountingRack.png` |
+| 96 | 可调/跟踪光伏支架 | [<img src="images/components/TrackingPvMountingRack.png" width="120" alt="可调/跟踪光伏支架">](images/components/TrackingPvMountingRack.png) | `docs/images/components/TrackingPvMountingRack.png` |
+| 97 | 风机钢塔筒 | [<img src="images/components/WindTurbineTower.png" width="120" alt="风机钢塔筒">](images/components/WindTurbineTower.png) | `docs/images/components/WindTurbineTower.png` |
+| 98 | 储能舱/箱变基础平台 | [<img src="images/components/EnergyStoragePlatform.png" width="120" alt="储能舱/箱变基础平台">](images/components/EnergyStoragePlatform.png) | `docs/images/components/EnergyStoragePlatform.png` |
+| 99 | 架空输电线路铁塔 | [<img src="images/components/TransmissionLineTower.png" width="120" alt="架空输电线路铁塔">](images/components/TransmissionLineTower.png) | `docs/images/components/TransmissionLineTower.png` |
+| 100 | 散料输送转运站钢结构框架 | [<img src="images/components/BulkTransferStationFrame.png" width="120" alt="散料输送转运站钢结构框架">](images/components/BulkTransferStationFrame.png) | `docs/images/components/BulkTransferStationFrame.png` |
+| 101 | 火电大型锅炉钢架 | [<img src="images/components/BoilerSteelFrame.png" width="120" alt="火电大型锅炉钢架">](images/components/BoilerSteelFrame.png) | `docs/images/components/BoilerSteelFrame.png` |
+| 102 | 海上风电导管架基础与过渡段 | [<img src="images/components/OffshoreJacketFoundation.png" width="120" alt="海上风电导管架基础与过渡段">](images/components/OffshoreJacketFoundation.png) | `docs/images/components/OffshoreJacketFoundation.png` |
+| 103 | 500kV双回路直线钢管塔 | [<img src="images/components/TubularTransmissionTower500kV.png" width="120" alt="500kV双回路直线钢管塔">](images/components/TubularTransmissionTower500kV.png) | `docs/images/components/TubularTransmissionTower500kV.png` |
+| 104 | 500kV变电站多跨联合构架 | [<img src="images/components/SubstationGantry500kV.png" width="120" alt="500kV变电站多跨联合构架">](images/components/SubstationGantry500kV.png) | `docs/images/components/SubstationGantry500kV.png` |
+| 105 | 500kV构架三肢钢管端柱(GZ-1) | [<img src="images/components/GantryEndColumn500kV.png" width="120" alt="500kV构架三肢钢管端柱(GZ-1)">](images/components/GantryEndColumn500kV.png) | `docs/images/components/GantryEndColumn500kV.png` |
+| 106 | 500kV构架双肢人字中柱(GZ-2) | [<img src="images/components/GantryMidColumn500kV.png" width="120" alt="500kV构架双肢人字中柱(GZ-2)">](images/components/GantryMidColumn500kV.png) | `docs/images/components/GantryMidColumn500kV.png` |
+| 107 | 500kV三角形格构挂线横梁(GL-1) | [<img src="images/components/GantryLatticeBeam500kV.png" width="120" alt="500kV三角形格构挂线横梁(GL-1)">](images/components/GantryLatticeBeam500kV.png) | `docs/images/components/GantryLatticeBeam500kV.png` |
+| 108 | 构架梁上格栅检修走道(GDB) | [<img src="images/components/GantryBeamWalkway500kV.png" width="120" alt="构架梁上格栅检修走道(GDB)">](images/components/GantryBeamWalkway500kV.png) | `docs/images/components/GantryBeamWalkway500kV.png` |
+| 109 | 500kV构架柱顶避雷线柱(DZ-1) | [<img src="images/components/GantryGroundWirePost500kV.png" width="120" alt="500kV构架柱顶避雷线柱(DZ-1)">](images/components/GantryGroundWirePost500kV.png) | `docs/images/components/GantryGroundWirePost500kV.png` |
+| 110 | 500kV多段变径法兰避雷针(BLZ-1) | [<img src="images/components/TaperedLightningRod500kV.png" width="120" alt="500kV多段变径法兰避雷针(BLZ-1)">](images/components/TaperedLightningRod500kV.png) | `docs/images/components/TaperedLightningRod500kV.png` |
+| 111 | 500kV构架爬梯与防坠落装置(GT) | [<img src="images/components/GantryAccessLadder500kV.png" width="120" alt="500kV构架爬梯与防坠落装置(GT)">](images/components/GantryAccessLadder500kV.png) | `docs/images/components/GantryAccessLadder500kV.png` |
+| 112 | 直接空冷岛ACC A型钢平台 | [<img src="images/components/DirectAirCoolingPlatform.png" width="120" alt="直接空冷岛ACC A型钢平台">](images/components/DirectAirCoolingPlatform.png) | `docs/images/components/DirectAirCoolingPlatform.png` |
+| 113 | 火电厂原煤斗(上方下圆钢煤斗) | [<img src="images/components/CoalBunkerSteelHopper.png" width="120" alt="火电厂原煤斗(上方下圆钢煤斗)">](images/components/CoalBunkerSteelHopper.png) | `docs/images/components/CoalBunkerSteelHopper.png` |
+| 114 | 高炉炉体框架与热风炉平台 | [<img src="images/components/BlastFurnaceSteelFrame.png" width="120" alt="高炉炉体框架与热风炉平台">](images/components/BlastFurnaceSteelFrame.png) | `docs/images/components/BlastFurnaceSteelFrame.png` |
+| 115 | 除尘器/脱硫脱硝反应器钢架 | [<img src="images/components/EspScrReactorSteelFrame.png" width="120" alt="除尘器/脱硫脱硝反应器钢架">](images/components/EspScrReactorSteelFrame.png) | `docs/images/components/EspScrReactorSteelFrame.png` |
+| 116 | 柔性索光伏支架 | [<img src="images/components/FlexibleCablePvSupport.png" width="120" alt="柔性索光伏支架">](images/components/FlexibleCablePvSupport.png) | `docs/images/components/FlexibleCablePvSupport.png` |
 
 ### 空间结构与特种构件（20 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 100 | 空间网架 | [<img src="images/components/SpaceGridTruss.png" width="120" alt="空间网架">](images/components/SpaceGridTruss.png) | `docs/images/components/SpaceGridTruss.png` |
-| 101 | 箱形主梁 | [<img src="images/components/BoxGirderBeam.png" width="120" alt="箱形主梁">](images/components/BoxGirderBeam.png) | `docs/images/components/BoxGirderBeam.png` |
-| 102 | 格构式柱 | [<img src="images/components/LatticeLacedColumn.png" width="120" alt="格构式柱">](images/components/LatticeLacedColumn.png) | `docs/images/components/LatticeLacedColumn.png` |
-| 103 | 檩条拉条 | [<img src="images/components/PurlinGirtSystem.png" width="120" alt="檩条拉条">](images/components/PurlinGirtSystem.png) | `docs/images/components/PurlinGirtSystem.png` |
-| 104 | 单轨吊梁 | [<img src="images/components/MonorailHoistBeam.png" width="120" alt="单轨吊梁">](images/components/MonorailHoistBeam.png) | `docs/images/components/MonorailHoistBeam.png` |
-| 105 | 工业烟囱 | [<img src="images/components/SteelChimneyStack.png" width="120" alt="工业烟囱">](images/components/SteelChimneyStack.png) | `docs/images/components/SteelChimneyStack.png` |
-| 106 | 撬装底座 | [<img src="images/components/EquipmentSkidBase.png" width="120" alt="撬装底座">](images/components/EquipmentSkidBase.png) | `docs/images/components/EquipmentSkidBase.png` |
-| 107 | 钢制筒仓 | [<img src="images/components/SteelSiloHopper.png" width="120" alt="钢制筒仓">](images/components/SteelSiloHopper.png) | `docs/images/components/SteelSiloHopper.png` |
-| 108 | 皮带机通廊桁架 | [<img src="images/components/ConveyorGalleryTruss.png" width="120" alt="皮带机通廊桁架">](images/components/ConveyorGalleryTruss.png) | `docs/images/components/ConveyorGalleryTruss.png` |
-| 109 | 柱面网壳屋盖 | [<img src="images/components/SpaceBarrelVaultTruss.png" width="120" alt="柱面网壳屋盖">](images/components/SpaceBarrelVaultTruss.png) | `docs/images/components/SpaceBarrelVaultTruss.png` |
-| 110 | 斜放四角锥网架 | [<img src="images/components/DiagonalSquarePyramidGrid.png" width="120" alt="斜放四角锥网架">](images/components/DiagonalSquarePyramidGrid.png) | `docs/images/components/DiagonalSquarePyramidGrid.png` |
-| 111 | 三角锥网架 | [<img src="images/components/TriangularPyramidGrid.png" width="120" alt="三角锥网架">](images/components/TriangularPyramidGrid.png) | `docs/images/components/TriangularPyramidGrid.png` |
-| 112 | 蜂窝形网架 | [<img src="images/components/HoneycombSpaceGrid.png" width="120" alt="蜂窝形网架">](images/components/HoneycombSpaceGrid.png) | `docs/images/components/HoneycombSpaceGrid.png` |
-| 113 | 球面网壳 | [<img src="images/components/SphericalDomeShell.png" width="120" alt="球面网壳">](images/components/SphericalDomeShell.png) | `docs/images/components/SphericalDomeShell.png` |
-| 114 | 张弦梁 | [<img src="images/components/BeamStringStructure.png" width="120" alt="张弦梁">](images/components/BeamStringStructure.png) | `docs/images/components/BeamStringStructure.png` |
-| 115 | 三角形管桁架 | [<img src="images/components/TriangularPipeTruss.png" width="120" alt="三角形管桁架">](images/components/TriangularPipeTruss.png) | `docs/images/components/TriangularPipeTruss.png` |
-| 116 | 梯形管桁架 | [<img src="images/components/TrapezoidalPipeTruss.png" width="120" alt="梯形管桁架">](images/components/TrapezoidalPipeTruss.png) | `docs/images/components/TrapezoidalPipeTruss.png` |
-| 117 | 市政人行天桥 | [<img src="images/components/PedestrianOverpassBridge.png" width="120" alt="市政人行天桥">](images/components/PedestrianOverpassBridge.png) | `docs/images/components/PedestrianOverpassBridge.png` |
-| 118 | 幕墙钢龙骨 | [<img src="images/components/CurtainWallMullionFrame.png" width="120" alt="幕墙钢龙骨">](images/components/CurtainWallMullionFrame.png) | `docs/images/components/CurtainWallMullionFrame.png` |
-| 119 | 广告牌/信号灯杆 | [<img src="images/components/BillboardTrafficPole.png" width="120" alt="广告牌/信号灯杆">](images/components/BillboardTrafficPole.png) | `docs/images/components/BillboardTrafficPole.png` |
+| 117 | 空间网架 | [<img src="images/components/SpaceGridTruss.png" width="120" alt="空间网架">](images/components/SpaceGridTruss.png) | `docs/images/components/SpaceGridTruss.png` |
+| 118 | 箱形主梁 | [<img src="images/components/BoxGirderBeam.png" width="120" alt="箱形主梁">](images/components/BoxGirderBeam.png) | `docs/images/components/BoxGirderBeam.png` |
+| 119 | 格构式柱 | [<img src="images/components/LatticeLacedColumn.png" width="120" alt="格构式柱">](images/components/LatticeLacedColumn.png) | `docs/images/components/LatticeLacedColumn.png` |
+| 120 | 檩条拉条 | [<img src="images/components/PurlinGirtSystem.png" width="120" alt="檩条拉条">](images/components/PurlinGirtSystem.png) | `docs/images/components/PurlinGirtSystem.png` |
+| 121 | 单轨吊梁 | [<img src="images/components/MonorailHoistBeam.png" width="120" alt="单轨吊梁">](images/components/MonorailHoistBeam.png) | `docs/images/components/MonorailHoistBeam.png` |
+| 122 | 工业烟囱 | [<img src="images/components/SteelChimneyStack.png" width="120" alt="工业烟囱">](images/components/SteelChimneyStack.png) | `docs/images/components/SteelChimneyStack.png` |
+| 123 | 撬装底座 | [<img src="images/components/EquipmentSkidBase.png" width="120" alt="撬装底座">](images/components/EquipmentSkidBase.png) | `docs/images/components/EquipmentSkidBase.png` |
+| 124 | 钢制筒仓 | [<img src="images/components/SteelSiloHopper.png" width="120" alt="钢制筒仓">](images/components/SteelSiloHopper.png) | `docs/images/components/SteelSiloHopper.png` |
+| 125 | 皮带机通廊桁架 | [<img src="images/components/ConveyorGalleryTruss.png" width="120" alt="皮带机通廊桁架">](images/components/ConveyorGalleryTruss.png) | `docs/images/components/ConveyorGalleryTruss.png` |
+| 126 | 柱面网壳屋盖 | [<img src="images/components/SpaceBarrelVaultTruss.png" width="120" alt="柱面网壳屋盖">](images/components/SpaceBarrelVaultTruss.png) | `docs/images/components/SpaceBarrelVaultTruss.png` |
+| 127 | 斜放四角锥网架 | [<img src="images/components/DiagonalSquarePyramidGrid.png" width="120" alt="斜放四角锥网架">](images/components/DiagonalSquarePyramidGrid.png) | `docs/images/components/DiagonalSquarePyramidGrid.png` |
+| 128 | 三角锥网架 | [<img src="images/components/TriangularPyramidGrid.png" width="120" alt="三角锥网架">](images/components/TriangularPyramidGrid.png) | `docs/images/components/TriangularPyramidGrid.png` |
+| 129 | 蜂窝形网架 | [<img src="images/components/HoneycombSpaceGrid.png" width="120" alt="蜂窝形网架">](images/components/HoneycombSpaceGrid.png) | `docs/images/components/HoneycombSpaceGrid.png` |
+| 130 | 球面网壳 | [<img src="images/components/SphericalDomeShell.png" width="120" alt="球面网壳">](images/components/SphericalDomeShell.png) | `docs/images/components/SphericalDomeShell.png` |
+| 131 | 张弦梁 | [<img src="images/components/BeamStringStructure.png" width="120" alt="张弦梁">](images/components/BeamStringStructure.png) | `docs/images/components/BeamStringStructure.png` |
+| 132 | 三角形管桁架 | [<img src="images/components/TriangularPipeTruss.png" width="120" alt="三角形管桁架">](images/components/TriangularPipeTruss.png) | `docs/images/components/TriangularPipeTruss.png` |
+| 133 | 梯形管桁架 | [<img src="images/components/TrapezoidalPipeTruss.png" width="120" alt="梯形管桁架">](images/components/TrapezoidalPipeTruss.png) | `docs/images/components/TrapezoidalPipeTruss.png` |
+| 134 | 市政人行天桥 | [<img src="images/components/PedestrianOverpassBridge.png" width="120" alt="市政人行天桥">](images/components/PedestrianOverpassBridge.png) | `docs/images/components/PedestrianOverpassBridge.png` |
+| 135 | 幕墙钢龙骨 | [<img src="images/components/CurtainWallMullionFrame.png" width="120" alt="幕墙钢龙骨">](images/components/CurtainWallMullionFrame.png) | `docs/images/components/CurtainWallMullionFrame.png` |
+| 136 | 广告牌/信号灯杆 | [<img src="images/components/BillboardTrafficPole.png" width="120" alt="广告牌/信号灯杆">](images/components/BillboardTrafficPole.png) | `docs/images/components/BillboardTrafficPole.png` |
 
-### 钢桥工程（8 张）
+### 钢桥工程（10 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 120 | 单箱双室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="120" alt="单箱双室钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `docs/images/components/SteelBoxGirderBridge.png` |
-| 121 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="120" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `docs/images/components/SteelTiedArchBridge.png` |
-| 122 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="120" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `docs/images/components/SteelTrussGirderBridge.png` |
-| 123 | 单箱单室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeSingleCell.png" width="120" alt="单箱单室钢箱梁桥">](images/components/SteelBoxGirderBridgeSingleCell.png) | `docs/images/components/SteelBoxGirderBridgeSingleCell.png` |
-| 124 | 单箱多室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeMultiCell.png" width="120" alt="单箱多室钢箱梁桥">](images/components/SteelBoxGirderBridgeMultiCell.png) | `docs/images/components/SteelBoxGirderBridgeMultiCell.png` |
-| 125 | 扁平流线型钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeStreamlined.png" width="120" alt="扁平流线型钢箱梁桥">](images/components/SteelBoxGirderBridgeStreamlined.png) | `docs/images/components/SteelBoxGirderBridgeStreamlined.png` |
-| 126 | 钢混叠合梁桥 | [<img src="images/components/SteelConcreteCompositeGirderBridge.png" width="120" alt="钢混叠合梁桥">](images/components/SteelConcreteCompositeGirderBridge.png) | `docs/images/components/SteelConcreteCompositeGirderBridge.png` |
-| 127 | 独柱/门式钢桥墩与钢盖梁 | [<img src="images/components/SteelBridgePierCapBeam.png" width="120" alt="独柱/门式钢桥墩与钢盖梁">](images/components/SteelBridgePierCapBeam.png) | `docs/images/components/SteelBridgePierCapBeam.png` |
+| 137 | 单箱双室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridge.png" width="120" alt="单箱双室钢箱梁桥">](images/components/SteelBoxGirderBridge.png) | `docs/images/components/SteelBoxGirderBridge.png` |
+| 138 | 系杆拱桥（钢管拱） | [<img src="images/components/SteelTiedArchBridge.png" width="120" alt="系杆拱桥（钢管拱）">](images/components/SteelTiedArchBridge.png) | `docs/images/components/SteelTiedArchBridge.png` |
+| 139 | 钢桁梁桥 | [<img src="images/components/SteelTrussGirderBridge.png" width="120" alt="钢桁梁桥">](images/components/SteelTrussGirderBridge.png) | `docs/images/components/SteelTrussGirderBridge.png` |
+| 140 | 单箱单室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeSingleCell.png" width="120" alt="单箱单室钢箱梁桥">](images/components/SteelBoxGirderBridgeSingleCell.png) | `docs/images/components/SteelBoxGirderBridgeSingleCell.png` |
+| 141 | 单箱多室钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeMultiCell.png" width="120" alt="单箱多室钢箱梁桥">](images/components/SteelBoxGirderBridgeMultiCell.png) | `docs/images/components/SteelBoxGirderBridgeMultiCell.png` |
+| 142 | 扁平流线型钢箱梁桥 | [<img src="images/components/SteelBoxGirderBridgeStreamlined.png" width="120" alt="扁平流线型钢箱梁桥">](images/components/SteelBoxGirderBridgeStreamlined.png) | `docs/images/components/SteelBoxGirderBridgeStreamlined.png` |
+| 143 | 钢混叠合梁桥 | [<img src="images/components/SteelConcreteCompositeGirderBridge.png" width="120" alt="钢混叠合梁桥">](images/components/SteelConcreteCompositeGirderBridge.png) | `docs/images/components/SteelConcreteCompositeGirderBridge.png` |
+| 144 | 独柱/门式钢桥墩与钢盖梁 | [<img src="images/components/SteelBridgePierCapBeam.png" width="120" alt="独柱/门式钢桥墩与钢盖梁">](images/components/SteelBridgePierCapBeam.png) | `docs/images/components/SteelBridgePierCapBeam.png` |
+| 145 | 斜拉桥钢索塔与钢锚箱 | [<img src="images/components/CableStayedBridgePylonAnchor.png" width="120" alt="斜拉桥钢索塔与钢锚箱">](images/components/CableStayedBridgePylonAnchor.png) | `docs/images/components/CableStayedBridgePylonAnchor.png` |
+| 146 | 高速跨线门架(ETC/情报板) | [<img src="images/components/HighwaySignGantry.png" width="120" alt="高速跨线门架(ETC/情报板)">](images/components/HighwaySignGantry.png) | `docs/images/components/HighwaySignGantry.png` |
 
 ### 区域组合体（10 张）
 
 | # | 构件 | 图片 | 文件 |
 |---:|---|---|---|
-| 128 | 钢平台成套 | [<img src="images/components/PlatformAssembly.png" width="120" alt="钢平台成套">](images/components/PlatformAssembly.png) | `docs/images/components/PlatformAssembly.png` |
-| 129 | 厂房柱列成套 | [<img src="images/components/ColumnRowAssembly.png" width="120" alt="厂房柱列成套">](images/components/ColumnRowAssembly.png) | `docs/images/components/ColumnRowAssembly.png` |
-| 130 | 管廊成套 | [<img src="images/components/PipeRackAssembly.png" width="120" alt="管廊成套">](images/components/PipeRackAssembly.png) | `docs/images/components/PipeRackAssembly.png` |
-| 131 | 楼梯成套 | [<img src="images/components/StairAssembly.png" width="120" alt="楼梯成套">](images/components/StairAssembly.png) | `docs/images/components/StairAssembly.png` |
-| 132 | 轻钢厂房成套 | [<img src="images/components/PortalHallAssembly.png" width="120" alt="轻钢厂房成套">](images/components/PortalHallAssembly.png) | `docs/images/components/PortalHallAssembly.png` |
-| 133 | 连廊通廊成套 | [<img src="images/components/WalkwayBridgeAssembly.png" width="120" alt="连廊通廊成套">](images/components/WalkwayBridgeAssembly.png) | `docs/images/components/WalkwayBridgeAssembly.png` |
-| 134 | 设备框架成套 | [<img src="images/components/EquipmentFrameAssembly.png" width="120" alt="设备框架成套">](images/components/EquipmentFrameAssembly.png) | `docs/images/components/EquipmentFrameAssembly.png` |
-| 135 | 钢雨棚成套 | [<img src="images/components/CanopyAssembly.png" width="120" alt="钢雨棚成套">](images/components/CanopyAssembly.png) | `docs/images/components/CanopyAssembly.png` |
-| 136 | 变电配电区成套 | [<img src="images/components/SubstationSwitchyardAssembly.png" width="120" alt="变电配电区成套">](images/components/SubstationSwitchyardAssembly.png) | `docs/images/components/SubstationSwitchyardAssembly.png` |
-| 137 | 管廊走道梯道成套 | [<img src="images/components/IndustrialCorridorAssembly.png" width="120" alt="管廊走道梯道成套">](images/components/IndustrialCorridorAssembly.png) | `docs/images/components/IndustrialCorridorAssembly.png` |
+| 147 | 钢平台成套 | [<img src="images/components/PlatformAssembly.png" width="120" alt="钢平台成套">](images/components/PlatformAssembly.png) | `docs/images/components/PlatformAssembly.png` |
+| 148 | 厂房柱列成套 | [<img src="images/components/ColumnRowAssembly.png" width="120" alt="厂房柱列成套">](images/components/ColumnRowAssembly.png) | `docs/images/components/ColumnRowAssembly.png` |
+| 149 | 管廊成套 | [<img src="images/components/PipeRackAssembly.png" width="120" alt="管廊成套">](images/components/PipeRackAssembly.png) | `docs/images/components/PipeRackAssembly.png` |
+| 150 | 楼梯成套 | [<img src="images/components/StairAssembly.png" width="120" alt="楼梯成套">](images/components/StairAssembly.png) | `docs/images/components/StairAssembly.png` |
+| 151 | 轻钢厂房成套 | [<img src="images/components/PortalHallAssembly.png" width="120" alt="轻钢厂房成套">](images/components/PortalHallAssembly.png) | `docs/images/components/PortalHallAssembly.png` |
+| 152 | 连廊通廊成套 | [<img src="images/components/WalkwayBridgeAssembly.png" width="120" alt="连廊通廊成套">](images/components/WalkwayBridgeAssembly.png) | `docs/images/components/WalkwayBridgeAssembly.png` |
+| 153 | 设备框架成套 | [<img src="images/components/EquipmentFrameAssembly.png" width="120" alt="设备框架成套">](images/components/EquipmentFrameAssembly.png) | `docs/images/components/EquipmentFrameAssembly.png` |
+| 154 | 钢雨棚成套 | [<img src="images/components/CanopyAssembly.png" width="120" alt="钢雨棚成套">](images/components/CanopyAssembly.png) | `docs/images/components/CanopyAssembly.png` |
+| 155 | 变电配电区成套 | [<img src="images/components/SubstationSwitchyardAssembly.png" width="120" alt="变电配电区成套">](images/components/SubstationSwitchyardAssembly.png) | `docs/images/components/SubstationSwitchyardAssembly.png` |
+| 156 | 管廊走道梯道成套 | [<img src="images/components/IndustrialCorridorAssembly.png" width="120" alt="管廊走道梯道成套">](images/components/IndustrialCorridorAssembly.png) | `docs/images/components/IndustrialCorridorAssembly.png` |
 
-## 深化节点三维图（46 张）
+## 深化节点三维图（51 张）
 
 | # | 节点 | 图片 | 文件 |
 |---:|---|---|---|
@@ -269,6 +288,11 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | 44 | 偏心支撑耗能梁段节点 | [<img src="images/connections/EccentricBraceLinkStiffener.png" width="120" alt="偏心支撑耗能梁段节点">](images/connections/EccentricBraceLinkStiffener.png) | `docs/images/connections/EccentricBraceLinkStiffener.png` |
 | 45 | 钢支座节点(平板/弧形/球/盆) | [<img src="images/connections/SteelBearingPlateSupport.png" width="120" alt="钢支座节点(平板/弧形/球/盆)">](images/connections/SteelBearingPlateSupport.png) | `docs/images/connections/SteelBearingPlateSupport.png` |
 | 46 | 檩托板与墙梁托板节点 | [<img src="images/connections/PurlinGirtBracketPlate.png" width="120" alt="檩托板与墙梁托板节点">](images/connections/PurlinGirtBracketPlate.png) | `docs/images/connections/PurlinGirtBracketPlate.png` |
+| 47 | 铸钢多肢汇交节点 | [<img src="images/connections/CastSteelMultiLegJoint.png" width="120" alt="铸钢多肢汇交节点">](images/connections/CastSteelMultiLegJoint.png) | `docs/images/connections/CastSteelMultiLegJoint.png` |
+| 48 | 粘滞阻尼器双耳板销轴连接节点 | [<img src="images/connections/ViscousDamperDoubleEarPlate.png" width="120" alt="粘滞阻尼器双耳板销轴连接节点">](images/connections/ViscousDamperDoubleEarPlate.png) | `docs/images/connections/ViscousDamperDoubleEarPlate.png` |
+| 49 | 圆管空间KK型多平面相贯焊接节点 | [<img src="images/connections/TubularKKJointWelded.png" width="120" alt="圆管空间KK型多平面相贯焊接节点">](images/connections/TubularKKJointWelded.png) | `docs/images/connections/TubularKKJointWelded.png` |
+| 50 | 钢桥正交异性桥面板U肋过横隔板切口节点 | [<img src="images/connections/OrthotropicDeckURibDiaphragmCutout.png" width="120" alt="钢桥正交异性桥面板U肋过横隔板切口节点">](images/connections/OrthotropicDeckURibDiaphragmCutout.png) | `docs/images/connections/OrthotropicDeckURibDiaphragmCutout.png` |
+| 51 | X形交叉支撑中心过板节点 | [<img src="images/connections/XBraceCrossingGussetNode.png" width="120" alt="X形交叉支撑中心过板节点">](images/connections/XBraceCrossingGussetNode.png) | `docs/images/connections/XBraceCrossingGussetNode.png` |
 
 ## 界面与出图样例（34 张）
 
@@ -286,8 +310,8 @@ pwsh tools\Update-DocImages.ps1 -SkipConnections
 | [<img src="images/manual-section-placement.png" width="260" alt="manual-section-placement">](images/manual-section-placement.png) | `docs/images/manual-section-placement.png` |
 | [<img src="images/manual-section-sections.png" width="260" alt="manual-section-sections">](images/manual-section-sections.png) | `docs/images/manual-section-sections.png` |
 | [<img src="images/manual-section-support.png" width="260" alt="manual-section-support">](images/manual-section-support.png) | `docs/images/manual-section-support.png` |
-| [<img src="images/model-overview-2.1.0.png" width="260" alt="model-overview-2.1.0">](images/model-overview-2.1.0.png) | `docs/images/model-overview-2.1.0.png` |
 | [<img src="images/model-overview-2.1.0-wide.png" width="260" alt="model-overview-2.1.0-wide">](images/model-overview-2.1.0-wide.png) | `docs/images/model-overview-2.1.0-wide.png` |
+| [<img src="images/model-overview-2.1.0.png" width="260" alt="model-overview-2.1.0">](images/model-overview-2.1.0.png) | `docs/images/model-overview-2.1.0.png` |
 | [<img src="images/node-groups-5up.png" width="260" alt="node-groups-5up">](images/node-groups-5up.png) | `docs/images/node-groups-5up.png` |
 | [<img src="images/release-2.1.0-plates.png" width="260" alt="release-2.1.0-plates">](images/release-2.1.0-plates.png) | `docs/images/release-2.1.0-plates.png` |
 | [<img src="images/section-2.1.0-a-a.png" width="260" alt="section-2.1.0-a-a">](images/section-2.1.0-a-a.png) | `docs/images/section-2.1.0-a-a.png` |

@@ -1,4 +1,4 @@
-﻿<h1 align="center">SteelStructureSuite</h1>
+<h1 align="center">SteelStructureSuite</h1>
 
 <p align="center">Parametric steel structure modeling, BOM takeoff, and engineering detailing suite for AutoCAD / ZWCAD (x64).</p>
 
@@ -16,12 +16,12 @@
 
 <p align="center">
   <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Catalog-122%20structures%20%2B%2032%20connections-F59E0B?style=for-the-badge" alt="Model catalog"></a>
-  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-192%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
+  <a href="./docs/MODEL-CATALOG.en.md"><img src="https://img.shields.io/badge/Gallery-245%20real%203D%20images-3776AB?style=for-the-badge" alt="Gallery images"></a>
 </p>
 
 ## Model Gallery
 
-**9 industry categories · 137 parametric structures · 46 detailing connections · 221 real AutoCAD 3D images**
+**9 industry categories · 156 parametric structures · 51 detailing connections · 245 real AutoCAD 3D images**
 
 All 24 images below were captured from AutoCAD immediately after the plugin built the geometry (SW isometric, Realistic visual style) - no illustrative stand-ins.
 
