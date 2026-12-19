@@ -171,6 +171,8 @@ namespace SteelStructureSuite.Services.Dsl
                     WeldElectrode = input.WeldElectrode.ToString(),
                     WeldQualityGrade = input.WeldQualityGrade.ToString(),
                     IsFlangeFullPenetrationWeld = input.IsFlangeFullPenetrationWeld,
+                    WebFilletLegMm = input.WebFilletLegMm,
+                    FlangeFilletLegMm = input.FlangeFilletLegMm,
                     IsRectangularTubularJoint = input.IsRectangularTubularJoint,
                     TubularGapMm = input.TubularGapMm,
                     KkOutOfPlaneAngleDeg = input.KkOutOfPlaneAngleDeg,

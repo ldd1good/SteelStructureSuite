@@ -1059,6 +1059,18 @@ namespace SteelStructureSuite.Domain.Dsl
 #endif
         public bool? IsFlangeFullPenetrationWeld { get; set; }
 
+        [DataMember(Name = "webFilletLegMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("webFilletLegMm")]
+#endif
+        public double? WebFilletLegMm { get; set; }
+
+        [DataMember(Name = "flangeFilletLegMm", EmitDefaultValue = false)]
+#if NET8_0_OR_GREATER
+        [JsonPropertyName("flangeFilletLegMm")]
+#endif
+        public double? FlangeFilletLegMm { get; set; }
+
         // --- 2.4.0 高阶节点与相贯管节点专题参数 ---
 
         [DataMember(Name = "isRectangularTubularJoint", EmitDefaultValue = false)]

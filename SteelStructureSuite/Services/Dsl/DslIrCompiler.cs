@@ -392,6 +392,8 @@ namespace SteelStructureSuite.Services.Dsl
                 if (DslSemanticValidator.TryParseEnumStrict(d.WeldElectrode, out WeldElectrode we)) input.WeldElectrode = we;
                 if (DslSemanticValidator.TryParseEnumStrict(d.WeldQualityGrade, out WeldQualityGrade wg)) input.WeldQualityGrade = wg;
                 if (d.IsFlangeFullPenetrationWeld.HasValue) input.IsFlangeFullPenetrationWeld = d.IsFlangeFullPenetrationWeld.Value;
+                if (d.WebFilletLegMm.HasValue) input.WebFilletLegMm = d.WebFilletLegMm.Value;
+                if (d.FlangeFilletLegMm.HasValue) input.FlangeFilletLegMm = d.FlangeFilletLegMm.Value;
 
                 if (d.IsRectangularTubularJoint.HasValue) input.IsRectangularTubularJoint = d.IsRectangularTubularJoint.Value;
                 if (d.TubularGapMm.HasValue) input.TubularGapMm = d.TubularGapMm.Value;

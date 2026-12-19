@@ -12,10 +12,10 @@ namespace SteelStructureSuite.DslCli
 {
     /// <summary>
     /// SteelStructureDSL 无头命令行工具（AI 自修复闭环底座，纯 net8.0 零第三方依赖）：
-    /// - catalog [--out &lt;dir&gt;]        导出或输出能力清单与 JSON Schema
-    /// - validate &lt;file&gt; [--repair]   执行解析、语义校验与国标工程门禁，可选生成结构化修复建议
-    /// - apply &lt;file&gt; [--out &lt;file&gt;]  无头编译 ModelingExecutionPlan 并输出可执行计划 JSON
-    /// - diff &lt;old&gt; &lt;new&gt;             执行字段级差分并输出增量执行计划（不重建未变更节点）
+    /// - catalog [--out &lt;dir&gt;]                     导出或输出能力清单与 JSON Schema
+    /// - validate &lt;file&gt; [--repair] [--out &lt;out&gt;] 执行语义与工程门禁，可选执行 2 轮自修复闭环并写盘
+    /// - apply &lt;file&gt; [--out &lt;file&gt;]              无头编译 ModelingExecutionPlan 并输出可执行计划 JSON
+    /// - diff &lt;old&gt; &lt;new&gt;                          执行字段级差分并输出增量执行计划（不重建未变更节点）
     /// </summary>
     public static class Program
     {
@@ -94,19 +94,43 @@ namespace SteelStructureSuite.DslCli
         {
             if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]))
             {
-                Console.Error.WriteLine("用法：validate <dsl.json> [--repair]");
+                Console.Error.WriteLine("用法：validate <dsl.json> [--repair] [--out <fixed.json>]");
                 return 1;
             }
 
             string filePath = args[1];
             bool withRepair = args.Any(a => string.Equals(a, "--repair", StringComparison.OrdinalIgnoreCase));
+            string outFixedPath = GetOptionValue(args, "--out");
             string json = File.ReadAllText(filePath, Encoding.UTF8);
 
-            DslParseResult parsed = DslDocumentParser.Parse(json);
-            DslValidationReport report = DslEngineeringGate.DryRun(json, out ModelingExecutionPlan plan);
-            List<DslRepairSuggestion> repairs = withRepair
-                ? DslAutoRepairAdvisor.SuggestRepairs(report, parsed?.Document)
-                : new List<DslRepairSuggestion>();
+            DslValidationReport report;
+            ModelingExecutionPlan plan;
+            List<DslRepairSuggestion> repairs = new List<DslRepairSuggestion>();
+            DslRepairLoopResult loopResult = null;
+            string writtenFixedFile = null;
+
+            if (withRepair)
+            {
+                loopResult = DslAutoRepairAdvisor.RepairLoop(json, 2);
+                report = loopResult.FinalReport;
+                plan = loopResult.FinalPlan;
+                repairs = loopResult.Rounds.SelectMany(r => r.Suggestions).ToList();
+
+                if (!string.IsNullOrWhiteSpace(outFixedPath) &&
+                    loopResult.Converged &&
+                    !string.IsNullOrWhiteSpace(loopResult.FinalDslJson))
+                {
+                    string fullOut = Path.GetFullPath(outFixedPath);
+                    string dir = Path.GetDirectoryName(fullOut);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    File.WriteAllText(fullOut, loopResult.FinalDslJson, new UTF8Encoding(false));
+                    writtenFixedFile = fullOut;
+                }
+            }
+            else
+            {
+                report = DslEngineeringGate.DryRun(json, out plan);
+            }
 
             WriteJson(new
             {
@@ -119,6 +143,19 @@ namespace SteelStructureSuite.DslCli
                 warningCount = report.WarningCount,
                 failCount = report.FailCount,
                 irOpCount = plan?.Operations.Count ?? 0,
+                repairLoopExecuted = withRepair,
+                repairConverged = loopResult?.Converged ?? report.CanExecute,
+                repairRoundsExecuted = loopResult?.RoundsExecuted ?? 0,
+                repairedOutputFile = writtenFixedFile,
+                repairRounds = loopResult != null
+                    ? loopResult.Rounds.Select(r => new
+                    {
+                        round = r.RoundIndex,
+                        initialFailCount = r.InitialFailCount,
+                        postFailCount = r.PostFailCount,
+                        appliedLogs = r.AppliedLogs
+                    }).ToList()
+                    : null,
                 diagnostics = report.Diagnostics.Select(d => new
                 {
                     severity = d.Severity.ToString(),
@@ -322,10 +359,10 @@ namespace SteelStructureSuite.DslCli
         {
             Console.WriteLine("SteelStructureSuite.DslCli (SteelStructureDSL v1.0 无头命令行工具)");
             Console.WriteLine("用法：");
-            Console.WriteLine("  catalog [--out <dir>]          导出能力清单、型钢/螺栓目录与 JSON Schema");
-            Console.WriteLine("  validate <dsl.json> [--repair] 执行语义与工程门禁校验，可选输出结构化自修复建议");
-            Console.WriteLine("  apply <dsl.json> [--out <out>] 编译无头 ModelingExecutionPlan 并输出执行计划 JSON");
-            Console.WriteLine("  diff <old.json> <new.json>     字段级差分并生成增量更新计划");
+            Console.WriteLine("  catalog [--out <dir>]                        导出能力清单、型钢/螺栓目录与 JSON Schema");
+            Console.WriteLine("  validate <dsl.json> [--repair] [--out <out>] 执行校验，可选 2 轮自修复闭环并写盘");
+            Console.WriteLine("  apply <dsl.json> [--out <out>]               编译无头 ModelingExecutionPlan 并输出执行计划 JSON");
+            Console.WriteLine("  diff <old.json> <new.json>                   字段级差分并生成增量更新计划");
         }
     }
 }
