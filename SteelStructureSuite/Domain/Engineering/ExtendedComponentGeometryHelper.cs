@@ -936,6 +936,8 @@ namespace SteelStructureSuite.Domain.Engineering
                     double stoveY0 = fd * 0.2, stoveY1 = fd * 0.8;
                     segs.Add(Seg("热风炉平台立柱", 1, stoveX, stoveY0, 0, stoveX, stoveY0, stoveH));
                     segs.Add(Seg("热风炉平台立柱", 1, stoveX, stoveY1, 0, stoveX, stoveY1, stoveH));
+                    segs.Add(Seg("热风炉平台靠炉立柱", 1, fw, stoveY0, 0, fw, stoveY0, stoveH));
+                    segs.Add(Seg("热风炉平台靠炉立柱", 1, fw, stoveY1, 0, fw, stoveY1, stoveH));
                     double[] stoveTiers = { stoveH * 0.35, stoveH * 0.68, stoveH };
                     double prevStoveZ = 0.0;
                     for (int st = 0; st < stoveTiers.Length; st++)
