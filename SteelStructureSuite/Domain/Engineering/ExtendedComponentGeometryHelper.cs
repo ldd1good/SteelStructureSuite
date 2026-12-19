@@ -880,7 +880,14 @@ namespace SteelStructureSuite.Domain.Engineering
                             // 活动折梯（踏步自调平骨架，从平台外伸至槽车顶）
                             segs.Add(Seg("活动折梯斜梁", 2, xm - 350.0, wd, platH, xm - 350.0, wd + 1450.0, platH - 650.0));
                             segs.Add(Seg("活动折梯斜梁", 2, xm + 350.0, wd, platH, xm + 350.0, wd + 1450.0, platH - 650.0));
-                            segs.Add(Seg("活动折梯踏板横梁", 2, xm - 350.0, wd + 1450.0, platH - 650.0, xm + 350.0, wd + 1450.0, platH - 650.0));
+                            const int treadCount = 6;
+                            for (int t = 1; t <= treadCount; t++)
+                            {
+                                double frac = (double)t / treadCount;
+                                double yt = wd + 1450.0 * frac;
+                                double zt = platH - 650.0 * frac;
+                                segs.Add(Seg("活动折梯踏步横档", 2, xm - 350.0, yt, zt, xm + 350.0, yt, zt));
+                            }
                         }
                     }
                     // 纵向纵梁、防雨棚檩条、防坠落滑轨及护栏扶手
@@ -923,15 +930,31 @@ namespace SteelStructureSuite.Domain.Engineering
                     segs.Add(Seg("炉顶检修吊梁", 0, -2500.0, fd * 0.5, fh + 1800.0, fw + 2500.0, fd * 0.5, fh + 1800.0));
                     segs.Add(Seg("炉顶吊梁立柱", 1, 0, fd * 0.5, fh, 0, fd * 0.5, fh + 1800.0));
                     segs.Add(Seg("炉顶吊梁立柱", 1, fw, fd * 0.5, fh, fw, fd * 0.5, fh + 1800.0));
-                    // 3. 侧向热风炉操作平台与下降管支架
+                    // 3. 侧向热风炉多层操作平台与两端可靠落地的下降管支架
                     double stoveX = fw + 5500.0;
                     double stoveH = fh * 0.65;
-                    segs.Add(Seg("热风炉平台立柱", 1, stoveX, fd * 0.2, 0, stoveX, fd * 0.2, stoveH));
-                    segs.Add(Seg("热风炉平台立柱", 1, stoveX, fd * 0.8, 0, stoveX, fd * 0.8, stoveH));
-                    segs.Add(Seg("热风炉连廊主梁", 1, fw, fd * 0.2, stoveH, stoveX, fd * 0.2, stoveH));
-                    segs.Add(Seg("热风炉连廊主梁", 1, fw, fd * 0.8, stoveH, stoveX, fd * 0.8, stoveH));
-                    segs.Add(Seg("热风炉平台端梁", 1, stoveX, fd * 0.2, stoveH, stoveX, fd * 0.8, stoveH));
-                    segs.Add(Seg("下降管斜向支架", 2, fw * 0.5, fd * 0.5, fh * 0.92, stoveX, fd * 0.5, stoveH * 0.45));
+                    double stoveY0 = fd * 0.2, stoveY1 = fd * 0.8;
+                    segs.Add(Seg("热风炉平台立柱", 1, stoveX, stoveY0, 0, stoveX, stoveY0, stoveH));
+                    segs.Add(Seg("热风炉平台立柱", 1, stoveX, stoveY1, 0, stoveX, stoveY1, stoveH));
+                    double[] stoveTiers = { stoveH * 0.35, stoveH * 0.68, stoveH };
+                    double prevStoveZ = 0.0;
+                    for (int st = 0; st < stoveTiers.Length; st++)
+                    {
+                        double zSt = stoveTiers[st];
+                        segs.Add(Seg("热风炉平台靠炉边梁", 1, fw, stoveY0, zSt, fw, stoveY1, zSt));
+                        segs.Add(Seg("热风炉连廊主梁", 1, fw, stoveY0, zSt, stoveX, stoveY0, zSt));
+                        segs.Add(Seg("热风炉连廊主梁", 1, fw, stoveY1, zSt, stoveX, stoveY1, zSt));
+                        segs.Add(Seg("热风炉平台端梁", 1, stoveX, stoveY0, zSt, stoveX, stoveY1, zSt));
+                        // 外侧柱间交叉支撑与侧面斜撑
+                        segs.Add(Seg("热风炉平台柱间斜撑", 2, stoveX, stoveY0, prevStoveZ, stoveX, stoveY1, zSt));
+                        segs.Add(Seg("热风炉平台柱间斜撑", 2, stoveX, stoveY1, prevStoveZ, stoveX, stoveY0, zSt));
+                        segs.Add(Seg("热风炉平台柱间斜撑", 2, fw, stoveY0, prevStoveZ, stoveX, stoveY0, zSt));
+                        segs.Add(Seg("热风炉平台柱间斜撑", 2, fw, stoveY1, prevStoveZ, stoveX, stoveY1, zSt));
+                        prevStoveZ = zSt;
+                    }
+                    // 下降管斜向支架：上端落于高炉顶层东侧边梁中点，下端落于热风炉中层端梁中点并配竖杆连接顶层端梁
+                    segs.Add(Seg("下降管斜向支架", 2, fw, fd * 0.5, fh, stoveX, fd * 0.5, stoveTiers[1]));
+                    segs.Add(Seg("下降管支架竖杆", 2, stoveX, fd * 0.5, stoveTiers[1], stoveX, fd * 0.5, stoveH));
                     break;
                 }
                 case ParametricStructureType.EspScrReactorSteelFrame:
@@ -954,19 +977,28 @@ namespace SteelStructureSuite.Domain.Engineering
                         {
                             segs.Add(Seg("反应器竖向支撑", 2, x, 0, 0, x + dx, 0, hopperH));
                             segs.Add(Seg("反应器竖向支撑", 2, x, wd, 0, x + dx, wd, hopperH));
-                            // 2. 底部四棱锥灰斗斜棱与底口环
+                            // 2. 底部四棱锥灰斗斜棱与闭合底口环梁
                             double xm = x + dx * 0.5, ym = wd * 0.5;
                             double zOut = hopperH * 0.25;
                             segs.Add(Seg("灰斗斜棱角钢", 2, x, 0, hopperH, xm - 300.0, ym - 300.0, zOut));
                             segs.Add(Seg("灰斗斜棱角钢", 2, x + dx, 0, hopperH, xm + 300.0, ym - 300.0, zOut));
                             segs.Add(Seg("灰斗斜棱角钢", 2, x + dx, wd, hopperH, xm + 300.0, ym + 300.0, zOut));
                             segs.Add(Seg("灰斗斜棱角钢", 2, x, wd, hopperH, xm - 300.0, ym + 300.0, zOut));
+                            segs.Add(Seg("灰斗底口环梁", 2, xm - 300.0, ym - 300.0, zOut, xm + 300.0, ym - 300.0, zOut));
+                            segs.Add(Seg("灰斗底口环梁", 2, xm + 300.0, ym - 300.0, zOut, xm + 300.0, ym + 300.0, zOut));
+                            segs.Add(Seg("灰斗底口环梁", 2, xm + 300.0, ym + 300.0, zOut, xm - 300.0, ym + 300.0, zOut));
+                            segs.Add(Seg("灰斗底口环梁", 2, xm - 300.0, ym + 300.0, zOut, xm - 300.0, ym - 300.0, zOut));
                         }
                     }
-                    // 3. 多层 SCR 催化剂支承梁 + 壳体外部加劲肋
+                    // 3. 多层 SCR 催化剂支承梁（承重横梁 + 纵梁 + 中梁，确保中梁逐榀支承落地）
                     for (int lv = 1; lv <= catLayers; lv++)
                     {
                         double z = hopperH + (ht - hopperH) * lv / (catLayers + 1);
+                        for (int i = 0; i <= bays; i++)
+                        {
+                            double x = i * dx;
+                            segs.Add(Seg("催化剂层承重横梁", 1, x, 0, z, x, wd, z));
+                        }
                         segs.Add(Seg("催化剂层纵梁", 1, 0, 0, z, sp, 0, z));
                         segs.Add(Seg("催化剂层纵梁", 1, 0, wd, z, sp, wd, z));
                         segs.Add(Seg("催化剂层中梁", 1, 0, wd * 0.5, z, sp, wd * 0.5, z));
@@ -1062,10 +1094,33 @@ namespace SteelStructureSuite.Domain.Engineering
                             segs.Add(Seg("横梁斜腹杆", 2, x, hy, clearH + beamH, x + dx, hy, clearH));
                         }
                     }
-                    // 3. 左侧检修爬梯 + 横梁顶面检修走道扶手
-                    segs.Add(Seg("门架检修爬梯立杆", 2, -450.0, -220.0, 0, -450.0, -220.0, clearH + beamH));
-                    segs.Add(Seg("门架检修爬梯立杆", 2, -450.0, 220.0, 0, -450.0, 220.0, clearH + beamH));
-                    segs.Add(Seg("横梁检修护栏", 2, 0, hy, clearH + beamH + 1050.0, sp, hy, clearH + beamH + 1050.0));
+                    // 3. 左侧检修爬梯（含踏步与连柱撑杆）+ 横梁顶面检修走道护栏（含立柱、中杆与扶手）
+                    double ladderTopZ = clearH + beamH;
+                    segs.Add(Seg("门架检修爬梯立杆", 2, -450.0, -220.0, 0, -450.0, -220.0, ladderTopZ));
+                    segs.Add(Seg("门架检修爬梯立杆", 2, -450.0, 220.0, 0, -450.0, 220.0, ladderTopZ));
+                    int rungCount = Math.Max(6, (int)Math.Floor(ladderTopZ / 350.0));
+                    for (int r = 1; r <= rungCount; r++)
+                    {
+                        double zr = ladderTopZ * r / rungCount;
+                        segs.Add(Seg("门架检修爬梯踏步", 2, -450.0, -220.0, zr, -450.0, 220.0, zr));
+                    }
+                    int tiePanels = Math.Max(3, (int)Math.Round(clearH / 1600.0));
+                    for (int c = 1; c <= tiePanels; c++)
+                    {
+                        double zTie = clearH * c / tiePanels;
+                        segs.Add(Seg("爬梯连柱撑杆", 2, -450.0, -220.0, zTie, 0.0, -220.0, zTie));
+                        segs.Add(Seg("爬梯连柱撑杆", 2, -450.0, 220.0, zTie, 0.0, 220.0, zTie));
+                    }
+                    segs.Add(Seg("爬梯连柱撑杆", 2, -450.0, -220.0, ladderTopZ, 0.0, -220.0, ladderTopZ));
+                    segs.Add(Seg("爬梯连柱撑杆", 2, -450.0, 220.0, ladderTopZ, 0.0, 220.0, ladderTopZ));
+
+                    for (int i = 0; i <= segsN; i++)
+                    {
+                        double x = i * dx;
+                        segs.Add(Seg("横梁检修护栏立柱", 2, x, hy, ladderTopZ, x, hy, ladderTopZ + 1050.0));
+                    }
+                    segs.Add(Seg("横梁检修护栏中杆", 2, 0, hy, ladderTopZ + 550.0, sp, hy, ladderTopZ + 550.0));
+                    segs.Add(Seg("横梁检修护栏", 2, 0, hy, ladderTopZ + 1050.0, sp, hy, ladderTopZ + 1050.0));
                     break;
                 }
                 case ParametricStructureType.RebarTrussDeckUnit:

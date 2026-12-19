@@ -958,13 +958,17 @@ namespace SteelStructureSuite.Services.Modeling
 
         private static void BuildTubularKKJointWelded(AssemblyContext ctx)
         {
-            double chordD = Math.Max(220.0, ctx.MainH);
-            double braceD = Math.Max(114.0, ctx.SecH);
-            double theta = Clamp(ctx.Input.IntersectionAngleDeg, 30.0, 80.0) * Math.PI / 180.0;
+            double chordD = Math.Max(356.0, ctx.MainH);
+            double rawBraceD = Math.Max(114.0, ctx.SecH);
+            double braceD = rawBraceD <= chordD * 0.78 ? rawBraceD : chordD * 0.58;
+            double thetaDeg = (ctx.Input.IntersectionAngleDeg >= 30.0 && ctx.Input.IntersectionAngleDeg <= 72.0)
+                ? ctx.Input.IntersectionAngleDeg
+                : 55.0;
+            double theta = thetaDeg * Math.PI / 180.0;
             double phi = Clamp(ctx.Input.KkOutOfPlaneAngleDeg, 30.0, 120.0) * Math.PI / 180.0;
             double g1 = Math.Max(20.0, ctx.Input.KkLongitudinalGapMm);
-            double chordLen = Math.Max(1200.0, chordD * 3.5);
-            double braceLen = Math.Max(520.0, braceD * 3.2);
+            double chordLen = Math.Max(1600.0, chordD * 4.5);
+            double braceLen = Math.Max(560.0, braceD * 3.0);
 
             // 1. 连续圆管主管 + 主管两侧环向加劲环板
             AddCylinder(ctx, ctx.Origin - ctx.MainDir * (chordLen * 0.5), ctx.Origin + ctx.MainDir * (chordLen * 0.5), chordD * 0.5);
@@ -1022,19 +1026,38 @@ namespace SteelStructureSuite.Services.Modeling
             }
             AddBox(ctx, ctx.Origin - ctx.OutDir * (uH - uT * 0.5), ctx.MainDir, ctx.SecDir, ctx.OutDir, segLen, uBotW, uT);
 
-            // 3. 带弧形切口的横隔板（左右侧翼段让 U 肋穿过 + 切口下方连续横隔板体）
+            // 3. 带局部弧形切口的连续横隔板（左右全高侧翼连续贯通 + U 肋斜边过渡填充 + 切口下方中部腹板）
             double sideWingW = (deckW - uTopW) * 0.5;
+            double botDiaH = Math.Max(140.0, diaH - uH - cutR);
+            double totalDiaH = uH + cutR + botDiaH;
             foreach (double side in new[] { -1.0, 1.0 })
             {
-                Point3d wingCenter = ctx.Origin + ctx.SecDir * (side * (uTopW * 0.5 + sideWingW * 0.5)) - ctx.OutDir * (uH * 0.5);
-                AddBox(ctx, wingCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, sideWingW, uH);
+                // 左右侧翼从顶板底面连续延伸至横隔板底缘，不再出现通长横向断缝
+                Point3d wingCenter = ctx.Origin + ctx.SecDir * (side * (uTopW * 0.5 + sideWingW * 0.5)) - ctx.OutDir * (totalDiaH * 0.5);
+                AddBox(ctx, wingCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, sideWingW, totalDiaH);
+
+                // U 肋斜腹板外侧阶梯过渡填充，使开孔仅局部贴合 U 肋底缘弧形切口
+                const int slopeSlices = 3;
+                double sliceH = (uH - 12.0) / slopeSlices;
+                for (int sl = 0; sl < slopeSlices; sl++)
+                {
+                    double zTop = sl * sliceH;
+                    double zMid = zTop + sliceH * 0.5;
+                    double ribHalfAtTop = uTopW * 0.5 - slopeDx * (zTop / uH);
+                    double fillW = (uTopW * 0.5) - ribHalfAtTop;
+                    if (fillW > 2.0)
+                    {
+                        Point3d fillCenter = ctx.Origin + ctx.SecDir * (side * (ribHalfAtTop + fillW * 0.5)) - ctx.OutDir * zMid;
+                        AddBox(ctx, fillCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, fillW, sliceH);
+                    }
+                }
+
                 // 横隔板竖向加劲肋
-                Point3d stfCenter = ctx.Origin + ctx.MainDir * (diaT * 0.5 + 45.0) + ctx.SecDir * (side * (uTopW * 0.5 + sideWingW * 0.6)) - ctx.OutDir * (diaH * 0.5);
-                AddBox(ctx, stfCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, 90.0, 12.0, diaH - 20.0);
+                Point3d stfCenter = ctx.Origin + ctx.MainDir * (diaT * 0.5 + 45.0) + ctx.SecDir * (side * (uTopW * 0.5 + sideWingW * 0.6)) - ctx.OutDir * (totalDiaH * 0.5);
+                AddBox(ctx, stfCenter, ctx.MainDir, ctx.SecDir, ctx.OutDir, 90.0, 12.0, totalDiaH - 20.0);
             }
-            // 横隔板 U 肋切口下方连续腹板段（留出弧形切口高度 cutR）
-            double botDiaH = Math.Max(140.0, diaH - uH - cutR);
-            AddBox(ctx, ctx.Origin - ctx.OutDir * (uH + cutR + botDiaH * 0.5), ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, deckW, botDiaH);
+            // 横隔板 U 肋局部弧形切口下方中部腹板段（宽度 uTopW，与左右全高侧翼齐平衔接）
+            AddBox(ctx, ctx.Origin - ctx.OutDir * (uH + cutR + botDiaH * 0.5), ctx.MainDir, ctx.SecDir, ctx.OutDir, diaT, uTopW, botDiaH);
         }
 
         private static void BuildXBraceCrossingGussetNode(AssemblyContext ctx)

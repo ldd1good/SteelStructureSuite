@@ -6226,8 +6226,8 @@ namespace SteelStructureSuite.Commands
                     if (!queryExistingTags) p.Tag = "SCR-101";
                     break;
                 case ParametricStructureType.CableStayedBridgePylonAnchor:
-                    p.Span = 6000; p.Length = 22000; p.Height = 65000; p.BayCount = 6;
-                    p.ColumnSection = "BOX500x300x14x20"; p.BeamSection = "BOX500x300x14x20"; p.BraceSection = "P273x8";
+                    p.Span = 6000; p.Length = 18000; p.Height = 45000; p.BayCount = 6;
+                    p.ColumnSection = "BOX800x500x20x28"; p.BeamSection = "BOX800x500x20x28"; p.BraceSection = "P273x8";
                     if (!queryExistingTags) p.Tag = "XLT-101";
                     break;
                 case ParametricStructureType.HighwaySignGantry:

@@ -6704,17 +6704,87 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.FlexibleCablePvSupport:
                 {
                     var eSegs = Domain.Engineering.ExtendedComponentGeometryHelper.BuildComponentMemberSegments(p.StructureType, sp, wd, ht, p.BayCount);
+                    SectionProfile effColProf = colProf;
+                    SectionProfile effBeamProf = beamProf;
+                    if (p.StructureType == ParametricStructureType.CableStayedBridgePylonAnchor)
+                    {
+                        double pylonHRef = Math.Max(30000.0, ht);
+                        double minPylonH = Math.Max(1200.0, Math.Min(2200.0, pylonHRef * 0.032));
+                        double minPylonB = Math.Max(900.0, Math.Min(1600.0, pylonHRef * 0.024));
+                        effColProf = new SectionProfile
+                        {
+                            Name = colProf.Name,
+                            Shape = SectionShapeType.WeldedBox,
+                            H = Math.Max(colProf.H, minPylonH),
+                            B = Math.Max(colProf.B, minPylonB),
+                            Tw = Math.Max(colProf.Tw, 28.0),
+                            Tf = Math.Max(colProf.Tf, 32.0)
+                        };
+                        effBeamProf = new SectionProfile
+                        {
+                            Name = beamProf.Name,
+                            Shape = SectionShapeType.WeldedBox,
+                            H = Math.Max(beamProf.H, minPylonH * 0.78),
+                            B = Math.Max(beamProf.B, minPylonB * 0.78),
+                            Tw = Math.Max(beamProf.Tw, 24.0),
+                            Tf = Math.Max(beamProf.Tf, 28.0)
+                        };
+                    }
                     foreach (var s in eSegs)
                     {
-                        SectionProfile prof = s.ProfileRole == 0 ? colProf : (s.ProfileRole == 1 ? beamProf : braceProf);
+                        SectionProfile prof = s.ProfileRole == 0 ? effColProf : (s.ProfileRole == 1 ? effBeamProf : braceProf);
                         AddMember(parts, s.Name, prof, new Point3d(s.X0, s.Y0, s.Z0), new Point3d(s.X1, s.Y1, s.Z1));
                     }
                     if (p.StructureType == ParametricStructureType.RebarTrussDeckUnit)
                         AddBasePlate(parts, "镀锌钢承板底板", new Point3d(sp * 0.5, wd * 0.5, 0), sp, wd, 1.0);
                     else if (p.StructureType == ParametricStructureType.CoalBunkerSteelHopper)
-                        AddBasePlate(parts, "原煤斗出料口法兰环板", new Point3d(0, 0, 0), Math.Max(900.0, Math.Min(sp, wd) * 0.32), Math.Max(900.0, Math.Min(sp, wd) * 0.32), 20.0);
+                    {
+                        double topW = Math.Max(3000.0, sp);
+                        double topD = Math.Max(3000.0, wd);
+                        double outR = Math.Max(400.0, Math.Min(topW, topD) * 0.14);
+                        double ringOuterR = outR + 120.0;
+                        double ringInnerR = Math.Max(150.0, outR - 15.0);
+                        double ringT = 20.0;
+                        Solid3d flangeRing = new Solid3d();
+                        flangeRing.SetDatabaseDefaults();
+                        flangeRing.CreateFrustum(ringT, ringOuterR, ringOuterR, ringOuterR);
+                        flangeRing.TransformBy(Matrix3d.Displacement(new Vector3d(0, 0, ringT * 0.5)));
+                        using (Solid3d innerCut = new Solid3d())
+                        {
+                            innerCut.SetDatabaseDefaults();
+                            innerCut.CreateFrustum(ringT + 10.0, ringInnerR, ringInnerR, ringInnerR);
+                            innerCut.TransformBy(Matrix3d.Displacement(new Vector3d(0, 0, ringT * 0.5)));
+                            flangeRing.BooleanOperation(BooleanOperationType.BoolSubtract, innerCut);
+                        }
+                        parts.Add(new SolidMemberPart
+                        {
+                            Solid = flangeRing,
+                            RoleName = "原煤斗出料口法兰环板",
+                            SectionName = $"RING{ringT:0}xD{ringOuterR * 2.0:0}/d{ringInnerR * 2.0:0}",
+                            Section = null,
+                            IsPlate = true,
+                            StartPt = Point3d.Origin,
+                            EndPt = new Point3d(0, 0, ringT)
+                        });
+                    }
                     else if (p.StructureType == ParametricStructureType.CableStayedBridgePylonAnchor)
-                        AddBasePlate(parts, "索塔锚固区钢锚箱承压板", new Point3d(0, 0, Math.Max(30000.0, ht) * 0.82), 1800.0, 2400.0, 40.0);
+                    {
+                        double pylonH = Math.Max(30000.0, ht);
+                        double baseW = Math.Max(14000.0, wd);
+                        double topW = Math.Max(2200.0, baseW * 0.16);
+                        double hy0 = baseW * 0.5, hy1 = topW * 0.5;
+                        double zMid = pylonH * 0.28;
+                        double hyMid = hy0 * 1.05;
+                        double plateX = Math.Max(1500.0, effColProf.H + 260.0);
+                        double plateY = Math.Max(1100.0, effColProf.B + 220.0);
+                        foreach (double frac in new[] { 0.74, 0.84, 0.93 })
+                        {
+                            double za = pylonH * frac;
+                            double hyA = hyMid + (hy1 - hyMid) * ((za - zMid) / (pylonH - zMid));
+                            AddBasePlate(parts, "左塔柱钢锚箱承压板", new Point3d(0, -hyA, za), plateX, plateY, 40.0);
+                            AddBasePlate(parts, "右塔柱钢锚箱承压板", new Point3d(0, hyA, za), plateX, plateY, 40.0);
+                        }
+                    }
 
                     // 为 500kV 电力构件补充真实柱脚法兰底板、柱顶节点板、分段法兰、走道格栅板与安全门实体
                     if (p.StructureType == ParametricStructureType.TubularTransmissionTower500kV)
