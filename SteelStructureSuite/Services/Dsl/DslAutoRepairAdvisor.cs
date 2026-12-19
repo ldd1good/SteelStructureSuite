@@ -56,6 +56,7 @@ namespace SteelStructureSuite.Services.Dsl
         public DslDocument RepairedDocument { get; set; }
         public int AppliedCount { get; set; }
         public List<string> AppliedLogs { get; } = new List<string>();
+        public List<string> NoOpLogs { get; } = new List<string>();
         public List<string> UnappliedLogs { get; } = new List<string>();
     }
 
@@ -67,12 +68,14 @@ namespace SteelStructureSuite.Services.Dsl
         public int PostFailCount { get; set; }
         public List<DslRepairSuggestion> Suggestions { get; } = new List<DslRepairSuggestion>();
         public List<string> AppliedLogs { get; } = new List<string>();
+        public List<string> NoOpLogs { get; } = new List<string>();
     }
 
     /// <summary>自修复闭环验证循环结果（validate → apply → re-validate，默认最多 2 轮）。</summary>
     public sealed class DslRepairLoopResult
     {
         public bool Converged { get; set; }
+        public bool Stagnated { get; set; }
         public int RoundsExecuted { get; set; }
         public string FinalDslJson { get; set; } = string.Empty;
         public DslDocument FinalDocument { get; set; }
@@ -241,7 +244,55 @@ namespace SteelStructureSuite.Services.Dsl
                 }
             }
 
-            return suggestions;
+            return DeduplicateAndFilterNoOpSuggestions(suggestions, doc);
+        }
+
+        private static List<DslRepairSuggestion> DeduplicateAndFilterNoOpSuggestions(
+            List<DslRepairSuggestion> raw,
+            DslDocument doc)
+        {
+            var result = new List<DslRepairSuggestion>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < raw.Count; i++)
+            {
+                DslRepairSuggestion item = raw[i];
+                if (item == null) continue;
+
+                string nodeId = (item.NodeId ?? string.Empty).Trim();
+                string targetPath = (item.TargetPath ?? string.Empty).Trim();
+                string recVal = (item.RecommendedValue ?? string.Empty).Trim();
+
+                // 若推荐值与当前文档对应字段值相同，不再产生同值无效建议，改为输出 KnownLimit 说明
+                if (doc != null &&
+                    !string.IsNullOrEmpty(recVal) &&
+                    TryGetCurrentFieldValue(doc, nodeId, targetPath, out string currentVal) &&
+                    AreRepairValuesEqual(currentVal, recVal, targetPath))
+                {
+                    string klKey = $"{nodeId}|KnownLimit|{targetPath}";
+                    if (seen.Add(klKey))
+                    {
+                        result.Add(new DslRepairSuggestion
+                        {
+                            NodeId = nodeId,
+                            SourceCode = "KnownLimit",
+                            TargetPath = targetPath,
+                            RecommendedValue = string.Empty,
+                            Rationale = $"[{item.SourceCode}] 推荐值 {recVal} 与当前值相同，该失败项需人工调整几何/荷载，当前自动修复不适用。"
+                        });
+                    }
+                    continue;
+                }
+
+                // 同一节点 + 同一 TargetPath + 同一 RecommendedValue 在单轮内只保留一条
+                string dedupKey = $"{nodeId}|{targetPath}|{recVal}";
+                if (seen.Add(dedupKey))
+                {
+                    result.Add(item);
+                }
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -271,10 +322,15 @@ namespace SteelStructureSuite.Services.Dsl
                 }
 
                 string log;
-                if (TryApplySingleRepair(cloned, s, out log))
+                bool isNoOp;
+                if (TryApplySingleRepair(cloned, s, out log, out isNoOp))
                 {
                     result.AppliedCount++;
                     result.AppliedLogs.Add(log);
+                }
+                else if (isNoOp)
+                {
+                    result.NoOpLogs.Add(log);
                 }
                 else
                 {
@@ -325,17 +381,22 @@ namespace SteelStructureSuite.Services.Dsl
                     roundLog.PostFailCount = currentReport.FailCount;
                     loop.Rounds.Add(roundLog);
                     loop.RoundsExecuted = round;
+                    if (roundLog.PostFailCount >= roundLog.InitialFailCount)
+                        loop.Stagnated = true;
                     break;
                 }
 
                 DslRepairApplyResult applied = ApplyRepairs(currentDoc, suggestions);
                 roundLog.AppliedLogs.AddRange(applied.AppliedLogs);
+                roundLog.NoOpLogs.AddRange(applied.NoOpLogs);
 
                 if (applied.AppliedCount == 0 || applied.RepairedDocument == null)
                 {
                     roundLog.PostFailCount = currentReport.FailCount;
                     loop.Rounds.Add(roundLog);
                     loop.RoundsExecuted = round;
+                    if (roundLog.PostFailCount >= roundLog.InitialFailCount)
+                        loop.Stagnated = true;
                     break;
                 }
 
@@ -359,8 +420,9 @@ namespace SteelStructureSuite.Services.Dsl
             return loop;
         }
 
-        private static bool TryApplySingleRepair(DslDocument doc, DslRepairSuggestion s, out string log)
+        private static bool TryApplySingleRepair(DslDocument doc, DslRepairSuggestion s, out string log, out bool isNoOp)
         {
+            isNoOp = false;
             string path = (s.TargetPath ?? string.Empty).Trim();
             string val = (s.RecommendedValue ?? string.Empty).Trim();
             string nodeId = (s.NodeId ?? string.Empty).Trim();
@@ -373,21 +435,39 @@ namespace SteelStructureSuite.Services.Dsl
 
                 if (path.EndsWith("columnSection", StringComparison.OrdinalIgnoreCase))
                 {
-                    string oldVal = st.Sections.ColumnSection ?? string.Empty;
+                    string oldVal = (st.Sections.ColumnSection ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 构件 {st.Id}.sections.columnSection 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     st.Sections.ColumnSection = val;
                     log = $"[{s.SourceCode}] 构件 {st.Id}.sections.columnSection: {oldVal} -> {val}";
                     return true;
                 }
                 if (path.EndsWith("beamSection", StringComparison.OrdinalIgnoreCase))
                 {
-                    string oldVal = st.Sections.BeamSection ?? string.Empty;
+                    string oldVal = (st.Sections.BeamSection ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 构件 {st.Id}.sections.beamSection 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     st.Sections.BeamSection = val;
                     log = $"[{s.SourceCode}] 构件 {st.Id}.sections.beamSection: {oldVal} -> {val}";
                     return true;
                 }
                 if (path.EndsWith("braceSection", StringComparison.OrdinalIgnoreCase))
                 {
-                    string oldVal = st.Sections.BraceSection ?? string.Empty;
+                    string oldVal = (st.Sections.BraceSection ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 构件 {st.Id}.sections.braceSection 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     st.Sections.BraceSection = val;
                     log = $"[{s.SourceCode}] 构件 {st.Id}.sections.braceSection: {oldVal} -> {val}";
                     return true;
@@ -403,21 +483,39 @@ namespace SteelStructureSuite.Services.Dsl
 
                 if (path.EndsWith("mainSection", StringComparison.OrdinalIgnoreCase))
                 {
-                    string oldVal = cn.Members.MainSection ?? string.Empty;
+                    string oldVal = (cn.Members.MainSection ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 节点 {cn.Id}.members.mainSection 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     cn.Members.MainSection = val;
                     log = $"[{s.SourceCode}] 节点 {cn.Id}.members.mainSection: {oldVal} -> {val}";
                     return true;
                 }
                 if (path.EndsWith("secondarySection", StringComparison.OrdinalIgnoreCase))
                 {
-                    string oldVal = cn.Members.SecondarySection ?? string.Empty;
+                    string oldVal = (cn.Members.SecondarySection ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 节点 {cn.Id}.members.secondarySection 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     cn.Members.SecondarySection = val;
                     log = $"[{s.SourceCode}] 节点 {cn.Id}.members.secondarySection: {oldVal} -> {val}";
                     return true;
                 }
                 if (path.EndsWith("boltDesignation", StringComparison.OrdinalIgnoreCase))
                 {
-                    string oldVal = cn.Detailing.BoltDesignation ?? string.Empty;
+                    string oldVal = (cn.Detailing.BoltDesignation ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 节点 {cn.Id}.detailing.boltDesignation 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     cn.Detailing.BoltDesignation = val;
                     if (val.StartsWith("M", StringComparison.OrdinalIgnoreCase) &&
                         int.TryParse(val.Substring(1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int dia))
@@ -431,6 +529,12 @@ namespace SteelStructureSuite.Services.Dsl
                     double.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out double webHf))
                 {
                     double oldVal = cn.Detailing.WebFilletLegMm ?? 6.0;
+                    if (Math.Abs(oldVal - webHf) < 1e-6)
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 节点 {cn.Id}.detailing.webFilletLegMm 与现值相同（{webHf:0.#}），跳过。";
+                        return false;
+                    }
                     cn.Detailing.WebFilletLegMm = webHf;
                     log = $"[{s.SourceCode}] 节点 {cn.Id}.detailing.webFilletLegMm: {oldVal:0.#} -> {webHf:0.#}";
                     return true;
@@ -439,6 +543,12 @@ namespace SteelStructureSuite.Services.Dsl
                     double.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out double flangeHf))
                 {
                     double oldVal = cn.Detailing.FlangeFilletLegMm ?? 6.0;
+                    if (Math.Abs(oldVal - flangeHf) < 1e-6)
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 节点 {cn.Id}.detailing.flangeFilletLegMm 与现值相同（{flangeHf:0.#}），跳过。";
+                        return false;
+                    }
                     cn.Detailing.FlangeFilletLegMm = flangeHf;
                     log = $"[{s.SourceCode}] 节点 {cn.Id}.detailing.flangeFilletLegMm: {oldVal:0.#} -> {flangeHf:0.#}";
                     return true;
@@ -447,6 +557,12 @@ namespace SteelStructureSuite.Services.Dsl
                     double.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out double tp))
                 {
                     double oldVal = cn.Detailing.PlateThicknessMm ?? 16.0;
+                    if (Math.Abs(oldVal - tp) < 1e-6)
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 节点 {cn.Id}.detailing.plateThicknessMm 与现值相同（{tp:0.#}），跳过。";
+                        return false;
+                    }
                     cn.Detailing.PlateThicknessMm = tp;
                     log = $"[{s.SourceCode}] 节点 {cn.Id}.detailing.plateThicknessMm: {oldVal:0.#} -> {tp:0.#}";
                     return true;
@@ -461,7 +577,13 @@ namespace SteelStructureSuite.Services.Dsl
                 if (gm != null)
                 {
                     if (gm.Options == null) gm.Options = new DslGridModelingOptionsSpec();
-                    string oldVal = gm.Options.SectionName ?? string.Empty;
+                    string oldVal = (gm.Options.SectionName ?? string.Empty).Trim();
+                    if (string.Equals(oldVal, val, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isNoOp = true;
+                        log = $"[no-op][{s.SourceCode}] 轴网联动 {gm.Id}.options.sectionName 与现值相同（{val}），跳过。";
+                        return false;
+                    }
                     gm.Options.SectionName = val;
                     log = $"[{s.SourceCode}] 轴网联动 {gm.Id}.options.sectionName: {oldVal} -> {val}";
                     return true;
@@ -470,6 +592,108 @@ namespace SteelStructureSuite.Services.Dsl
 
             log = $"[{s.SourceCode}] 未匹配到可写字段（NodeId={nodeId}, Path={path}, Value={val}）。";
             return false;
+        }
+
+        private static bool TryGetCurrentFieldValue(DslDocument doc, string nodeId, string targetPath, out string currentValue)
+        {
+            currentValue = string.Empty;
+            if (doc == null || string.IsNullOrWhiteSpace(targetPath)) return false;
+
+            string path = targetPath.Trim();
+
+            DslStructureSpec st = FindStructure(doc, nodeId, path);
+            if (st?.Sections != null)
+            {
+                if (path.EndsWith("columnSection", StringComparison.OrdinalIgnoreCase))
+                {
+                    currentValue = st.Sections.ColumnSection ?? string.Empty;
+                    return true;
+                }
+                if (path.EndsWith("beamSection", StringComparison.OrdinalIgnoreCase))
+                {
+                    currentValue = st.Sections.BeamSection ?? string.Empty;
+                    return true;
+                }
+                if (path.EndsWith("braceSection", StringComparison.OrdinalIgnoreCase))
+                {
+                    currentValue = st.Sections.BraceSection ?? string.Empty;
+                    return true;
+                }
+            }
+
+            DslConnectionSpec cn = FindConnection(doc, nodeId, path);
+            if (cn != null)
+            {
+                if (cn.Members != null)
+                {
+                    if (path.EndsWith("mainSection", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentValue = cn.Members.MainSection ?? string.Empty;
+                        return true;
+                    }
+                    if (path.EndsWith("secondarySection", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentValue = cn.Members.SecondarySection ?? string.Empty;
+                        return true;
+                    }
+                }
+                if (cn.Detailing != null)
+                {
+                    if (path.EndsWith("boltDesignation", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentValue = cn.Detailing.BoltDesignation ?? string.Empty;
+                        return true;
+                    }
+                    if (path.EndsWith("webFilletLegMm", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentValue = (cn.Detailing.WebFilletLegMm ?? 6.0).ToString("0.###", CultureInfo.InvariantCulture);
+                        return true;
+                    }
+                    if (path.EndsWith("flangeFilletLegMm", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentValue = (cn.Detailing.FlangeFilletLegMm ?? 6.0).ToString("0.###", CultureInfo.InvariantCulture);
+                        return true;
+                    }
+                    if (path.EndsWith("plateThicknessMm", StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentValue = (cn.Detailing.PlateThicknessMm ?? 16.0).ToString("0.###", CultureInfo.InvariantCulture);
+                        return true;
+                    }
+                }
+            }
+
+            if (doc.GridModelings != null && path.EndsWith("sectionName", StringComparison.OrdinalIgnoreCase))
+            {
+                var gm = doc.GridModelings.FirstOrDefault(
+                    x => x != null && string.Equals(x.Id, nodeId, StringComparison.OrdinalIgnoreCase));
+                if (gm?.Options != null)
+                {
+                    currentValue = gm.Options.SectionName ?? string.Empty;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool AreRepairValuesEqual(string currentVal, string recommendedVal, string targetPath)
+        {
+            string cur = (currentVal ?? string.Empty).Trim();
+            string rec = (recommendedVal ?? string.Empty).Trim();
+
+            if (!string.IsNullOrWhiteSpace(targetPath) &&
+                (targetPath.EndsWith("webFilletLegMm", StringComparison.OrdinalIgnoreCase) ||
+                 targetPath.EndsWith("flangeFilletLegMm", StringComparison.OrdinalIgnoreCase) ||
+                 targetPath.EndsWith("plateThicknessMm", StringComparison.OrdinalIgnoreCase)))
+            {
+                if (double.TryParse(cur, NumberStyles.Float, CultureInfo.InvariantCulture, out double a) &&
+                    double.TryParse(rec, NumberStyles.Float, CultureInfo.InvariantCulture, out double b))
+                {
+                    return Math.Abs(a - b) < 1e-6;
+                }
+            }
+
+            return string.Equals(cur, rec, StringComparison.OrdinalIgnoreCase);
         }
 
         private static DslStructureSpec FindStructure(DslDocument doc, string nodeId, string path)

@@ -178,5 +178,171 @@ namespace SteelStructureSuite.Tests
             Assert.Empty(loop.Rounds);
             Assert.True(loop.FinalReport.CanExecute);
         }
+
+        [Fact]
+        public void ApplyRepairs_SameValueSuggestion_IsNoOpAndDoesNotIncrementAppliedCount()
+        {
+            const string dsl = @"{
+              ""dslVersion"": ""1.0.0"",
+              ""structures"": [
+                {
+                  ""id"": ""ST-NOOP-01"",
+                  ""structureType"": ""PortalFrame"",
+                  ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 0] },
+                  ""geometry"": { ""span"": 12000, ""length"": 6000, ""height"": 6000, ""bayCount"": 2 },
+                  ""sections"": { ""columnSection"": ""HW400x400x13x21"", ""beamSection"": ""HN500x200x10x16"", ""braceSection"": ""L100x100x8"" },
+                  ""material"": ""Q355B""
+                }
+              ]
+            }";
+
+            var parsed = DslDocumentParser.Parse(dsl);
+            Assert.True(parsed.IsSuccess);
+
+            var sameValSuggestions = new List<DslRepairSuggestion>
+            {
+                new DslRepairSuggestion
+                {
+                    NodeId = "ST-NOOP-01",
+                    SourceCode = "CHK-01",
+                    TargetPath = "sections.columnSection",
+                    RecommendedValue = "  hw400x400x13x21  ",
+                    Rationale = "同值测试建议"
+                }
+            };
+
+            DslRepairApplyResult res = DslAutoRepairAdvisor.ApplyRepairs(parsed.Document, sameValSuggestions);
+
+            Assert.Equal(0, res.AppliedCount);
+            Assert.Empty(res.AppliedLogs);
+            Assert.Single(res.NoOpLogs);
+            Assert.Contains("[no-op]", res.NoOpLogs[0]);
+        }
+
+        [Fact]
+        public void SuggestRepairs_DeduplicatesSamePathAndValue_AndEmitsKnownLimitWhenSameAsCurrent()
+        {
+            const string dslUpgradable = @"{
+              ""dslVersion"": ""1.0.0"",
+              ""structures"": [
+                {
+                  ""id"": ""ST-DEDUP-01"",
+                  ""structureType"": ""PortalFrame"",
+                  ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 0] },
+                  ""geometry"": { ""span"": 12000, ""length"": 6000, ""height"": 6000, ""bayCount"": 2 },
+                  ""sections"": { ""columnSection"": ""HW250x250x9x14"", ""beamSection"": ""HN300x150x6.5x9"", ""braceSection"": ""L100x100x8"" },
+                  ""material"": ""Q355B""
+                }
+              ]
+            }";
+
+            var docUpgradable = DslDocumentParser.Parse(dslUpgradable).Document;
+            var syntheticReport = new DslValidationReport();
+            var nr = new DslGateNodeResult { NodeId = "ST-DEDUP-01", Kind = "Structure", TypeName = "PortalFrame" };
+            nr.Findings.Add(new SteelStructureSuite.Domain.Connection.ReviewFinding { FindingId = "CHK-01", Severity = SteelStructureSuite.Domain.Connection.CheckSeverity.Fail, Title = "挠度超限" });
+            nr.Findings.Add(new SteelStructureSuite.Domain.Connection.ReviewFinding { FindingId = "CHK-02", Severity = SteelStructureSuite.Domain.Connection.CheckSeverity.Fail, Title = "强度超限" });
+            nr.Findings.Add(new SteelStructureSuite.Domain.Connection.ReviewFinding { FindingId = "CHK-03", Severity = SteelStructureSuite.Domain.Connection.CheckSeverity.Fail, Title = "稳定超限" });
+            syntheticReport.NodeResults.Add(nr);
+
+            // 1. 可升级截面：3 条 CHK-* 指向同一 targetPath + 同一 recommendedValue，必须去重为 1 条
+            List<DslRepairSuggestion> deduped = DslAutoRepairAdvisor.SuggestRepairs(syntheticReport, docUpgradable);
+            Assert.Single(deduped);
+            Assert.Equal("sections.columnSection", deduped[0].TargetPath);
+            Assert.NotEqual("HW250x250x9x14", deduped[0].RecommendedValue);
+            Assert.NotNull(SectionCatalogService.TryFindByName(deduped[0].RecommendedValue));
+
+            // 2. 已是同族最大截面（取型钢库 HW 族最大规格）：不得再产出同值建议，改为 1 条 KnownLimit 建议
+            string maxHw = SectionCatalogService.GetAllSections()
+                .Where(s => s.ShapeType == SteelStructureSuite.Domain.Enums.SectionShapeType.HBeam &&
+                            s.Name.StartsWith("HW", System.StringComparison.OrdinalIgnoreCase))
+                .OrderBy(s => s.H * s.H * (s.Tf > 0 ? s.Tf : 1.0))
+                .ThenBy(s => s.H)
+                .Last().Name;
+            docUpgradable.Structures[0].Sections.ColumnSection = maxHw;
+            List<DslRepairSuggestion> knownLimits = DslAutoRepairAdvisor.SuggestRepairs(syntheticReport, docUpgradable);
+            Assert.Single(knownLimits);
+            Assert.Equal("KnownLimit", knownLimits[0].SourceCode);
+            Assert.Equal("sections.columnSection", knownLimits[0].TargetPath);
+            Assert.Equal(string.Empty, knownLimits[0].RecommendedValue);
+            Assert.Contains("人工调整", knownLimits[0].Rationale);
+        }
+
+        [Fact]
+        public void RepairLoop_WhenSuggestionsAreSameAsCurrent_EarlyStopsWithStagnatedTrue()
+        {
+            // 已配同族最大箱形截面 BOX800x500x20x28，但风载/高度极端导致 CHK-* 失败，自动换截面无更大型号
+            const string unrepairableDsl = @"{
+              ""dslVersion"": ""1.0.0"",
+              ""validationPolicy"": { ""mode"": ""strict"", ""enforceConstructionBounds"": true, ""enforceEngineeringReview"": true, ""allowSectionFallback"": false },
+              ""structures"": [
+                {
+                  ""id"": ""ST-STAG-01"",
+                  ""structureType"": ""BlastFurnaceSteelFrame"",
+                  ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 0] },
+                  ""geometry"": { ""span"": 24000, ""length"": 20000, ""height"": 60000, ""bayCount"": 4 },
+                  ""sections"": { ""columnSection"": ""BOX800x500x20x28"", ""beamSection"": ""HN600x200x11x17"", ""braceSection"": ""P325x10"" },
+                  ""material"": ""Q355B"",
+                  ""engineering"": { ""steelGrade"": ""Q355"", ""importanceFactorGamma0"": 1.1, ""concentratedLoadKn"": 2600.0, ""windPressureKnPerM2"": 0.95 }
+                }
+              ]
+            }";
+
+            DslRepairLoopResult loop = DslAutoRepairAdvisor.RepairLoop(unrepairableDsl, maxRounds: 3);
+
+            Assert.False(loop.Converged);
+            Assert.True(loop.Stagnated);
+            // 第 1 轮即无有效变更（AppliedCount == 0）→ 立即早停，绝不烧第 2/3 轮
+            Assert.Equal(1, loop.RoundsExecuted);
+            Assert.Single(loop.Rounds);
+            Assert.Empty(loop.Rounds[0].AppliedLogs);
+            Assert.Contains(loop.Rounds[0].Suggestions, s => s.SourceCode == "KnownLimit");
+        }
+
+        [Fact]
+        public void RepairLoop_PartialFixInRound1ThenStagnatedInRound2_EarlyStopsBeforeRound3()
+        {
+            // 组合场景：构件已用最大截面 BOX800x500x20x28（不可自动修复）+ 节点焊脚 6mm 不足（第 1 轮可修为 7mm）
+            // 第 1 轮真实修复焊脚使 failCount 下降；第 2 轮仅剩 KnownLimit → 标记 Stagnated 并提前退出（不烧第 3 轮）
+            const string mixedDsl = @"{
+              ""dslVersion"": ""1.0.0"",
+              ""validationPolicy"": { ""mode"": ""strict"", ""enforceConstructionBounds"": true, ""enforceEngineeringReview"": true, ""allowSectionFallback"": false },
+              ""structures"": [
+                {
+                  ""id"": ""ST-MIX-01"",
+                  ""structureType"": ""BlastFurnaceSteelFrame"",
+                  ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 0] },
+                  ""geometry"": { ""span"": 24000, ""length"": 20000, ""height"": 60000, ""bayCount"": 4 },
+                  ""sections"": { ""columnSection"": ""BOX800x500x20x28"", ""beamSection"": ""HN600x200x11x17"", ""braceSection"": ""P325x10"" },
+                  ""material"": ""Q355B"",
+                  ""engineering"": { ""steelGrade"": ""Q355"", ""importanceFactorGamma0"": 1.1, ""concentratedLoadKn"": 2600.0, ""windPressureKnPerM2"": 0.95 }
+                }
+              ],
+              ""connections"": [
+                {
+                  ""id"": ""CN-MIX-01"",
+                  ""connectionType"": ""BeamColumnEndPlateMoment"",
+                  ""placement"": { ""mode"": ""world"", ""origin"": [0, 0, 6000] },
+                  ""frame"": { ""mainAxis"": [0, 0, 1], ""secondaryAxis"": [1, 0, 0] },
+                  ""members"": { ""mainSection"": ""HW250x250x9x14"", ""secondarySection"": ""HN300x150x6.5x9"", ""mainSteelGrade"": ""Q355"", ""secondarySteelGrade"": ""Q355"", ""plateSteelGrade"": ""Q355"" },
+                  ""loads"": { ""shearKn"": 120.0, ""momentKnM"": 65.0, ""axialKn"": 20.0 },
+                  ""detailing"": { ""boltDesignation"": ""M20"", ""boltGrade"": ""Grade10_9S"", ""boltRows"": 4, ""boltColumns"": 2, ""plateThicknessMm"": 28.0, ""webFilletLegMm"": 6.0 }
+                }
+              ]
+            }";
+
+            DslRepairLoopResult loop = DslAutoRepairAdvisor.RepairLoop(mixedDsl, maxRounds: 3);
+
+            Assert.False(loop.Converged);
+            Assert.True(loop.Stagnated);
+            Assert.Equal(2, loop.RoundsExecuted);
+            Assert.Equal(2, loop.Rounds.Count);
+            // Round 1 真实修复了焊脚，failCount 严格下降，且不含任何 BOX800 -> BOX800 同值日志
+            Assert.NotEmpty(loop.Rounds[0].AppliedLogs);
+            Assert.DoesNotContain(loop.Rounds[0].AppliedLogs, l => l.Contains("BOX800x500x20x28 -> BOX800x500x20x28"));
+            Assert.True(loop.Rounds[0].PostFailCount < loop.Rounds[0].InitialFailCount);
+            // Round 2 无有效变更，立即 Stagnated 退出
+            Assert.Empty(loop.Rounds[1].AppliedLogs);
+            Assert.Equal(loop.Rounds[1].InitialFailCount, loop.Rounds[1].PostFailCount);
+        }
     }
 }

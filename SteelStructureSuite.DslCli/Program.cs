@@ -145,6 +145,7 @@ namespace SteelStructureSuite.DslCli
                 irOpCount = plan?.Operations.Count ?? 0,
                 repairLoopExecuted = withRepair,
                 repairConverged = loopResult?.Converged ?? report.CanExecute,
+                repairStagnated = loopResult?.Stagnated ?? false,
                 repairRoundsExecuted = loopResult?.RoundsExecuted ?? 0,
                 repairedOutputFile = writtenFixedFile,
                 repairRounds = loopResult != null
@@ -153,7 +154,8 @@ namespace SteelStructureSuite.DslCli
                         round = r.RoundIndex,
                         initialFailCount = r.InitialFailCount,
                         postFailCount = r.PostFailCount,
-                        appliedLogs = r.AppliedLogs
+                        appliedLogs = r.AppliedLogs,
+                        noOpLogs = r.NoOpLogs
                     }).ToList()
                     : null,
                 diagnostics = report.Diagnostics.Select(d => new
