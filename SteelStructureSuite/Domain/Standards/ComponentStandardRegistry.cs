@@ -865,6 +865,20 @@ namespace SteelStructureSuite.Domain.Standards
                                 RequireCmd("SS_RESETSETTINGS"),
                                 RequireCmd("SS_ABOUT")
                             }
+                        },
+                        new RibbonMenuGroupSpec
+                        {
+                            GroupId = "GRP_HELP_DSL",
+                            Title = "AI 建模 DSL",
+                            Glyph = "settings",
+                            DisplayStyle = RibbonGroupDisplayStyle.SmallButtonColumns,
+                            MaxRows = 3,
+                            Items = new List<StandardCatalogEntry>
+                            {
+                                RequireCmd("SS_DSL_APPLY"),
+                                RequireCmd("SS_DSL_DRYRUN"),
+                                RequireCmd("SS_DSL_EXPORT_CAP")
+                            }
                         }
                     }
                 }
@@ -2593,6 +2607,21 @@ namespace SteelStructureSuite.Domain.Standards
                 Entry("CMD_HELP", "用户帮助", "用户帮助", "用户帮助", "SS_HELP", "help",
                     "GB/T 50001-2017", "软件操作与制图工作流",
                     "打开随包发布的离线用户手册（单文件 HTML），支持左侧目录、全部构件与节点图库检索及命令速查。",
+                    false, false, null, null),
+
+                Entry("CMD_DSL_APPLY", "执行 DSL", "用户帮助", "AI 建模 DSL", "SS_DSL_APPLY", "settings",
+                    "GB 50017-2017 / SteelStructureDSL v1.0", "AI 建模 DSL 事务执行与规范门禁",
+                    "选择 SteelStructureDSL JSON 文件，依次执行解析、工程规范门禁校验与原子事务三维建模（含 NOD/SS_DSL_TRACE_V1 溯源）。",
+                    false, false, null, null),
+
+                Entry("CMD_DSL_DRYRUN", "预检 DSL", "用户帮助", "AI 建模 DSL", "SS_DSL_DRYRUN", "bom",
+                    "GB 50017-2017 / SteelStructureDSL v1.0", "AI 建模 DSL 无头 Dry-Run 预检",
+                    "仅执行 DSL 语法解析、型钢/螺栓目录校验与国标工程规范门禁复核，不修改当前 DWG 图形。",
+                    false, false, null, null),
+
+                Entry("CMD_DSL_EXPORT_CAP", "导出能力清单", "用户帮助", "AI 建模 DSL", "SS_DSL_EXPORT_CAP", "dxf",
+                    "GB 50017-2017 / SteelStructureDSL v1.0", "AI 建模 DSL 能力清单与 Schema 导出",
+                    "将全量构件/节点能力索引、型钢库、螺栓库及 JSON Schema 导出至指定目录供 AI 模型调用。",
                     false, false, null, null),
 
                 Entry("CMD_RESETSETTINGS", "重置设置", "用户帮助", "帮助支持", "SS_RESETSETTINGS", "regen",

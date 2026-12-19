@@ -77,6 +77,8 @@
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslValidationReport.cs" Link="Linked\Dsl\DslValidationReport.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslEngineeringGate.cs" Link="Linked\Dsl\DslEngineeringGate.cs" />
     <Compile Include="..\SteelStructureSuite\Services\Dsl\DslCapabilityCatalogExporter.cs" Link="Linked\Dsl\DslCapabilityCatalogExporter.cs" />
+    <!-- AI Modeling DSL Phase 2 (Headless Execution Context) -->
+    <Compile Include="..\SteelStructureSuite\Services\Dsl\DslExecutionContext.cs" Link="Linked\Dsl\DslExecutionContext.cs" />
   </ItemGroup>
 
 

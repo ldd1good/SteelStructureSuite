@@ -175,6 +175,10 @@
     <Compile Include="Services\Dsl\DslValidationReport.cs" />
     <Compile Include="Services\Dsl\DslEngineeringGate.cs" />
     <Compile Include="Services\Dsl\DslCapabilityCatalogExporter.cs" />
+    <!-- AI Modeling DSL Phase 2 (CAD Transaction Executor & Commands) -->
+    <Compile Include="Services\Dsl\DslExecutionContext.cs" />
+    <Compile Include="Services\Dsl\Cad\DslCadExecutor.cs" />
+    <Compile Include="Commands\DslCommands.cs" />
 
     <!-- 5. Ribbon (顶部功能区构建器) -->
     <Compile Include="Ribbon\SteelRibbonBuilder.cs" />
