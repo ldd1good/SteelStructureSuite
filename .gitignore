@@ -154,6 +154,8 @@ _test*/
 
 # AutoCAD 临时图纸
 _.PlantLoadTP.dwg
+# 一律忽略 *.dwg（防止 Drawing1.dwg 之类 AutoCAD 自动保存的临时图误提交）
+*.dwg
 
 # 文档图片自动生成中间产物（由 tools/Update-DocImages.ps1 生成）
 _gallery/
