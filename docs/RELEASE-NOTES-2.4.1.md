@@ -33,8 +33,8 @@
 | `SteelStructureSuite.DslCli/` | Windows x64 / .NET 8 | AI 无头 CLI（catalog/validate/apply/diff） |
 
 ```text
-1f61fbba0a19bb8eb8781b0885c0ac84dda7b157eeda886c0d9bce835cce7b11  SteelStructureSuite-2.4.1-setup.exe
-0cd13eb6943b4626e75803f70b44dc93c6919ef9da081cd1dd4424c9a4d08b12  SteelStructureSuite-bundle-2.4.1.zip
+327106da47a5b934c631d263a5570e76b53a95cd2fb2f72420411e411a516a6b  SteelStructureSuite-2.4.1-setup.exe
+7fa09553921c79cd5699c117439c4ce5fa5da0f8dbdbcc7ed341c74b677ee964  SteelStructureSuite-bundle-2.4.1.zip
 b09a93c25057e8e801e92d6fd878e01e4a0b42f1046318b312353c4dac33361e  SteelStructureSuite-ZWCAD-2.4.1-setup.exe
 ```
 
@@ -75,8 +75,8 @@ Releases **SteelStructureSuite 2.4.1**: introduces the **AI modeling DSL (SteelS
 | `SteelStructureSuite.DslCli/` | Windows x64 / .NET 8 | Headless AI CLI |
 
 ```text
-1f61fbba0a19bb8eb8781b0885c0ac84dda7b157eeda886c0d9bce835cce7b11  SteelStructureSuite-2.4.1-setup.exe
-0cd13eb6943b4626e75803f70b44dc93c6919ef9da081cd1dd4424c9a4d08b12  SteelStructureSuite-bundle-2.4.1.zip
+327106da47a5b934c631d263a5570e76b53a95cd2fb2f72420411e411a516a6b  SteelStructureSuite-2.4.1-setup.exe
+7fa09553921c79cd5699c117439c4ce5fa5da0f8dbdbcc7ed341c74b677ee964  SteelStructureSuite-bundle-2.4.1.zip
 b09a93c25057e8e801e92d6fd878e01e4a0b42f1046318b312353c4dac33361e  SteelStructureSuite-ZWCAD-2.4.1-setup.exe
 ```
 
