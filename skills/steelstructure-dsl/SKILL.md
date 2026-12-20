@@ -1,3 +1,7 @@
+﻿---
+name: steelstructure-dsl
+description: SteelStructureSuite AI 建模 DSL（SteelStructureDSL v1.0）使用技能。当用户要求"用 DSL 建模/生成构件/批量建模/增量改图"、需要调用 SteelStructureSuite.DslCli 无头 CLI（catalog/validate/apply/diff）生成并校验 DSL JSON、或要在 AutoCAD/ZWCAD 中通过 SS_DSL_APPLY 执行 AI 生成的参数化构件（156 类）与深化节点（51 类）建模时使用。基于能力清单（capability-index）选型与参数边界生成，经工程门禁与 ≤2 轮自修复闭环保证 DSL 可执行。
+---
 # Skill: steelstructure-dsl
 
 用 SteelStructureSuite 的 AI 建模 DSL（SteelStructureDSL v1.0）生成、校验、修复并执行钢结构建模任务。当用户要求"用 DSL 建模"、"AI 生成构件/节点/轴网"、"批量建模"、"改图/增量更新"时使用本 skill。
