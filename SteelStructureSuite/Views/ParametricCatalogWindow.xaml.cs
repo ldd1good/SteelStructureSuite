@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -134,9 +134,37 @@ namespace SteelStructureSuite.Views
                         Tag = group.GroupId,
                         FontWeight = FontWeights.SemiBold
                     };
+
+                    // 当行业分组内包含多个细分子分类（如管道支吊架 5 大子分类）时，自动挂接二级子分类树节点
+                    var subBuckets = matched
+                        .GroupBy(e => ComponentStandardRegistry.ExtractSubCategoryLabel(e.SubGroup, group.Title), StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    if (subBuckets.Count > 1)
+                    {
+                        foreach (var bucket in subBuckets)
+                        {
+                            string subTag = "SUB:" + group.GroupId + "|" + bucket.Key;
+                            var subNode = new TreeViewItem
+                            {
+                                Header = $"{bucket.Key}（{bucket.Count()}）",
+                                Tag = subTag,
+                                FontWeight = FontWeights.Normal
+                            };
+                            groupNode.Items.Add(subNode);
+                            if (string.Equals(_activeGroupId, subTag, StringComparison.OrdinalIgnoreCase))
+                            {
+                                groupNode.IsExpanded = true;
+                                nodeToSelect = subNode;
+                            }
+                        }
+                    }
+
                     allNode.Items.Add(groupNode);
                     if (string.Equals(_activeGroupId, group.GroupId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        groupNode.IsExpanded = true;
                         nodeToSelect = groupNode;
+                    }
                 }
             }
 
@@ -168,6 +196,27 @@ namespace SteelStructureSuite.Views
                     .SelectMany(g => g.Items)
                     .GroupBy(e => e.CommandName, StringComparer.OrdinalIgnoreCase)
                     .Select(g => g.First());
+            }
+            else if (_activeGroupId.StartsWith("SUB:", StringComparison.OrdinalIgnoreCase))
+            {
+                string payload = _activeGroupId.Substring(4);
+                int sep = payload.IndexOf('|');
+                if (sep > 0 && sep + 1 < payload.Length)
+                {
+                    string grpId = payload.Substring(0, sep);
+                    string subLabel = payload.Substring(sep + 1);
+                    RibbonMenuGroupSpec grp = _catalogGroups.FirstOrDefault(
+                        g => string.Equals(g.GroupId, grpId, StringComparison.OrdinalIgnoreCase));
+                    source = (grp?.Items ?? Enumerable.Empty<StandardCatalogEntry>())
+                        .Where(e => string.Equals(
+                            ComponentStandardRegistry.ExtractSubCategoryLabel(e.SubGroup, grp?.Title),
+                            subLabel,
+                            StringComparison.OrdinalIgnoreCase));
+                }
+                else
+                {
+                    source = Enumerable.Empty<StandardCatalogEntry>();
+                }
             }
             else
             {

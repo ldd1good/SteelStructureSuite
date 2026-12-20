@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
@@ -214,7 +214,15 @@ namespace SteelStructureSuite.Domain.Models
             StructureType == ParametricStructureType.PipeSingleRodHanger ||
             StructureType == ParametricStructureType.PipeDoubleRodHanger ||
             StructureType == ParametricStructureType.PipeTrunnionSupport ||
-            StructureType == ParametricStructureType.PipeAdjustableSupport;
+            StructureType == ParametricStructureType.PipeAdjustableSupport ||
+            StructureType == ParametricStructureType.PipeSpringHanger ||
+            StructureType == ParametricStructureType.PipeConstantSpringHanger ||
+            StructureType == ParametricStructureType.PipeGuideStopSupport ||
+            StructureType == ParametricStructureType.PipeAnchorFixedSupport ||
+            StructureType == ParametricStructureType.PipeSlidingPtfeShoe ||
+            StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport ||
+            StructureType == ParametricStructureType.PipeRiserClampSupport ||
+            StructureType == ParametricStructureType.PipeSwayBraceSnubber;
         public double FrameXx { get; set; } = 1.0;
         public double FrameXy { get; set; }
         public double FrameXz { get; set; }
@@ -305,6 +313,14 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.PipeDoubleRodHanger: return "双杆管道吊架 (25S402)";
                     case ParametricStructureType.PipeTrunnionSupport: return "管道耳轴支腿 (F2/F3)";
                     case ParametricStructureType.PipeAdjustableSupport: return "可调管道支架 (H1/H2)";
+                    case ParametricStructureType.PipeSpringHanger: return "可变弹簧支吊架 (VS/TD)";
+                    case ParametricStructureType.PipeConstantSpringHanger: return "恒力弹簧支吊架 (PH/LH)";
+                    case ParametricStructureType.PipeGuideStopSupport: return "导向限位管架 (J1/J2/J3)";
+                    case ParametricStructureType.PipeAnchorFixedSupport: return "刚性固定管架 (G1/G2/J8)";
+                    case ParametricStructureType.PipeSlidingPtfeShoe: return "PTFE滑动管托 (E1/E2)";
+                    case ParametricStructureType.PipeCryogenicInsulatedSupport: return "保冷隔热管托 (E6/E7)";
+                    case ParametricStructureType.PipeRiserClampSupport: return "垂直立管管夹 (F1/F4)";
+                    case ParametricStructureType.PipeSwayBraceSnubber: return "刚性拉撑防振架 (A6/B4)";
                     case ParametricStructureType.VesselSupport: return "卧式容器鞍式支座";
                     case ParametricStructureType.TowerCircularPlatform: return "塔器环形检修平台(HG/T)";
                     case ParametricStructureType.VerticalVesselSkirt: return "立式塔器钢裙座(NB/T)";
@@ -448,6 +464,14 @@ namespace SteelStructureSuite.Domain.Models
                     case ParametricStructureType.PipeDoubleRodHanger:
                     case ParametricStructureType.PipeTrunnionSupport:
                     case ParametricStructureType.PipeAdjustableSupport:
+                    case ParametricStructureType.PipeSpringHanger:
+                    case ParametricStructureType.PipeConstantSpringHanger:
+                    case ParametricStructureType.PipeGuideStopSupport:
+                    case ParametricStructureType.PipeAnchorFixedSupport:
+                    case ParametricStructureType.PipeSlidingPtfeShoe:
+                    case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    case ParametricStructureType.PipeRiserClampSupport:
+                    case ParametricStructureType.PipeSwayBraceSnubber:
                         return "管道支吊架";
                     case ParametricStructureType.PlatformAssembly:
                     case ParametricStructureType.ColumnRowAssembly:
@@ -750,10 +774,18 @@ namespace SteelStructureSuite.Domain.Models
                 case ParametricStructureType.PipeDoubleRodHanger:
                 case ParametricStructureType.PipeTrunnionSupport:
                 case ParametricStructureType.PipeAdjustableSupport:
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                case ParametricStructureType.PipeSwayBraceSnubber:
                 {
-                    string clampTxt = PipeClamp == PipeClampType.None
-                        ? string.Empty
-                        : $" DN{PipeNominalDia:0}×{Math.Max(1, PipeCount)}";
+                    string clampTxt = PipeNominalDia > 0
+                        ? $" DN{PipeNominalDia:0}×{Math.Max(1, PipeCount)}"
+                        : string.Empty;
                     return $"{StructureTypeDisplayName} L={Span:0.#}×H={Height:0.#}{clampTxt} ({BeamSection})";
                 }
                 case ParametricStructureType.ArcSteelMember:
@@ -933,6 +965,62 @@ namespace SteelStructureSuite.Domain.Models
                         new StructurePresetItem { Name = "轻型 DN100~DN150 可调支架 (P76x4, H=400)", Span = 300, Length = 200, Height = 400, SubHeight = 100, ColSec = "P76x4", BeamSec = "P76x4", BraceSec = "L50x50x5", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.None, PipeNominalDia = 150, PipeCount = 1 },
                         new StructurePresetItem { Name = "标准 DN200 可调支架 (P89x4, H=500)", Span = 300, Length = 200, Height = 500, SubHeight = 100, ColSec = "P89x4", BeamSec = "P89x4", BraceSec = "L50x50x5", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.None, PipeNominalDia = 200, PipeCount = 1 },
                         new StructurePresetItem { Name = "重型 DN300 可调支架 (P114x4.5, H=650)", Span = 300, Length = 200, Height = 650, SubHeight = 100, ColSec = "P114x4.5", BeamSec = "P114x4.5", BraceSec = "L63x63x6", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.None, PipeNominalDia = 300, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeSpringHanger:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "VS30/TD30 轻型 DN150 可变弹簧 (H=1200)", Span = 450, Length = 280, Height = 1200, SubHeight = 200, ColSec = "P114x4.5", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WallExpansionPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "VS60/TD60 标准 DN200 可变弹簧 (H=1400)", Span = 500, Length = 320, Height = 1400, SubHeight = 250, ColSec = "P140x5", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WallExpansionPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 200, PipeCount = 1 },
+                        new StructurePresetItem { Name = "VS90/TD90 重型 DN300 可变弹簧 (H=1800)", Span = 600, Length = 380, Height = 1800, SubHeight = 300, ColSec = "P168x6", BeamSec = "C14a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WallChemicalPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 300, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeConstantSpringHanger:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "PH/LH 轻型 DN200 恒力弹簧 (H=1500)", Span = 550, Length = 360, Height = 1500, SubHeight = 260, ColSec = "P140x5", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WallExpansionPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 200, PipeCount = 1 },
+                        new StructurePresetItem { Name = "PH/LH 标准 DN300 恒力弹簧 (H=1800)", Span = 650, Length = 420, Height = 1800, SubHeight = 320, ColSec = "P168x6", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WallChemicalPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 300, PipeCount = 1 },
+                        new StructurePresetItem { Name = "PH/LH 重型 DN450 恒力弹簧 (H=2200)", Span = 800, Length = 500, Height = 2200, SubHeight = 400, ColSec = "P219x7", BeamSec = "C20a", BraceSec = "L90x90x7", SupportRoot = SupportRootType.WallChemicalPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 450, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeGuideStopSupport:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "J1/J2 标准 DN150 导向限位管架 (B=420×L=320)", Span = 420, Length = 320, Height = 160, SubHeight = 14, ColSec = "L75x75x6", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.None, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "J2/J3 中型 DN250 双向导向管架 (B=540×L=380)", Span = 540, Length = 380, Height = 200, SubHeight = 16, ColSec = "L90x90x7", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.None, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "J3 重型 DN400 限位挡块管架 (B=720×L=450)", Span = 720, Length = 450, Height = 240, SubHeight = 20, ColSec = "L100x100x8", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.None, PipeNominalDia = 400, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "G1/G2 轻型 DN150 固定管架 (B=450×L=360)", Span = 450, Length = 360, Height = 220, SubHeight = 16, ColSec = "HW150x150x7x10", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "G2/J8 标准 DN250 刚性固定管架 (B=560×L=420)", Span = 560, Length = 420, Height = 260, SubHeight = 20, ColSec = "HW200x200x8x12", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "J8 重型 DN400 强固定支座 (B=760×L=520)", Span = 760, Length = 520, Height = 320, SubHeight = 24, ColSec = "HW250x250x9x14", BeamSec = "C20a", BraceSec = "L90x90x7", SupportRoot = SupportRootType.GroundAnchorPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 400, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "E1/E2 轻型 DN150 PTFE滑动管托 (L=360×H=150)", Span = 320, Length = 360, Height = 150, SubHeight = 12, ColSec = "C10", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.None, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "E1/E2 标准 DN250 PTFE滑动管托 (L=450×H=180)", Span = 420, Length = 450, Height = 180, SubHeight = 14, ColSec = "C12.6", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.None, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "E2 重型 DN400 PTFE低摩擦管托 (L=560×H=220)", Span = 560, Length = 560, Height = 220, SubHeight = 18, ColSec = "C16a", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.None, PipeNominalDia = 400, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "E6/E7 轻型 DN150 PIR保冷管托 (隔热100mm)", Span = 360, Length = 380, Height = 200, SubHeight = 100, ColSec = "C10", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "E6/E7 标准 DN250 深冷保冷管托 (隔热120mm)", Span = 480, Length = 460, Height = 240, SubHeight = 120, ColSec = "C12.6", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "E7 重型 DN400 LNG保冷管托 (隔热150mm)", Span = 640, Length = 560, Height = 280, SubHeight = 150, ColSec = "C16a", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 400, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeRiserClampSupport:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "F1/F4 轻型 DN150 立管承重管夹 (B=560)", Span = 560, Length = 260, Height = 120, SubHeight = 14, ColSec = "C10", BeamSec = "C10", BraceSec = "L50x50x5", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "F1/F4 标准 DN250 立管承重管夹 (B=720)", Span = 720, Length = 320, Height = 150, SubHeight = 16, ColSec = "C12.6", BeamSec = "C12.6", BraceSec = "L63x63x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "F4 重型 DN400 双耳立管支架 (B=920)", Span = 920, Length = 420, Height = 180, SubHeight = 20, ColSec = "C16a", BeamSec = "C16a", BraceSec = "L75x75x6", SupportRoot = SupportRootType.WeldedToSteel, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 400, PipeCount = 1 }
+                    };
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                    return new List<StructurePresetItem>
+                    {
+                        new StructurePresetItem { Name = "A6/B4 轻型 DN150 刚性拉撑 (L=1200)", Span = 1200, Length = 260, Height = 300, SubHeight = 16, ColSec = "P60x4", BeamSec = "C10", BraceSec = "P60x4", SupportRoot = SupportRootType.WallExpansionPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 150, PipeCount = 1 },
+                        new StructurePresetItem { Name = "A6/B4 标准 DN250 刚性防振拉撑 (L=1600)", Span = 1600, Length = 320, Height = 360, SubHeight = 20, ColSec = "P89x5", BeamSec = "C12.6", BraceSec = "P89x5", SupportRoot = SupportRootType.WallExpansionPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 250, PipeCount = 1 },
+                        new StructurePresetItem { Name = "A6/B4 重型 DN400 阻尼拉撑架 (L=2000)", Span = 2000, Length = 400, Height = 420, SubHeight = 24, ColSec = "P114x6", BeamSec = "C16a", BraceSec = "P114x6", SupportRoot = SupportRootType.WallChemicalPlate, PipeClamp = PipeClampType.DoubleBoltClamp, PipeNominalDia = 400, PipeCount = 1 }
                     };
                 default:
                     return new List<StructurePresetItem>

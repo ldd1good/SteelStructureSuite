@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -240,6 +240,78 @@ namespace SteelStructureSuite.Domain.Standards
         /// 构建按工程工作流排序的 6 大零冗余优化面板：
         /// 1. 轴网与建模  2. 编辑与辅助  3. 节点深化  4. 算量出图  5. 库与管理  6. 帮助与系统
         /// </summary>
+        /// <summary>
+        /// 将行业分组 GroupId 映射到对应的参数化构件库入口命令（供 Ribbon「行业分类」直接定位打开）。
+        /// 未单独定义 SS_CAT_* 的行业分组安全回退至统一构件库命令 SS_PARAM_CATALOG。
+        /// </summary>
+        public static string ResolveCatalogCommandForGroup(string groupId)
+        {
+            if (string.IsNullOrWhiteSpace(groupId)) return "SS_PARAM_CATALOG";
+            switch (groupId.Trim().ToUpperInvariant())
+            {
+                case "GRP_STEEL_DRAW": return "SS_CAT_STEEL";
+                case "GRP_FRAMES_TRUSSES": return "SS_CAT_FRAME";
+                case "GRP_PLATFORMS_STAIRS": return "SS_CAT_PLATFORM";
+                case "GRP_PIPE_SUPPORTS": return "SS_CAT_PIPE";
+                case "GRP_CHEMICAL_EQUIP": return "SS_CAT_CHEM";
+                case "GRP_POWER_METALLURGY": return "SS_CAT_POWER";
+                case "GRP_SPECIAL_INDUSTRIAL": return "SS_CAT_SPECIAL";
+                case "GRP_ZONE_ASSEMBLIES": return "SS_CAT_ZONE";
+                default:
+                    if (groupId.Trim().StartsWith("GRP_CONN_", StringComparison.OrdinalIgnoreCase))
+                        return "SS_CONN_CATALOG";
+                    return "SS_PARAM_CATALOG";
+            }
+        }
+
+        /// <summary>
+        /// 返回管道支吊架分组（GRP_PIPE_SUPPORTS）下的细分子分类字典（子分类显示名 -> 构件列表）。
+        /// </summary>
+        public static IReadOnlyList<KeyValuePair<string, List<StandardCatalogEntry>>> GetPipeSupportSubCategories()
+        {
+            var panels = BuildOptimizedMenuPanels();
+            var pipeGroup = panels
+                .Where(p => p.PanelId == "PANEL_PARAMETRIC")
+                .SelectMany(p => p.Groups)
+                .FirstOrDefault(g => string.Equals(g.GroupId, "GRP_PIPE_SUPPORTS", StringComparison.OrdinalIgnoreCase));
+
+            var result = new List<KeyValuePair<string, List<StandardCatalogEntry>>>();
+            if (pipeGroup?.Items == null) return result;
+
+            var orderedKeys = new List<string>();
+            var map = new Dictionary<string, List<StandardCatalogEntry>>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (StandardCatalogEntry entry in pipeGroup.Items)
+            {
+                if (entry == null || !entry.StructureType.HasValue) continue;
+                string sub = ExtractSubCategoryLabel(entry.SubGroup, pipeGroup.Title);
+                if (!map.TryGetValue(sub, out List<StandardCatalogEntry> bucket))
+                {
+                    bucket = new List<StandardCatalogEntry>();
+                    map[sub] = bucket;
+                    orderedKeys.Add(sub);
+                }
+                bucket.Add(entry);
+            }
+
+            foreach (string key in orderedKeys)
+            {
+                result.Add(new KeyValuePair<string, List<StandardCatalogEntry>>(key, map[key]));
+            }
+            return result;
+        }
+
+        public static string ExtractSubCategoryLabel(string subGroup, string fallbackGroupTitle)
+        {
+            if (string.IsNullOrWhiteSpace(subGroup)) return fallbackGroupTitle ?? string.Empty;
+            int idx = subGroup.IndexOf(" - ", StringComparison.Ordinal);
+            if (idx >= 0 && idx + 3 < subGroup.Length)
+            {
+                return subGroup.Substring(idx + 3).Trim();
+            }
+            return subGroup.Trim();
+        }
+
         public static List<RibbonMenuPanelSpec> BuildOptimizedMenuPanels()
         {
             return new List<RibbonMenuPanelSpec>
@@ -1375,93 +1447,93 @@ namespace SteelStructureSuite.Domain.Standards
                     "附着于设备/框架侧面的双斜撑悬挑检修平台，含斜撑托架、花纹钢板面层与 1100mm 护栏。",
                     false, true, ParametricStructureType.CantileverInspectionPlatform, null, "GB 50017-2017"),
 
-                // ==================== 四、管道支吊架（18 类：原加劲管托 + 原 9 类 + 新增 8 类） ====================
-                Entry("STRUCT_PIPE_SHOE", "加劲管托", "参数化构件", "管道支吊架", "SS_PIPESHOE", "pipeshoe",
+                // ==================== 四、管道支吊架（18 类，细分 5 大工程子分类） ====================
+                Entry("STRUCT_PIPE_SHOE", "加劲管托", "参数化构件", "管道支吊架 - 管托滑移与拉撑防振", "SS_PIPESHOE", "pipeshoe",
                     "HG/T 21629-2021", "A1~A14 / E1~E4",
                     "化工及热力管道焊接/管夹式加劲管托，含弧形鞍板、腹板肋板与底滑板。",
                     true, true, ParametricStructureType.PipeShoeSupport, null, "SH/T 3073-2016"),
 
-                Entry("STRUCT_PS_CANTILEVER", "悬臂管架", "参数化构件", "管道支吊架", "SS_PS_CANTILEVER", "ps_cantilever",
+                Entry("STRUCT_PS_CANTILEVER", "悬臂管架", "参数化构件", "管道支吊架 - 刚性型钢管架", "SS_PS_CANTILEVER", "ps_cantilever",
                     "HG/T 21629-2021", "D2 / D3 / G11",
                     "附墙或附柱悬臂型钢管道支架，支持生根锚板、加劲肋与 U 形管卡参数化配置。",
                     false, true, ParametricStructureType.PipeCantileverSupport, null, "25S402"),
 
-                Entry("STRUCT_PS_TRIANGLE", "三角管架", "参数化构件", "管道支吊架", "SS_PS_TRIANGLE", "ps_triangle",
+                Entry("STRUCT_PS_TRIANGLE", "三角管架", "参数化构件", "管道支吊架 - 刚性型钢管架", "SS_PS_TRIANGLE", "ps_triangle",
                     "HG/T 21629-2021", "D5 / D6 / G12",
                     "带斜撑的三角形悬臂管架，支持上斜撑与下斜撑切换，适合中大口径管道承重。",
                     false, true, ParametricStructureType.PipeTriangularSupport, null, "25S402"),
 
-                Entry("STRUCT_PS_LFRAME", "L形/倒L架", "参数化构件", "管道支吊架", "SS_PS_LFRAME", "ps_lframe",
+                Entry("STRUCT_PS_LFRAME", "L形/倒L架", "参数化构件", "管道支吊架 - 刚性型钢管架", "SS_PS_LFRAME", "ps_lframe",
                     "HG/T 21629-2021", "D7 / G13",
                     "落地式 L 形与悬吊式倒 L 形管道支架，适用于单管或双管侧向生根支撑。",
                     false, true, ParametricStructureType.PipeLFrameSupport, null, "25S402"),
 
-                Entry("STRUCT_PS_TFRAME", "T形/倒T架", "参数化构件", "管道支吊架", "SS_PS_TFRAME", "ps_tframe",
+                Entry("STRUCT_PS_TFRAME", "T形/倒T架", "参数化构件", "管道支吊架 - 刚性型钢管架", "SS_PS_TFRAME", "ps_tframe",
                     "HG/T 21629-2021", "D12 / G4",
                     "单立柱双侧悬臂 T 形/倒 T 形管道支架，适用于管廊多根并行管道对称支承。",
                     false, true, ParametricStructureType.PipeTFrameSupport, null, "25S402"),
 
-                Entry("STRUCT_PS_PORTAL", "门形/倒门架", "参数化构件", "管道支吊架", "SS_PS_PORTAL", "ps_portal",
+                Entry("STRUCT_PS_PORTAL", "门形/倒门架", "参数化构件", "管道支吊架 - 刚性型钢管架", "SS_PS_PORTAL", "ps_portal",
                     "HG/T 21629-2021", "D8 / D13 / D20 / G5 / G6 / G14",
                     "双柱门形落地管架与倒门形悬吊管架，适用于多管成排布置与重荷载支承。",
                     false, true, ParametricStructureType.PipePortalSupport, null, "25S402"),
 
-                Entry("STRUCT_PS_RODHANGER", "单杆吊架", "参数化构件", "管道支吊架", "SS_PS_RODHANGER", "ps_rod",
+                Entry("STRUCT_PS_RODHANGER", "单杆吊架", "参数化构件", "管道支吊架 - 吊架与立管支架", "SS_PS_RODHANGER", "ps_rod",
                     "25S402", "C1 / HG/T 21629-2021 C1~C3",
                     "单拉杆刚性管道吊架，配光滑旋转抱箍、花篮螺丝与上部梁夹/焊接吊耳。",
                     false, true, ParametricStructureType.PipeSingleRodHanger, null, "HG/T 21629-2021", "GB/T 17116.1-2018"),
 
-                Entry("STRUCT_PS_DOUBLEROD", "双杆吊架", "参数化构件", "管道支吊架", "SS_PS_DOUBLEROD", "ps_double",
+                Entry("STRUCT_PS_DOUBLEROD", "双杆吊架", "参数化构件", "管道支吊架 - 吊架与立管支架", "SS_PS_DOUBLEROD", "ps_double",
                     "25S402", "C7 / HG/T 21629-2021 C7~C9",
                     "双拉杆秋千式横担管道吊架，抗侧向摆动能力强，适用于成排或大口径管道悬吊。",
                     false, true, ParametricStructureType.PipeDoubleRodHanger, null, "HG/T 21629-2021", "GB/T 17116.1-2018"),
 
-                Entry("STRUCT_PS_TRUNNION", "耳轴支腿", "参数化构件", "管道支吊架", "SS_PS_TRUNNION", "ps_trunnion",
+                Entry("STRUCT_PS_TRUNNION", "耳轴支腿", "参数化构件", "管道支吊架 - 吊架与立管支架", "SS_PS_TRUNNION", "ps_trunnion",
                     "HG/T 21629-2021", "F2 / F3",
                     "直管底焊或弯头假管耳轴圆管支腿，配补强垫板与底板，适合大口径高温管道。",
                     false, true, ParametricStructureType.PipeTrunnionSupport, null, "SH/T 3073-2016"),
 
-                Entry("STRUCT_PS_ADJUSTABLE", "可调支架", "参数化构件", "管道支吊架", "SS_PS_ADJUSTABLE", "ps_adjust",
+                Entry("STRUCT_PS_ADJUSTABLE", "可调支架", "参数化构件", "管道支吊架 - 管托滑移与拉撑防振", "SS_PS_ADJUSTABLE", "ps_adjust",
                     "HG/T 21629-2021", "H1 / H2",
                     "带丝杠或套管微调机构的可调管道支座，配光滑弧形托板，便于现场安装找平。",
                     false, true, ParametricStructureType.PipeAdjustableSupport, null, "SH/T 3073-2016"),
 
-                Entry("STRUCT_PS_SPRING", "可变弹簧", "参数化构件", "管道支吊架", "SS_PS_SPRING", "ps_rod",
+                Entry("STRUCT_PS_SPRING", "可变弹簧", "参数化构件", "管道支吊架 - 弹簧支吊架", "SS_PS_SPRING", "ps_rod",
                     "GB/T 17116.2-2018", "第5~6章 / VS/TD 系列 / NB/T 47039-2013",
                     "可变弹簧支吊架选型与校核，自动计算冷/热态荷载、刚度、荷载变化率与位移余量。",
                     true, true, ParametricStructureType.PipeSpringHanger, null, "NB/T 47039-2013", "SH/T 3073-2016"),
 
-                Entry("STRUCT_PS_CONSTSPRING", "恒力弹簧", "参数化构件", "管道支吊架", "SS_PS_CONSTSPRING", "ps_double",
+                Entry("STRUCT_PS_CONSTSPRING", "恒力弹簧", "参数化构件", "管道支吊架 - 弹簧支吊架", "SS_PS_CONSTSPRING", "ps_double",
                     "GB/T 17116.2-2018", "第7章 / PH/LH 系列",
                     "大热位移管道恒力弹簧支吊架，校验恒定度偏差、总行程余量与拉杆强度并出详图。",
                     true, true, ParametricStructureType.PipeConstantSpringHanger, null, "SH/T 3073-2016", "DL/T 5366-2014"),
 
-                Entry("STRUCT_PS_GUIDE", "导向限位", "参数化构件", "管道支吊架", "SS_PS_GUIDE", "ps_portal",
+                Entry("STRUCT_PS_GUIDE", "导向限位", "参数化构件", "管道支吊架 - 导向与固定支座", "SS_PS_GUIDE", "ps_portal",
                     "HG/T 21629-2021", "J1 / J2 / J3",
                     "控制管道轴向或横向热膨胀方向的导向与限位管架，验算挡板抗剪抗弯及焊缝承载力。",
                     true, true, ParametricStructureType.PipeGuideStopSupport, null, "SH/T 3073-2016", "GB 50017-2017"),
 
-                Entry("STRUCT_PS_ANCHOR", "固定管架", "参数化构件", "管道支吊架", "SS_PS_ANCHOR", "ps_portal",
+                Entry("STRUCT_PS_ANCHOR", "固定管架", "参数化构件", "管道支吊架 - 导向与固定支座", "SS_PS_ANCHOR", "ps_portal",
                     "HG/T 21629-2021", "G1 / G2 / J8",
                     "承受管道三向推力与弯矩的刚性固定管架，执行组合应力、焊缝与锚固拉剪复核。",
                     true, true, ParametricStructureType.PipeAnchorFixedSupport, null, "SH/T 3073-2016", "GB 50017-2017"),
 
-                Entry("STRUCT_PS_PTFE", "PTFE滑托", "参数化构件", "管道支吊架", "SS_PS_PTFE", "pipeshoe",
+                Entry("STRUCT_PS_PTFE", "PTFE滑托", "参数化构件", "管道支吊架 - 管托滑移与拉撑防振", "SS_PS_PTFE", "pipeshoe",
                     "HG/T 21629-2021", "E1 / E2",
                     "聚四氟乙烯（PTFE）配不锈钢镜面板低摩擦滑动管托，验算面压与热位移滑移余量。",
                     true, true, ParametricStructureType.PipeSlidingPtfeShoe, null, "SH/T 3073-2016", "GB 50017-2017"),
 
-                Entry("STRUCT_PS_CRYO", "保冷管托", "参数化构件", "管道支吊架", "SS_PS_CRYO", "pipeshoe",
+                Entry("STRUCT_PS_CRYO", "保冷管托", "参数化构件", "管道支吊架 - 管托滑移与拉撑防振", "SS_PS_CRYO", "pipeshoe",
                     "SH/T 3073-2016", "第7.3节 / HG/T 21629-2021 E6/E7",
                     "深冷/保冷管道高密度 PIR/红松木保冷管托，校核保冷块抗压强度与防冷桥热流密度。",
                     true, true, ParametricStructureType.PipeCryogenicInsulatedSupport, null, "HG/T 21629-2021", "GB/T 8175-2008"),
 
-                Entry("STRUCT_PS_RISER", "立管管夹", "参数化构件", "管道支吊架", "SS_PS_RISER", "ps_trunnion",
+                Entry("STRUCT_PS_RISER", "立管管夹", "参数化构件", "管道支吊架 - 吊架与立管支架", "SS_PS_RISER", "ps_trunnion",
                     "HG/T 21629-2021", "F1 / F4 / 25S402",
                     "垂直立管承重管夹与防滑挡块支架，验算管夹环拉弯、螺栓抗剪及支耳局部承压。",
                     true, true, ParametricStructureType.PipeRiserClampSupport, null, "25S402", "GB 50017-2017"),
 
-                Entry("STRUCT_PS_SWAYBRACE", "刚性拉撑", "参数化构件", "管道支吊架", "SS_PS_SWAYBRACE", "ps_adjust",
+                Entry("STRUCT_PS_SWAYBRACE", "刚性拉撑", "参数化构件", "管道支吊架 - 管托滑移与拉撑防振", "SS_PS_SWAYBRACE", "ps_adjust",
                     "GB/T 17116.1-2018", "第5~6章 / A6/B4",
                     "管道刚性拉撑与防振阻尼支架，执行长细比压杆稳定、球铰销轴抗剪与动荷载校核。",
                     true, true, ParametricStructureType.PipeSwayBraceSnubber, null, "SH/T 3073-2016", "GB 50017-2017"),

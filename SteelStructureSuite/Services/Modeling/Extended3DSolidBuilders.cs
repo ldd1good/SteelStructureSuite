@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -121,7 +121,69 @@ namespace SteelStructureSuite.Services.Modeling
                 if (!id.IsNull) createdIds.Add(id);
             }
 
+            // 将同一管道支吊架的全部三维零件自动编入可选中 AutoCAD Group，避免模型空间散落独立实体块（不改变 XData 格式）
+            if (createdIds.Count > 1)
+            {
+                GroupCreatedEntities(db, tr, createdIds,
+                    "SS_PS_" + supportId + "_" + Guid.NewGuid().ToString("N").Substring(0, 6),
+                    $"管道支吊架 {supportId} ({modelCode})");
+            }
+
             return createdIds;
+        }
+
+        private static void GroupCreatedEntities(
+            Database db,
+            Transaction tr,
+            List<ObjectId> entityIds,
+            string baseGroupName,
+            string description)
+        {
+            if (db == null || tr == null || entityIds == null || entityIds.Count <= 1) return;
+            try
+            {
+                DBDictionary groupDict = (DBDictionary)tr.GetObject(db.GroupDictionaryId, OpenMode.ForWrite);
+                string safeName = SanitizeGroupName(baseGroupName);
+                if (groupDict.Contains(safeName))
+                {
+                    safeName = safeName + "_" + Guid.NewGuid().ToString("N").Substring(0, 4);
+                }
+
+                var grp = new Group(description ?? safeName, true);
+                groupDict.SetAt(safeName, grp);
+                tr.AddNewlyCreatedDBObject(grp, true);
+
+                var idCol = new ObjectIdCollection();
+                for (int i = 0; i < entityIds.Count; i++)
+                {
+                    if (!entityIds[i].IsNull) idCol.Add(entityIds[i]);
+                }
+                if (idCol.Count > 0)
+                {
+                    grp.Append(idCol);
+                }
+            }
+            catch
+            {
+                // 编组失败不影响已生成的三维实体提交
+            }
+        }
+
+        private static string SanitizeGroupName(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "SS_PS_GRP";
+            var chars = new char[raw.Length];
+            int idx = 0;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')
+                    chars[idx++] = c;
+                else
+                    chars[idx++] = '_';
+            }
+            string s = new string(chars, 0, idx).Trim('_');
+            return string.IsNullOrEmpty(s) ? "SS_PS_GRP" : s;
         }
 
         // 44. 可变弹簧支吊架 (VS/TD): 弹簧筒 + 顶底法兰 + 内部弹簧环 + 上下吊杆 + 花篮螺母 + 双螺栓管卡

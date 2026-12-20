@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -5710,6 +5710,62 @@ namespace SteelStructureSuite.Commands
                     p.SupportRoot = SupportRootType.GroundAnchorPlate;
                     p.PipeClamp = PipeClampType.None;
                     p.PipeNominalDia = 200; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeSpringHanger:
+                    p.Span = 500; p.Length = 320; p.Height = 1400; p.SubHeight = 250;
+                    p.ColumnSection = "P140x5"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 200; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeConstantSpringHanger:
+                    p.Span = 650; p.Length = 420; p.Height = 1800; p.SubHeight = 320;
+                    p.ColumnSection = "P168x6"; p.BeamSection = "C16a"; p.BraceSection = "L75x75x6";
+                    p.SupportRoot = SupportRootType.WallChemicalPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 300; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeGuideStopSupport:
+                    p.Span = 540; p.Length = 380; p.Height = 200; p.SubHeight = 16;
+                    p.ColumnSection = "L90x90x7"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.None;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                    p.Span = 560; p.Length = 420; p.Height = 260; p.SubHeight = 20;
+                    p.ColumnSection = "HW200x200x8x12"; p.BeamSection = "C16a"; p.BraceSection = "L75x75x6";
+                    p.SupportRoot = SupportRootType.GroundAnchorPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                    p.Span = 420; p.Length = 450; p.Height = 180; p.SubHeight = 14;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.None;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                    p.Span = 480; p.Length = 460; p.Height = 240; p.SubHeight = 120;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeRiserClampSupport:
+                    p.Span = 720; p.Length = 320; p.Height = 150; p.SubHeight = 16;
+                    p.ColumnSection = "C12.6"; p.BeamSection = "C12.6"; p.BraceSection = "L63x63x6";
+                    p.SupportRoot = SupportRootType.WeldedToSteel;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
+                    break;
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                    p.Span = 1600; p.Length = 320; p.Height = 360; p.SubHeight = 20;
+                    p.ColumnSection = "P89x5"; p.BeamSection = "C12.6"; p.BraceSection = "P89x5";
+                    p.SupportRoot = SupportRootType.WallExpansionPlate;
+                    p.PipeClamp = PipeClampType.DoubleBoltClamp;
+                    p.PipeNominalDia = 250; p.PipeCount = 1;
                     break;
                 case ParametricStructureType.ArcSteelMember:
                     p.Span = 1500; p.Length = 200; p.Height = 200; p.SubHeight = 90;

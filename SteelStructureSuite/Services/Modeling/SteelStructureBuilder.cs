@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.AutoCAD.Colors;
@@ -770,6 +770,14 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeDoubleRodHanger:
                 case ParametricStructureType.PipeTrunnionSupport:
                 case ParametricStructureType.PipeAdjustableSupport:
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                case ParametricStructureType.PipeSwayBraceSnubber:
                     PipeSupportBuilder.BuildPreviewWireframe(addSeg, colSec, beamSec, p);
                     break;
                 case ParametricStructureType.VesselSupport:
@@ -1826,6 +1834,14 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeDoubleRodHanger:
                 case ParametricStructureType.PipeTrunnionSupport:
                 case ParametricStructureType.PipeAdjustableSupport:
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                case ParametricStructureType.PipeSwayBraceSnubber:
                     PipeSupportBuilder.BuildParts(parts, colProf, beamProf, braceProf, p);
                     break;
                 case ParametricStructureType.ArcSteelMember:
@@ -5523,6 +5539,14 @@ namespace SteelStructureSuite.Services.Modeling
                 case ParametricStructureType.PipeDoubleRodHanger:
                 case ParametricStructureType.PipeTrunnionSupport:
                 case ParametricStructureType.PipeAdjustableSupport:
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                case ParametricStructureType.PipeRiserClampSupport:
+                case ParametricStructureType.PipeSwayBraceSnubber:
                     PipeSupportBuilder.CalculateBillItems(list, p, col, beam, brace, addRow, addPlate, ref seq);
                     break;
                 case ParametricStructureType.ArcSteelMember:

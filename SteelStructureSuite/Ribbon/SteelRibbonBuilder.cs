@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
@@ -258,17 +258,36 @@ namespace SteelStructureSuite.Ribbon
 
             foreach (RibbonMenuGroupSpec group in groups)
             {
+                string catCmd = ComponentStandardRegistry.ResolveCatalogCommandForGroup(group.GroupId);
                 var catItem = new RibbonMenuItem
                 {
                     Text = $"{group.Title} ({group.Items.Count})",
                     Image = RibbonIconFactory.Create(16, group.Glyph),
                     ShowImage = true,
+                    CommandParameter = FormatCommandParameter(catCmd),
+                    CommandHandler = new CadRibbonCommandHandler(),
                     ToolTip = new RibbonToolTip
                     {
                         Title = group.Title,
-                        Content = $"包含 {group.Items.Count} 项，悬停展开直接调用。"
+                        Content = $"包含 {group.Items.Count} 项：点击打开该行业构件库，或悬停展开直接调用。"
                     }
                 };
+
+                // 子菜单首项提供显式「打开该行业构件库」入口，规避部分 AutoCAD 版本点击父级子菜单头不触发命令的问题
+                catItem.Items.Add(new RibbonMenuItem
+                {
+                    Text = $"打开「{group.Title}」构件库...",
+                    Image = RibbonIconFactory.Create(16, "catalog"),
+                    ShowImage = true,
+                    CommandParameter = FormatCommandParameter(catCmd),
+                    CommandHandler = new CadRibbonCommandHandler(),
+                    ToolTip = new RibbonToolTip
+                    {
+                        Title = $"打开「{group.Title}」构件库",
+                        Content = $"在参数化构件库窗口中直接定位到「{group.Title}」分类。",
+                        Command = catCmd
+                    }
+                });
 
                 foreach (StandardCatalogEntry entry in group.Items)
                 {

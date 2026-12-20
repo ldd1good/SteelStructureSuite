@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -642,6 +642,267 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+
+                // ---- 扩展 8 类工业管道支吊架 (ID 44–51)：构件库一体化三维建模 ----
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                {
+                    bool isConst = p.StructureType == ParametricStructureType.PipeConstantSpringHanger;
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 200.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double pipeR = od * 0.5;
+                    double totalH = Math.Max(600.0, h);
+                    double rodDia = Math.Max(14.0, ResolveUBoltDia(dn) + 4.0);
+                    double casingR = Math.Max(rodDia * 2.6, isConst ? 85.0 : 65.0);
+                    double casingH = Math.Max(180.0, Math.Min(totalH * 0.30, p.Length > 100.0 ? p.Length : 320.0));
+                    double flangeT = Math.Max(12.0, plateT);
+                    double casingCenterZ = pipeR + Math.Max(220.0, totalH * 0.52);
+                    double casingBotZ = casingCenterZ - casingH * 0.5;
+                    double casingTopZ = casingCenterZ + casingH * 0.5;
+                    double topZ = Math.Max(casingTopZ + 180.0, totalH);
+
+                    // 弹簧箱/弹簧筒主体
+                    if (isConst)
+                    {
+                        AddBoxPart(parts, "恒力弹簧主箱体", $"PH/LH {casingR * 2.2:0}x{casingR * 1.8:0}x{casingH:0}",
+                            new Point3d(0, 0, casingCenterZ), casingR * 2.4, casingR * 1.8, casingH);
+                        AddBoxPart(parts, "恒力杠杆摇臂", $"PL{flangeT:0}x{casingR * 2.8:0}",
+                            new Point3d(casingR * 0.6, 0, casingBotZ - 35.0), casingR * 2.8, casingR * 0.6, 48.0);
+                    }
+                    else
+                    {
+                        AddCylinderPart(parts, "可变弹簧外筒", $"VS/TD Ø{casingR * 2:0}x{casingH:0}",
+                            new Point3d(0, 0, casingBotZ), new Point3d(0, 0, casingTopZ), casingR);
+                    }
+                    // 顶底法兰端盖
+                    AddCylinderPart(parts, "弹簧顶法兰", $"PL{flangeT:0} Ø{(casingR + 20) * 2:0}",
+                        new Point3d(0, 0, casingTopZ), new Point3d(0, 0, casingTopZ + flangeT), casingR + 20.0);
+                    AddCylinderPart(parts, "弹簧底法兰", $"PL{flangeT:0} Ø{(casingR + 20) * 2:0}",
+                        new Point3d(0, 0, casingBotZ - flangeT), new Point3d(0, 0, casingBotZ), casingR + 20.0);
+                    // 上下吊杆与花篮螺母
+                    AddCylinderPart(parts, "上部生根吊杆", $"M{rodDia:0}",
+                        new Point3d(0, 0, casingTopZ + flangeT), new Point3d(0, 0, topZ), rodDia * 0.5);
+                    AddCylinderPart(parts, "下部承重吊杆", $"M{rodDia:0}",
+                        new Point3d(0, 0, pipeR + 20.0), new Point3d(0, 0, casingBotZ - flangeT), rodDia * 0.5);
+                    AddCylinderPart(parts, "调节花篮螺母", $"M{rodDia:0} 花篮",
+                        new Point3d(0, 0, pipeR + 60.0), new Point3d(0, 0, pipeR + 130.0), rodDia * 0.95);
+                    // 底部双螺栓管夹环
+                    Solid3d clampRing = CreateRevolvedRectArcSolid(
+                        Point3d.Origin, -Vector3d.YAxis, Vector3d.XAxis,
+                        pipeR, Math.Max(8.0, flangeT * 0.7), Math.Max(45.0, rodDia * 2.5),
+                        0.0, Math.PI * 2.0);
+                    if (clampRing != null)
+                    {
+                        parts.Add(new SteelStructureBuilder.SolidMemberPart
+                        {
+                            Solid = clampRing,
+                            RoleName = "弹簧吊架管夹",
+                            SectionName = $"DN{dn:0} 抱箍",
+                            IsPlate = true,
+                            StartPt = new Point3d(0, -25, 0),
+                            EndPt = new Point3d(0, 25, 0)
+                        });
+                    }
+                    if (p.SupportRoot != SupportRootType.WeldedToSteel)
+                    {
+                        AddHorizontalRootPlate(parts, new Point3d(0, 0, topZ),
+                            new SectionProfile { H = casingR * 2.0, B = casingR * 2.0 }, flangeT, p.SupportRoot, topMounted: true);
+                    }
+                    break;
+                }
+
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                {
+                    bool isAnchor = p.StructureType == ParametricStructureType.PipeAnchorFixedSupport;
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double pipeR = od * 0.5;
+                    double shoeH = Math.Max(100.0, h);
+                    double shoeL = Math.Max(220.0, p.Length > 100.0 ? p.Length : 360.0);
+                    double baseW = Math.Max(od + 160.0, span);
+                    double t = Math.Max(12.0, p.SubHeight > 6.0 && p.SubHeight <= 40.0 ? p.SubHeight : plateT);
+
+                    // 底板
+                    AddBoxPart(parts, isAnchor ? "固定支座底板" : "导向支座底板", $"PL{t:0}x{baseW:0}x{shoeL:0}",
+                        new Point3d(0, 0, t * 0.5), baseW, shoeL, t);
+                    // 管托腹板
+                    double webH = Math.Max(60.0, shoeH - t);
+                    AddBoxPart(parts, "管托承重腹板", $"PL{t:0}x{shoeL:0}x{webH:0}",
+                        new Point3d(0, 0, t + webH * 0.5), t, shoeL * 0.9, webH);
+                    // 左右导向/限位挡板
+                    double guideX = Math.Max(pipeR * 0.72, baseW * 0.34);
+                    double guideH = isAnchor ? webH + pipeR * 0.75 : Math.Max(80.0, webH * 0.85);
+                    AddBoxPart(parts, isAnchor ? "左侧固定挡板" : "左侧导向挡板", $"PL{t:0}x{shoeL * 0.75:0}x{guideH:0}",
+                        new Point3d(-guideX, 0, t + guideH * 0.5), t * 1.2, shoeL * 0.75, guideH);
+                    AddBoxPart(parts, isAnchor ? "右侧固定挡板" : "右侧导向挡板", $"PL{t:0}x{shoeL * 0.75:0}x{guideH:0}",
+                        new Point3d(guideX, 0, t + guideH * 0.5), t * 1.2, shoeL * 0.75, guideH);
+                    if (isAnchor)
+                    {
+                        // 固定支架前后止推挡板 + 抱箍压板
+                        AddBoxPart(parts, "轴向止推挡板(前)", $"PL{t:0}x{baseW * 0.65:0}x{webH:0}",
+                            new Point3d(0, shoeL * 0.42, t + webH * 0.5), baseW * 0.65, t, webH);
+                        AddBoxPart(parts, "轴向止推挡板(后)", $"PL{t:0}x{baseW * 0.65:0}x{webH:0}",
+                            new Point3d(0, -shoeL * 0.42, t + webH * 0.5), baseW * 0.65, t, webH);
+                    }
+                    // 顶部弧形鞍托板
+                    Solid3d arcSaddle = CreateRevolvedRectArcSolid(
+                        new Point3d(0, 0, shoeH + pipeR), -Vector3d.YAxis, Vector3d.XAxis,
+                        pipeR, t * 0.8, shoeL * 0.92, -Math.PI * 0.5 - Math.PI / 3.0, Math.PI * 2.0 / 3.0);
+                    if (arcSaddle != null)
+                    {
+                        parts.Add(new SteelStructureBuilder.SolidMemberPart
+                        {
+                            Solid = arcSaddle,
+                            RoleName = isAnchor ? "固定鞍形抱板" : "导向管托弧板",
+                            SectionName = $"PL{t * 0.8:0} (DN{dn:0})",
+                            IsPlate = true,
+                            StartPt = new Point3d(0, -shoeL * 0.45, shoeH),
+                            EndPt = new Point3d(0, shoeL * 0.45, shoeH)
+                        });
+                    }
+                    break;
+                }
+
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                {
+                    bool isCryo = p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport;
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double pipeR = od * 0.5;
+                    double shoeH = Math.Max(120.0, h);
+                    double shoeL = Math.Max(260.0, p.Length > 100.0 ? p.Length : 420.0);
+                    double baseW = Math.Max(od * 1.15, span);
+                    double t = Math.Max(10.0, plateT);
+                    double insulT = isCryo ? Math.Max(60.0, p.SubHeight > 30.0 ? p.SubHeight : 100.0) : 0.0;
+
+                    // 底部滑板 + PTFE/不锈钢摩擦副板
+                    AddBoxPart(parts, isCryo ? "保冷管托钢底板" : "不锈钢镜面底板", $"PL{t:0}x{baseW:0}x{shoeL:0}",
+                        new Point3d(0, 0, t * 0.5), baseW, shoeL, t);
+                    AddBoxPart(parts, isCryo ? "低摩擦滑移垫板" : "PTFE聚四氟乙烯滑板", $"PTFE6x{baseW * 0.82:0}x{shoeL * 0.82:0}",
+                        new Point3d(0, 0, t + 4.0), baseW * 0.82, shoeL * 0.82, 8.0);
+                    double bodyBotZ = t + 8.0;
+                    double bodyH = Math.Max(60.0, shoeH - bodyBotZ);
+                    if (isCryo)
+                    {
+                        // 高密度 PIR/红松木保冷块 + 双侧紧固钢箍
+                        AddBoxPart(parts, "PIR高密度保冷块", $"PIR{insulT:0}x{baseW * 0.88:0}x{shoeL * 0.88:0}",
+                            new Point3d(0, 0, bodyBotZ + bodyH * 0.5), baseW * 0.88, shoeL * 0.88, bodyH);
+                        AddBoxPart(parts, "防冷桥钢抱箍(前)", $"PL{t:0}x{baseW * 0.92:0}",
+                            new Point3d(0, shoeL * 0.30, bodyBotZ + bodyH * 0.5), baseW * 0.92, 42.0, bodyH * 0.85);
+                        AddBoxPart(parts, "防冷桥钢抱箍(后)", $"PL{t:0}x{baseW * 0.92:0}",
+                            new Point3d(0, -shoeL * 0.30, bodyBotZ + bodyH * 0.5), baseW * 0.92, 42.0, bodyH * 0.85);
+                    }
+                    else
+                    {
+                        // T 形双腹板加劲滑托
+                        AddBoxPart(parts, "PTFE管托主腹板", $"PL{t:0}x{shoeL * 0.88:0}x{bodyH:0}",
+                            new Point3d(0, 0, bodyBotZ + bodyH * 0.5), t, shoeL * 0.88, bodyH);
+                        AddBoxPart(parts, "管托端加劲肋(前)", $"PL{t:0}x{baseW * 0.55:0}x{bodyH:0}",
+                            new Point3d(0, shoeL * 0.36, bodyBotZ + bodyH * 0.5), baseW * 0.55, t, bodyH);
+                        AddBoxPart(parts, "管托端加劲肋(后)", $"PL{t:0}x{baseW * 0.55:0}x{bodyH:0}",
+                            new Point3d(0, -shoeL * 0.36, bodyBotZ + bodyH * 0.5), baseW * 0.55, t, bodyH);
+                    }
+                    Solid3d shoeArc = CreateRevolvedRectArcSolid(
+                        new Point3d(0, 0, shoeH + pipeR), -Vector3d.YAxis, Vector3d.XAxis,
+                        pipeR, Math.Max(8.0, t * 0.8), shoeL * 0.9, -Math.PI * 0.5 - Math.PI / 3.0, Math.PI * 2.0 / 3.0);
+                    if (shoeArc != null)
+                    {
+                        parts.Add(new SteelStructureBuilder.SolidMemberPart
+                        {
+                            Solid = shoeArc,
+                            RoleName = isCryo ? "保冷内鞍板" : "管托弧形鞍板",
+                            SectionName = $"PL{t:0} (DN{dn:0})",
+                            IsPlate = true,
+                            StartPt = new Point3d(0, -shoeL * 0.45, shoeH),
+                            EndPt = new Point3d(0, shoeL * 0.45, shoeH)
+                        });
+                    }
+                    break;
+                }
+
+                case ParametricStructureType.PipeRiserClampSupport:
+                {
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double pipeR = od * 0.5;
+                    double clampW = Math.Max(od + 280.0, span);
+                    double clampH = Math.Max(80.0, Math.Min(220.0, h));
+                    double bandT = Math.Max(12.0, plateT);
+
+                    // 垂直立管环箍（绕 Z 轴）
+                    Solid3d riserBand = CreateRevolvedRectArcSolid(
+                        new Point3d(0, 0, clampH * 0.5), Vector3d.ZAxis, Vector3d.XAxis,
+                        pipeR, bandT, clampH, 0.0, Math.PI * 2.0);
+                    if (riserBand != null)
+                    {
+                        parts.Add(new SteelStructureBuilder.SolidMemberPart
+                        {
+                            Solid = riserBand,
+                            RoleName = "立管承重环箍",
+                            SectionName = $"F1/F4 PL{bandT:0}x{clampH:0} (DN{dn:0})",
+                            IsPlate = true,
+                            StartPt = new Point3d(0, 0, 0),
+                            EndPt = new Point3d(0, 0, clampH)
+                        });
+                    }
+                    // 两侧悬臂支承耳板
+                    double earLen = Math.Max(120.0, (clampW - od) * 0.5);
+                    AddBoxPart(parts, "立管支承耳板(左)", $"PL{bandT * 2:0}x{earLen:0}x{clampH:0}",
+                        new Point3d(-(pipeR + earLen * 0.5), 0, clampH * 0.5), earLen, bandT * 2.2, clampH);
+                    AddBoxPart(parts, "立管支承耳板(右)", $"PL{bandT * 2:0}x{earLen:0}x{clampH:0}",
+                        new Point3d(pipeR + earLen * 0.5, 0, clampH * 0.5), earLen, bandT * 2.2, clampH);
+                    // 两侧防滑焊块（支耳）
+                    AddBoxPart(parts, "立管防滑焊块(前)", $"PL{bandT:0}x50x{clampH * 0.7:0}",
+                        new Point3d(0, pipeR + bandT * 0.5, clampH + 20.0), 40.0, bandT * 1.5, 40.0);
+                    AddBoxPart(parts, "立管防滑焊块(后)", $"PL{bandT:0}x50x{clampH * 0.7:0}",
+                        new Point3d(0, -(pipeR + bandT * 0.5), clampH + 20.0), 40.0, bandT * 1.5, 40.0);
+                    break;
+                }
+
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                {
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double pipeR = od * 0.5;
+                    double braceL = Math.Max(500.0, span);
+                    double tubeR = Math.Max(24.0, Math.Min(65.0, col.H * 0.4));
+                    double clevisT = Math.Max(14.0, plateT);
+
+                    // 墙/柱侧生根底板与铰接耳座（位于 X=0）
+                    AddBoxPart(parts, "拉撑生根底板", $"PL{clevisT:0}x240x240",
+                        new Point3d(clevisT * 0.5, 0, 0), clevisT, 240.0, 240.0);
+                    AddBoxPart(parts, "后端球铰耳座", $"PL{clevisT:0}x90x100",
+                        new Point3d(clevisT + 45.0, 0, 0), 90.0, 60.0, 100.0);
+                    // 中央刚性拉撑套筒与伸缩拉杆（沿 +X）
+                    double bodyStart = clevisT + 80.0;
+                    double bodyEnd = Math.Max(bodyStart + 180.0, braceL - pipeR - 90.0);
+                    double midX = (bodyStart + bodyEnd) * 0.5;
+                    AddCylinderPart(parts, "刚性拉撑主套筒", $"A6/B4 Ø{tubeR * 2:0}",
+                        new Point3d(bodyStart + (bodyEnd - bodyStart) * 0.15, 0, 0),
+                        new Point3d(bodyEnd - (bodyEnd - bodyStart) * 0.15, 0, 0), tubeR);
+                    AddCylinderPart(parts, "调节拉杆与球铰轴", $"M{tubeR:0}",
+                        new Point3d(clevisT + 40.0, 0, 0),
+                        new Point3d(braceL - pipeR, 0, 0), tubeR * 0.52);
+                    // 管端管夹环（管心位于 X = braceL）
+                    Solid3d pipeBand = CreateRevolvedRectArcSolid(
+                        new Point3d(braceL, 0, 0), -Vector3d.YAxis, Vector3d.XAxis,
+                        pipeR, Math.Max(10.0, clevisT * 0.75), 60.0, 0.0, Math.PI * 2.0);
+                    if (pipeBand != null)
+                    {
+                        parts.Add(new SteelStructureBuilder.SolidMemberPart
+                        {
+                            Solid = pipeBand,
+                            RoleName = "拉撑管端抱箍",
+                            SectionName = $"DN{dn:0} 管夹",
+                            IsPlate = true,
+                            StartPt = new Point3d(braceL, -30, 0),
+                            EndPt = new Point3d(braceL, 30, 0)
+                        });
+                    }
+                    break;
+                }
             }
         }
 
@@ -1251,6 +1512,78 @@ namespace SteelStructureSuite.Services.Modeling
                     }
                     break;
                 }
+
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                {
+                    double r = ResolvePipeOuterDiameter(p.PipeNominalDia > 0 ? p.PipeNominalDia : 200.0) * 0.5;
+                    double totalH = Math.Max(600.0, h);
+                    addSeg(new Point3d(0, 0, r), new Point3d(0, 0, totalH));
+                    addHorizPlateWire(new Point3d(0, 0, totalH), 220, 220);
+                    addHorizPlateWire(new Point3d(0, 0, totalH * 0.55), 160, 160);
+                    const int n = 16;
+                    for (int i = 0; i < n; i++)
+                    {
+                        double a0 = 2.0 * Math.PI * i / n, a1 = 2.0 * Math.PI * (i + 1) / n;
+                        addSeg(new Point3d(r * Math.Cos(a0), 0, r * Math.Sin(a0)),
+                               new Point3d(r * Math.Cos(a1), 0, r * Math.Sin(a1)));
+                    }
+                    break;
+                }
+
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                {
+                    double r = ResolvePipeOuterDiameter(p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0) * 0.5;
+                    double bw = Math.Max(r * 2.2, span);
+                    double bl = Math.Max(220.0, p.Length > 100.0 ? p.Length : 380.0);
+                    double sh = Math.Max(120.0, h);
+                    addHorizPlateWire(Point3d.Origin, bw, bl);
+                    addSeg(new Point3d(0, -bl * 0.45, 0), new Point3d(0, -bl * 0.45, sh));
+                    addSeg(new Point3d(0, bl * 0.45, 0), new Point3d(0, bl * 0.45, sh));
+                    addSeg(new Point3d(0, -bl * 0.45, sh), new Point3d(0, bl * 0.45, sh));
+                    const int n = 16;
+                    for (int i = 0; i < n; i++)
+                    {
+                        double a0 = 2.0 * Math.PI * i / n, a1 = 2.0 * Math.PI * (i + 1) / n;
+                        addSeg(new Point3d(r * Math.Cos(a0), 0, sh + r + r * Math.Sin(a0)),
+                               new Point3d(r * Math.Cos(a1), 0, sh + r + r * Math.Sin(a1)));
+                    }
+                    break;
+                }
+
+                case ParametricStructureType.PipeRiserClampSupport:
+                {
+                    double r = ResolvePipeOuterDiameter(p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0) * 0.5;
+                    double cw = Math.Max(r * 2.0 + 260.0, span);
+                    addSeg(new Point3d(-cw * 0.5, 0, h * 0.5), new Point3d(cw * 0.5, 0, h * 0.5));
+                    const int n = 16;
+                    for (int i = 0; i < n; i++)
+                    {
+                        double a0 = 2.0 * Math.PI * i / n, a1 = 2.0 * Math.PI * (i + 1) / n;
+                        addSeg(new Point3d(r * Math.Cos(a0), r * Math.Sin(a0), h * 0.5),
+                               new Point3d(r * Math.Cos(a1), r * Math.Sin(a1), h * 0.5));
+                    }
+                    break;
+                }
+
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                {
+                    double r = ResolvePipeOuterDiameter(p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0) * 0.5;
+                    double bl = Math.Max(500.0, span);
+                    addWallPlateWire(Point3d.Origin, 220, 220);
+                    addSeg(Point3d.Origin, new Point3d(bl - r, 0, 0));
+                    const int n = 16;
+                    for (int i = 0; i < n; i++)
+                    {
+                        double a0 = 2.0 * Math.PI * i / n, a1 = 2.0 * Math.PI * (i + 1) / n;
+                        addSeg(new Point3d(bl + r * Math.Cos(a0), 0, r * Math.Sin(a0)),
+                               new Point3d(bl + r * Math.Cos(a1), 0, r * Math.Sin(a1)));
+                    }
+                    break;
+                }
             }
         }
 
@@ -1414,6 +1747,99 @@ namespace SteelStructureSuite.Services.Modeling
                     double saddleArcLen = mainOd * Math.PI / 3.0;
                     double saddleLen = Math.Max(140.0, Math.Min(300.0, mainOd * 0.9));
                     addPlate("弧形管托板", Math.Max(8.0, plateT * 0.75), saddleArcLen, saddleLen, 1);
+                    rootCount = 1;
+                    rootRefSec = col;
+                    break;
+                }
+
+                case ParametricStructureType.PipeSpringHanger:
+                case ParametricStructureType.PipeConstantSpringHanger:
+                {
+                    bool isConst = p.StructureType == ParametricStructureType.PipeConstantSpringHanger;
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 200.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double rodDia = Math.Max(14.0, ResolveUBoltDia(dn) + 4.0);
+                    double rodLen = Math.Max(300.0, h * 0.70);
+                    double kgPerM = rodDia * rodDia / 162.0;
+                    list.Add(new MemberPartBillItem
+                    {
+                        ParentTag = p.Tag,
+                        PartNo = seq++,
+                        PartRole = isConst ? "恒力弹簧组件 (PH/LH)" : "可变弹簧组件 (VS/TD)",
+                        SectionName = isConst ? $"PH/LH-DN{dn:0}" : $"VS/TD-DN{dn:0}",
+                        ShapeTypeName = "弹簧组件",
+                        Material = "Q355B/60Si2Mn",
+                        Count = 1,
+                        SingleLengthMm = Math.Round(Math.Max(220.0, p.Length > 100.0 ? p.Length : 320.0), 0),
+                        UnitWeightKgPerM = 0.0,
+                        TotalWeightKg = Math.Round(isConst ? (28.0 + dn * 0.14) : (14.0 + dn * 0.08), 2),
+                        TotalSurfaceAreaM2 = 0.0
+                    });
+                    list.Add(new MemberPartBillItem
+                    {
+                        ParentTag = p.Tag,
+                        PartNo = seq++,
+                        PartRole = "上下承重吊杆",
+                        SectionName = $"M{rodDia:0}",
+                        ShapeTypeName = "吊杆",
+                        Material = "Q235B",
+                        Count = 1,
+                        SingleLengthMm = Math.Round(rodLen, 0),
+                        UnitWeightKgPerM = Math.Round(kgPerM, 3),
+                        TotalWeightKg = Math.Round(rodLen * 0.001 * kgPerM, 2),
+                        TotalSurfaceAreaM2 = 0.0
+                    });
+                    addPlate("双螺栓管夹环", Math.Max(8.0, plateT * 0.7), Math.PI * od + 120.0, Math.Max(45.0, rodDia * 2.5), 1);
+                    rootCount = 1;
+                    rootRefSec = col;
+                    break;
+                }
+
+                case ParametricStructureType.PipeGuideStopSupport:
+                case ParametricStructureType.PipeAnchorFixedSupport:
+                {
+                    bool isAnchor = p.StructureType == ParametricStructureType.PipeAnchorFixedSupport;
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double shoeL = Math.Max(220.0, p.Length > 100.0 ? p.Length : 360.0);
+                    double baseW = Math.Max(od + 160.0, span);
+                    double t = Math.Max(12.0, plateT);
+                    addPlate(isAnchor ? "固定支座底板" : "导向支座底板", t, baseW, shoeL, 1);
+                    addPlate("管托腹板与挡板", t, shoeL * 0.85, Math.Max(80.0, h - t), isAnchor ? 5 : 3);
+                    addPlate("弧形鞍托板", Math.Max(8.0, t * 0.8), od * Math.PI / 3.0, shoeL * 0.9, 1);
+                    break;
+                }
+
+                case ParametricStructureType.PipeSlidingPtfeShoe:
+                case ParametricStructureType.PipeCryogenicInsulatedSupport:
+                {
+                    bool isCryo = p.StructureType == ParametricStructureType.PipeCryogenicInsulatedSupport;
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double shoeL = Math.Max(260.0, p.Length > 100.0 ? p.Length : 420.0);
+                    double baseW = Math.Max(od * 1.15, span);
+                    double t = Math.Max(10.0, plateT);
+                    addPlate(isCryo ? "保冷管托底板" : "不锈钢滑移底板", t, baseW, shoeL, 1);
+                    addPlate(isCryo ? "保冷钢抱箍与鞍板" : "PTFE管托腹板与鞍板", t, shoeL * 0.88, Math.Max(80.0, h - t), 3);
+                    break;
+                }
+
+                case ParametricStructureType.PipeRiserClampSupport:
+                {
+                    double dn = Math.Max(50.0, p.PipeNominalDia > 0 ? p.PipeNominalDia : 250.0);
+                    double od = ResolvePipeOuterDiameter(dn);
+                    double clampH = Math.Max(80.0, Math.Min(220.0, h));
+                    double bandT = Math.Max(12.0, plateT);
+                    addPlate("立管承重环箍", bandT, Math.PI * od + 160.0, clampH, 1);
+                    addPlate("立管双侧支承耳板", bandT * 1.5, Math.Max(120.0, (span - od) * 0.5), clampH, 2);
+                    break;
+                }
+
+                case ParametricStructureType.PipeSwayBraceSnubber:
+                {
+                    double braceL = Math.Max(500.0, span);
+                    addRow("刚性拉撑主套筒", col, 1, braceL * 0.72);
+                    addPlate("拉撑生根底板与耳座", Math.Max(14.0, plateT), 240.0, 240.0, 1);
                     rootCount = 1;
                     rootRefSec = col;
                     break;
