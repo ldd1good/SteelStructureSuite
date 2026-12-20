@@ -1,7 +1,25 @@
-# 更新日志
+﻿# 更新日志
 
 本文件记录 SteelStructureSuite 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.4.1] - 2026-12-20
+
+### 新增
+- **AI 建模 DSL（SteelStructureDSL v1.0）**：新增 `Domain/Dsl/` 与 `Services/Dsl/` 无头核心引擎——JSON 文档解析（JSON Schema 2020-12 校验、版本/引用/唯一性校验）、语义校验与默认值填充、IR 编译（拓扑排序执行计划）、国标工程门禁（100% 复用 `ParametricComponentEngineeringService` / `ConnectionCalculationService` / `ConnectionReviewService` 与 `ComponentStandardRegistry.ConstructionBounds`，不重写任何规范公式）、能力清单自动导出（156 类参数化构件 + 51 类深化节点 + 544 条型钢 + 22 条螺栓全覆盖）。
+- **CAD 事务执行器与 DSL 命令**：`DslCadExecutor` 在 `DocumentLock` 下按 IR 顺序编排既有建模服务（`AxisGridBuilder.Draw` → `AxisGridModelingService.Generate*` → `SteelStructureBuilder.Append*/BuildExtendedComponent3D` → `Connection3DSolidBuilder.BuildAndPersistConnectionGroup` → `AssemblyGroupService.AssignGroup`），失败按"装配组→节点组→实体→轴网联动件→轴网"严格逆序原子回滚；新增 `SS_DSL_APPLY`（选文件落图）、`SS_DSL_DRYRUN`（仅预检）、`SS_DSL_EXPORT_CAP`（导出能力清单）三个命令并登记功能区"帮助"面板。
+- **增量更新与反向导出**：`DslDocumentDiffer` 字段级差分（`ChangedFields` + `UnchangedNodeIds`，未变更节点零 CAD 写入）；`DslIncrementalCadExecutor` 从 NOD 溯源表 `SS_DSL_TRACE_V1` 反查 Handle，参数变更走 `SteelStructureBuilder.UpdateStructureInDatabase` 原位更新、轴网走 `AxisGridModelingService.SyncGridMembers`、节点删除重建；`SS_DSL_EXPORT_SELECTION` 从既有 XData（零修改图元）反向导出 DSL 并自动 Round-Trip 一致性自检。
+- **自修复闭环**：`DslAutoRepairAdvisor.ApplyRepairs` / `RepairLoop`（≤2 轮收敛，真实目录换相邻规格）；CLI `validate --repair` 输出修复后 DSL；无进展早停（`Stagnated`）与建议去重。
+- **无头 CLI**：新增 `SteelStructureSuite.DslCli`（net8.0，catalog / validate / apply / diff 四命令，零第三方依赖），作为 MCP Tool / Function Calling 后端供 AI Agent 调用。
+- **Agent Skill**：`skills/steelstructure-dsl/`（SKILL.md 工作说明书 + 能力清单快照 + 3 个经全闸门验证的场景示例：高炉框架/多跨厂房/斜拉桥索塔）。
+
+### 变更
+- 版本号统一升级至 `2.4.1`（`SteelStructureSuite.csproj`、`installer/SteelStructureSuite.iss`、`installer/PackageContents.xml`、`tools/Publish.ps1`）。
+
+### 测试
+- 无头 DSL 测试从 471 基线扩充至 **573/573 通过**（新增 102 条：解析/校验/IR/门禁/能力导出/回滚台账/增量计划/Round-Trip/自修复闭环/20 场景 AI 基准集 ≥95%/双路径 DTO 逐字段一致性/20 场景冷启动真实性验证）。
+- R23（AutoCAD 2019–2020）/ R24（2021–2024）/ R25（2025–2026）编译 **0 error**；ZWCAD 2026 编译 0 error（DSL 已同步 ZWCAD 分支）。
+
+---
 ## [2.4.0] - 2026-12-19
 
 ### 新增

@@ -1,4 +1,4 @@
-; ===========================================================================================
+﻿; ===========================================================================================
 ;  SteelStructureSuite（参数化钢结构套件）安装脚本（Inno Setup 6.x）
 ;    · 以 Autodesk Bundle 统一自适应应用包形式安装到受 SECURELOAD=1 信任的系统插件目录：
 ;      C:\Program Files\Autodesk\ApplicationPlugins\SteelStructureSuite.bundle\
@@ -12,7 +12,7 @@
 #define AppName "参数化钢结构套件"
 #define AppShortName "SteelStructureSuite"
 #ifndef AppVersion
-  #define AppVersion "2.4.0"
+  #define AppVersion "2.4.1"
 #endif
 #define AppPublisher "zhangly1403"
 #define AppCopyright "Copyright (c) 2026 zhangly1403 | zhangly1403@qq.com"
