@@ -65,7 +65,7 @@ Releases **SteelStructureSuite 2.4.1**: introduces the **AI modeling DSL (SteelS
 - A 20-scenario cross-industry AI benchmark reaches **≥ 95%** executable rate within two repair rounds.
 - Cold-start verification: factory and pylon DSLs generated from the capability catalog alone passed all five acceptance gates.
 
-### Artifacts
+### Release Assets
 
 | File | Platform / Target | Note |
 |---|---|---|
